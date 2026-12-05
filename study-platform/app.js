@@ -1,0 +1,406 @@
+/* app.js: the CSM 273 past-paper tutor (single page, hash routing, works from file://). */
+(function () {
+  "use strict";
+  var IDX = CORE.buildIndex(CATALOGUE, PROBLEMS);
+  var CAT_BY_PAGE = {}; CATALOGUE.forEach(function (e) { CAT_BY_PAGE[e.p] = e; });
+  var TOP = {}; TOPICS.forEach(function (t) { TOP[t.id] = t; });
+  var ITEMS = IDX.items.slice().sort(function (a, b) { return Math.min.apply(null, a.pages) - Math.min.apply(null, b.pages); });
+  var BY_ID = {}; ITEMS.forEach(function (it, i) { it.pos = i; BY_ID[it.id] = it; });
+  var LESSONS = typeof MCQ_LESSONS !== "undefined" ? MCQ_LESSONS : {};
+
+  // ---------- saved progress (localStorage, ignored if blocked) ----------
+  var KEY = "csm273-progress-v1";
+  var S = (function () {
+    var d = { done: {}, bm: {}, rv: {}, tries: {}, last: null, theme: null };
+    try { var x = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in x) d[k] = x[k]; } catch (e) { }
+    return d;
+  })();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+
+  // ---------- helpers ----------
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function plain(s) { return String(s || "").replace(/<br\s*\/?>/g, " ").replace(/\\\[[\s\S]*?\\\]/g, " [formula] ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(); }
+  function imgSrc(p) { return "../" + PAGES[p - 1][0]; }
+  function letter(i) { return "abcde"[i]; }
+  function hasLesson(it) { return it.kind === "work" ? !!(PROBLEMS[it.pid] && !PROBLEMS[it.pid].unsolvable) : !!CORE.lessonFor(it.g, LESSONS); }
+  function setLabel(pid) { var a = pid.split("-"); return (a[0] === "HT" ? "HT question" : "Set " + a[0]) + (a[1] && a[1][0] === "Q" ? " · " + a[1] : ""); }
+  function method(it) { var p = PROBLEMS[it.pid]; return METHODS[p ? p.type : "plu"]; }
+  function itemTitle(it, short) {
+    if (it.kind === "work") return method(it).name + " · " + setLabel(it.pid);
+    var e = it.first, t = plain(e.s);
+    if (short && t.length > 70) t = t.slice(0, 67).replace(/\s\S*$/, "") + " …";
+    return t;
+  }
+  function itemHref(it) { return it.kind === "work" ? "#/w/" + it.pid : "#/q/" + it.first.p; }
+  function topicItems(tid) { return ITEMS.filter(function (it) { return it.t === tid; }); }
+  function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+  function bar(a, b) { return '<div class="bar"><i style="width:' + pct(a, b) + '%"></i></div>'; }
+  function pagesText(ps) { return ps.length > 1 ? "pages " + ps.join(", ") : "page " + ps[0]; }
+  function sec(title, body, open, id) { return '<details class="sec"' + (open ? " open" : "") + (id ? ' id="' + id + '"' : "") + "><summary>" + title + '</summary><div class="body">' + body + "</div></details>"; }
+  function noteBox(n) { if (!n) return ""; var f = /FLAG|QUIRK|cannot be solved|not visible|hidden|garbled|missing|did not render|cut off|IDENTICAL|stray/i.test(n); return '<div class="' + (f ? "flag" : "note") + '">' + (f ? "<b>Source note.</b> " : "") + n + "</div>"; }
+  function toolbar(it) {
+    return '<div class="toolbar">' +
+      '<button class="btn' + (S.done[it.id] ? " on" : "") + '" data-act="done" data-id="' + it.id + '">' + (S.done[it.id] ? "✓ Understood" : "Mark as understood") + "</button>" +
+      '<button class="btn' + (S.bm[it.id] ? " on" : "") + '" data-act="bm" data-id="' + it.id + '">' + (S.bm[it.id] ? "★ Bookmarked" : "☆ Bookmark") + "</button>" +
+      '<button class="btn' + (S.rv[it.id] ? " on" : "") + '" data-act="rv" data-id="' + it.id + '">' + (S.rv[it.id] ? "↻ On revisit list" : "↻ Revisit later") + "</button></div>";
+  }
+  function navRow(it) {
+    var prev = ITEMS[it.pos - 1], next = ITEMS[it.pos + 1];
+    var ti = topicItems(it.t), k = ti.indexOf(it), nt = ti[k + 1];
+    return '<div class="navrow">' +
+      (prev ? '<a class="btn" href="' + itemHref(prev) + '">← Previous</a>' : "<span></span>") +
+      (nt ? '<a class="btn" href="' + itemHref(nt) + '">Next in ' + esc(TOP[it.t].short) + " →</a>" : '<a class="btn" href="#/topic/' + it.t + '">Back to topic</a>') +
+      (next ? '<a class="btn primary" href="' + itemHref(next) + '">Next →</a>' : "<span></span>") + "</div>";
+  }
+  // The public online copy is built without the original photos (window.NO_IMAGES, set by tools/build_site.py --no-images).
+  function sourceImages(pages, open) {
+    if (window.NO_IMAGES) return '<p class="small muted">Source: ' + pagesText(pages) + " of the original past-paper collection (photos not included in this online copy).</p>";
+    return sec("Original page" + (pages.length > 1 ? "s" : "") + " (" + pagesText(pages) + ")",
+      '<div class="src">' + pages.map(function (p) { var d = PAGES[p - 1]; return '<figure><figcaption>Page ' + p + " of 310</figcaption><img loading=\"lazy\" alt=\"Source page " + p + '" width="' + d[1] + '" height="' + d[2] + '" src="' + imgSrc(p) + '"></figure>'; }).join("") + "</div>", open);
+  }
+
+  // ---------- sidebar ----------
+  function renderSide() {
+    var r = location.hash || "#/";
+    function link(href, label, count) { return '<a href="' + href + '"' + (r === href ? ' class="active"' : "") + "><span>" + label + "</span>" + (count !== undefined ? '<span class="count">' + count + "</span>" : "") + "</a>"; }
+    var h = "<h3>Study</h3>" + link("#/", "Dashboard") + link("#/path", "Start here: learning path") + link("#/formulas", "Formula sheet") + link("#/glossary", "Glossary") +
+      link("#/bookmarks", "Bookmarks", Object.keys(S.bm).length) + link("#/revisit", "Revisit list", Object.keys(S.rv).length) + link("#/progress", "Progress") + link("#/pages", "All 310 pages");
+    h += "<h3>Topics (in learning order)</h3>";
+    TOPICS.forEach(function (t) {
+      var ti = topicItems(t.id), d = ti.filter(function (it) { return S.done[it.id]; }).length;
+      h += link("#/topic/" + t.id, t.order + ". " + esc(t.name), d + "/" + ti.length);
+    });
+    $("#side").innerHTML = h;
+  }
+
+  // ---------- pages ----------
+  function viewDashboard() {
+    var nm = IDX.groups.length, nw = ITEMS.filter(function (i) { return i.kind === "work"; }).length;
+    var lessonsM = IDX.groups.filter(function (g) { return CORE.lessonFor(g, LESSONS); }).length;
+    var done = ITEMS.filter(function (i) { return S.done[i.id]; }).length;
+    var last = S.last && BY_ID[S.last];
+    var h = "<h1>CSM 273 · Linear and Numerical Algebra</h1><p class=\"muted\">Every question from the 310 past-paper pages (quizzes and mock exams), transcribed, solved, checked and explained step by step for beginners.</p>";
+    if (last) h += '<div class="note">Continue where you left off: <a href="' + itemHref(last) + '">' + esc(itemTitle(last, true)) + "</a></div>";
+    h += '<div class="grid">' +
+      '<div class="card"><div class="stat">' + (nm + nw) + ' <small>distinct questions</small></div><div class="small muted">' + nm + " multiple choice + " + nw + " worked problems, from 310 pages</div></div>" +
+      '<div class="card"><div class="stat">' + done + " <small>/ " + (nm + nw) + ' understood</small></div>' + bar(done, nm + nw) + '<div class="small muted">Tick “Mark as understood” on each question</div></div>' +
+      '<div class="card"><div class="stat">' + (nw - 1) + " <small>/ " + nw + ' worked lessons</small></div><div class="small muted">1 problem cannot be solved: its system is not visible in the photos</div></div>' +
+      '<div class="card"><div class="stat">' + lessonsM + " <small>/ " + nm + ' MCQ lessons</small></div>' + bar(lessonsM, nm) + '<div class="small muted">Every MCQ already shows its verified answer; full lessons are added in batches</div></div></div>';
+    h += '<h2>Where the marks are</h2><div class="card">A mock exam has 25 questions. About 19 are 1-mark multiple-choice questions. About 6 are computations worth 11–13 marks each: an LU factorisation (Doolittle, Crout or Cholesky), PLU, QR, Jacobi or Gauss–Seidel, and a 4×4 eigenvalue problem. <b>The computations carry roughly three-quarters of the marks</b>, and the same six types come back every time with new numbers. Master the worked problems first, then sweep the MCQs topic by topic.</div>';
+    h += "<h2>Topics</h2>";
+    TOPICS.forEach(function (t) {
+      var ti = topicItems(t.id), d = ti.filter(function (it) { return S.done[it.id]; }).length, w = ti.filter(function (i) { return i.kind === "work"; }).length;
+      h += '<div class="card"><a href="#/topic/' + t.id + '"><b>' + t.order + ". " + esc(t.name) + "</b></a> " + (w ? '<span class="pill acc">' + w + " worked</span>" : "") + '<span class="pill">' + (ti.length - w) + " MCQ</span><div class=\"small muted\">" + t.summary + "</div>" + bar(d, ti.length) + '<div class="small muted">' + d + " / " + ti.length + " understood</div></div>";
+    });
+    return h;
+  }
+
+  function viewPath() {
+    var h = "<h1>Start here: the learning path</h1><p>Each topic builds on the ones before it. If a lesson uses an idea you do not know, its “What you need first” section links back to the topic that teaches it.</p>";
+    TOPICS.forEach(function (t) {
+      h += '<div class="card"><b>' + t.order + '. <a href="#/topic/' + t.id + '">' + esc(t.name) + "</a></b>" +
+        (t.prereq.length ? ' <span class="small muted">needs: ' + t.prereq.map(function (p) { return '<a href="#/topic/' + p + '">' + esc(TOP[p].short) + "</a>"; }).join(", ") + "</span>" : ' <span class="small muted">no prerequisites</span>') +
+        '<div class="small">' + t.summary + "</div></div>";
+    });
+    h += '<h2>How to use each question page</h2><ol><li>Read the question and try it yourself first. For MCQs, click an option to see if you were right.</li><li>Open “Understand the question” and “What you need first” if you were unsure.</li><li>Follow the step-by-step solution. On worked problems, use <b>Step-through mode</b> to reveal one step at a time and predict each step before you see it.</li><li>Do the practice question without looking, then check the hidden solution.</li><li>Tick “Mark as understood”, or add the question to your revisit list.</li></ol>';
+    return h;
+  }
+
+  function viewTopic(id) {
+    var t = TOP[id]; if (!t) return "<h1>Not found</h1>";
+    var ti = topicItems(id), w = ti.filter(function (i) { return i.kind === "work"; }), m = ti.filter(function (i) { return i.kind === "mcq"; });
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Topic ' + t.order + "</div><h1>" + esc(t.name) + "</h1><p class=\"muted\">" + t.summary + "</p>";
+    if (t.prereq.length) h += '<div class="note"><b>What you need first:</b> ' + t.prereq.map(function (p) { return '<a href="#/topic/' + p + '">' + esc(TOP[p].name) + "</a>"; }).join(", ") + "</div>";
+    h += sec("Lesson: " + esc(t.name), t.body, true);
+    if (t.formulas && t.formulas.length) h += sec("Key formulas and rules", formulaTable(t.formulas), true);
+    if (t.mistakes && t.mistakes.length) h += sec("Common mistakes", "<ul>" + t.mistakes.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>", false);
+    if (w.length) h += "<h2>Worked problems (" + w.length + ")</h2>" + itemList(w);
+    h += "<h2>Multiple-choice questions (" + m.length + ")</h2>" + itemList(m);
+    return h;
+  }
+  function itemList(list) {
+    if (!list.length) return '<p class="muted">Nothing here yet.</p>';
+    return '<ul class="list">' + list.map(function (it) {
+      var e = it.first;
+      return "<li><span class=\"tick\">" + (S.done[it.id] ? "✓" : "&nbsp;&nbsp;") + '</span><span class="grow"><a href="' + itemHref(it) + '">' + esc(itemTitle(it, true)) + '</a><br><span class="small muted">' +
+        (it.kind === "work" ? (e.m || 12) + " marks · " : "") + pagesText(it.pages) + (it.pages.length > 1 && it.kind === "mcq" ? " (asked " + it.pages.length + " times)" : "") + "</span></span>" +
+        (hasLesson(it) ? '<span class="pill ok">lesson</span>' : '<span class="pill">answer only</span>') + (S.bm[it.id] ? '<span class="pill acc">★</span>' : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function formulaTable(list) {
+    return '<table class="formulas">' + list.map(function (f) { return "<tr><td><b>" + f[0] + "</b></td><td>" + f[1] + (f[2] ? '<div class="small muted">' + f[2] + "</div>" : "") + "</td></tr>"; }).join("") + "</table>";
+  }
+
+  // ----- MCQ page -----
+  function viewPage(p) {
+    p = +p; var e = CAT_BY_PAGE[p];
+    if (!e) return "<h1>Page not found</h1>";
+    if (e.k === "dup") {
+      var o = IDX.byPage[e.of];
+      return '<div class="crumbs"><a href="#/pages">All pages</a> › Page ' + p + "</div><h1>Page " + p + ": repeated screenshot</h1>" +
+        '<div class="note">This page is a second screenshot of the same question as <a href="#/q/' + e.of + '">page ' + e.of + "</a>. Nothing new appears on it" + (e.n ? " (" + e.n + ")" : "") + '.</div><p><a class="btn primary" href="' + itemHref(o) + '">Go to the question →</a></p>' + sourceImages([p], true);
+    }
+    var it = IDX.byPage[p];
+    if (it.kind === "work") { location.replace("#/w/" + it.pid + "/" + p); return null; }
+    S.last = it.id; save();
+    var L = CORE.lessonFor(it.g, LESSONS), t = TOP[e.t];
+    var others = it.pages.filter(function (x) { return x !== p; });
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/topic/' + e.t + '">' + esc(t.name) + "</a> › Page " + p + "</div>" +
+      "<h1>" + (e.q ? "Question " + esc(e.q) : "Question") + ' <span class="small muted">(page ' + p + " of 310)</span></h1>" +
+      '<div><span class="pill acc">' + esc(t.short) + '</span><span class="pill">' + (e.m || 1) + " mark</span>" + (e.off ? '<span class="pill ok">official Moodle answer visible</span>' : "") +
+      (others.length ? '<span class="pill warn">also asked on ' + pagesText(others) + "</span>" : "") + "</div>" + toolbar(it);
+    h += '<div class="card"><div class="qtext">' + e.s + '</div><div class="opts" id="opts">' +
+      e.o.map(function (o, i) { return '<button class="opt" data-act="opt" data-l="' + letter(i) + '"><b>' + letter(i) + ".</b><span>" + o + '<span class="why" hidden></span></span></button>'; }).join("") +
+      '</div><div id="fb"></div><div class="small muted">Choose an option to check your answer.</div></div>';
+    h += noteBox(e.n);
+    others.forEach(function (x) { var n = CAT_BY_PAGE[x].n; if (n && n !== e.n && /FLAG|missing|did not render/.test(n)) h += noteBox("Page " + x + ": " + n); });
+    var ans = e.o[e.a.charCodeAt(0) - 97];
+    if (L) {
+      h += sec("1. Understand the question", "<p><b>Topic:</b> " + esc(t.name) + ". <b>Concept tested:</b> " + L.concept + "</p><p><b>What is being asked:</b> " + L.asked + "</p>" + (L.terms ? "<p><b>Words to know:</b> " + L.terms + "</p>" : ""), false, "s-understand");
+      h += sec("2. What you need first", "<ul>" + (L.prereq || []).map(function (x) { return "<li>" + x + "</li>"; }).join("") + '<li>Topic lesson: <a href="#/topic/' + e.t + '">' + esc(t.name) + "</a></li></ul>", false);
+      h += sec("3. Key idea", L.idea, false, "s-idea");
+      h += sec("4. Step-by-step reasoning", "<ol>" + L.steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>", false, "s-steps");
+      h += sec("5. Answer", "<p><b>(" + e.a + ") " + ans + "</b></p>" + (L.answerNote ? "<p>" + L.answerNote + "</p>" : ""), false, "s-answer");
+      h += sec("6. Why the other options are wrong", "<ul>" + e.o.map(function (o, i) {
+        if (letter(i) === e.a) return "";
+        if (CORE.norm(o) === CORE.norm(ans)) return "<li><b>(" + letter(i) + ") " + o + "</b>: identical to the correct option in the original paper (a setting error), so it is equally correct.</li>";
+        var w = CORE.whyWrong(L, o);
+        return "<li><b>(" + letter(i) + ") " + o + "</b>: " + (w || (CORE.norm(o) === "none" ? "“None” is only right when no listed option is correct, and here one is." : "Does not match the rule in the key idea above.")) + "</li>";
+      }).join("") + "</ul>", false, "s-wrong");
+      h += sec("7. Exam technique", L.tip, false);
+      if (L.practice) h += sec("8. Practice question (similar)", practiceMCQ(L.practice), false);
+    } else {
+      h += sec("Answer (verified)", "<p><b>(" + e.a + ") " + ans + "</b></p><div class=\"note\">The full step-by-step lesson for this question is scheduled for a later batch (see PLAN.md). The topic lesson already teaches the idea: <a href=\"#/topic/" + e.t + "\">" + esc(t.name) + "</a>.</div>", false, "s-answer");
+    }
+    h += sourceImages([p], false);
+    h += navRow(it);
+    return h;
+  }
+  function practiceMCQ(P) {
+    return '<div class="qtext">' + P.q + '</div><div class="opts" data-pa="' + P.a + '">' + P.o.map(function (o, i) { return '<button class="opt" data-act="popt" data-l="' + letter(i) + '"><b>' + letter(i) + ".</b><span>" + o + "</span></button>"; }).join("") + "</div>" +
+      '<div class="pfb"></div><details><summary>Hint</summary><p>' + P.hint + "</p></details><details><summary>Show the solution</summary><p><b>Answer: (" + P.a + ")</b> " + P.sol + "</p></details>";
+  }
+
+  // ----- worked problem page -----
+  function viewWork(pid, focusPage) {
+    var it = BY_ID["w" + pid]; if (!it) return "<h1>Not found</h1>";
+    S.last = it.id; save();
+    var P = PROBLEMS[pid], M = method(it), e = it.first, t = TOP[it.t];
+    var own = it.entries.filter(function (x) { return CORE.problemId(x.g, PROBLEMS) === pid && x.g === e.g; });
+    var alias = it.entries.filter(function (x) { return x.g !== e.g; });
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/topic/' + it.t + '">' + esc(t.name) + "</a> › Worked problem</div>" +
+      "<h1>" + esc(M.name) + ' <span class="small muted">' + esc(setLabel(pid)) + "</span></h1>" +
+      '<div><span class="pill acc">' + esc(t.short) + '</span><span class="pill">' + (e.m || 12) + " marks</span>" + (P && P.official ? '<span class="pill ok">official Moodle answers visible</span>' : "") + '<span class="pill">' + pagesText(it.pages) + "</span></div>" + toolbar(it);
+    if (focusPage && +focusPage !== e.p) h += '<div class="note">You opened page ' + focusPage + ". It is one part of this multi-page question, so the whole question is shown here.</div>";
+    // transcription
+    var tx = '<div class="qtext">' + e.s + '</div><p class="small muted">Page ' + e.p + "</p>";
+    own.filter(function (x) { return x !== e; }).forEach(function (x) { tx += '<div class="qtext">' + x.s + '</div><p class="small muted">Page ' + x.p + "</p>"; });
+    h += '<div class="card">' + tx + "</div>";
+    if (alias.length) h += '<div class="note"><b>Asked again:</b> the identical problem (same numbers) also appears on ' + pagesText(alias.map(function (x) { return x.p; }).sort(function (a, b) { return a - b; })) + ". One lesson covers both.</div>";
+    it.entries.forEach(function (x) { h += noteBox(x.n && (x.n.length > 0) ? "<span class=\"small muted\">Page " + x.p + ":</span> " + x.n : ""); });
+    if (!P || P.unsolvable) {
+      h += '<div class="flag"><b>This instance cannot be solved.</b> The system of equations is not visible on any of its pages (only the answer boxes were photographed). Below is the full PLU method, applied to a practice system of exactly the same form, so you can still learn the method here.</div>';
+      h += methodSections(M, null, null);
+      h += sec("Practice: the same kind of question with fresh numbers", '<div id="practice" data-type="plu" data-seed="' + (seedOf(pid) % 997) + '"></div>', true);
+      h += sourceImages(it.pages, false) + navRow(it);
+      return h;
+    }
+    var sol = NM.solve(P);
+    h += methodSections(M, P, sol);
+    h += sec("Practice: the same kind of question with fresh numbers", '<div id="practice" data-type="' + P.type + '" data-seed="' + (seedOf(pid) % 997) + '"></div>', false);
+    h += sourceImages(it.pages, false);
+    h += navRow(it);
+    return h;
+  }
+  function seedOf(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function givenHtml(P) {
+    if (P.type === "eigen") return "\\[A=" + NM.bm(P.A) + "\\]";
+    var s = "\\[A=" + NM.bm(P.A) + ",\\qquad b=" + NM.colv(P.b) + (P.x0 ? ",\\qquad x^{(0)}=" + NM.colv(P.x0) : "") + "\\]";
+    return s;
+  }
+  // Long "a = b = c = d" lines are shown as aligned rows (one "=" per line) so nothing scrolls sideways.
+  function splitEq(s) { var out = [], d = 0, last = 0; for (var i = 0; i < s.length; i++) { var c = s[i]; if (c === "{") d++; else if (c === "}") d--; else if (d === 0 && s.substr(i, 3) === " = ") { out.push(s.slice(last, i)); last = i + 3; i += 2; } } out.push(s.slice(last)); return out; }
+  function mathBlock(m) {
+    if (m.length > 70 && m.indexOf("bmatrix") < 0 && m.indexOf("\\text") < 0) {
+      var p = splitEq(m);
+      if (p.length >= 3) return "\\[\\begin{aligned}" + p[0] + " &= " + p.slice(1).join(" \\\\ &= ") + "\\end{aligned}\\]";
+    }
+    return "\\[" + m + "\\]";
+  }
+  function stepsHtml(steps) {
+    return steps.map(function (s, i) {
+      return '<div class="step" data-i="' + i + '"><h4>Step ' + (i + 1) + ". " + s.h + '</h4><p class="why">' + s.why + "</p>" + s.math.map(function (m) { return '<div class="m">' + mathBlock(m) + "</div>"; }).join("") + "</div>";
+    }).join("");
+  }
+  function answersHtml(sol) {
+    return '<div class="answers">' + sol.answers.map(function (a) {
+      return "<p><b>" + esc(a.part) + "</b></p><table><tr>" + a.items.map(function (x) { return "<th>\\(" + x[0] + "\\)</th>"; }).join("") + "</tr><tr>" + a.items.map(function (x) { return "<td>" + NM.fmt(x[1]) + "</td>"; }).join("") + "</tr></table>";
+    }).join("") + '<p class="small muted">Type answers with a decimal POINT (7.7954, not 7,7954) and 4 decimal places. Moodle accepts a small tolerance in the last digit.</p></div>';
+  }
+  function methodSections(M, P, sol) {
+    var h = "";
+    h += sec("1. Understand the question", "<p><b>Concept tested:</b> " + M.concept + "</p><p><b>What is being asked:</b> " + M.asked + "</p>" + (P ? "<p><b>What is given:</b></p>" + givenHtml(P) : "") + "<p><b>What must be found:</b> " + M.find + "</p>", true);
+    h += sec("2. What you need first", "<ul>" + M.prereq.map(function (x) { return "<li>" + x[1] + (x[0] ? ' (<a href="#/topic/' + x[0] + '">' + esc(TOP[x[0]].short) + "</a>)" : "") + "</li>"; }).join("") + "</ul>", false);
+    h += sec("3. The method: formulas, symbols and why it works", M.method, false);
+    if (sol) {
+      h += sec("4. Step-by-step solution", '<div class="toolbar"><button class="btn" data-act="stepmode">Step-through mode (reveal one step at a time)</button><button class="btn" data-act="nextstep" hidden>Reveal next step</button></div><div class="steps">' + stepsHtml(sol.steps) + "</div>", true, "s-steps");
+      h += sec("5. Final answers (in the order Moodle asks)", answersHtml(sol), true);
+    }
+    h += sec("6. Exam technique and common mistakes", "<ul>" + M.technique.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>", false);
+    return h;
+  }
+  function renderPractice(box) {
+    var type = box.dataset.type, seed = +box.dataset.seed, base = Object.values(PROBLEMS).filter(function (p) { return p.type === type; })[0];
+    var P = NM.generate(type, seed + 1, base), sol = NM.solve(P), M = METHODS[type];
+    box.innerHTML = '<p><b>Practice question.</b> ' + M.practice + "</p>" + givenHtml(P) +
+      (type === "eigen" ? "<p>Use the eigenvector layout from the original question (component fixed to 10 as shown in the answers table).</p>" : "") +
+      '<details><summary>Hint</summary><p>' + M.hint + '</p></details><details><summary>Show the full solution</summary>' + stepsHtml(sol.steps) + answersHtml(sol) + "</details>" +
+      '<div class="toolbar"><button class="btn" data-act="newnums">New numbers</button><span class="small muted">Practice set #' + (seed + 1) + "</span></div>";
+    typeset(box);
+  }
+
+  // ----- reference pages -----
+  function viewFormulas() {
+    var h = "<h1>Formula sheet</h1><p class=\"muted\">Everything you need for the exam, by topic. Each row links back to its lesson.</p>";
+    TOPICS.forEach(function (t) { if (t.formulas && t.formulas.length) h += '<h2><a href="#/topic/' + t.id + '">' + esc(t.name) + "</a></h2>" + formulaTable(t.formulas); });
+    return h;
+  }
+  function viewGlossary() {
+    var g = GLOSSARY.slice().sort(function (a, b) { return a[0].localeCompare(b[0]); });
+    return "<h1>Glossary</h1><p><input id=\"gq\" placeholder=\"Filter terms…\" style=\"padding:8px;border:1px solid var(--line);border-radius:8px;width:100%;max-width:360px;background:var(--panel);color:var(--ink)\"></p><dl class=\"gloss\" id=\"gl\">" +
+      g.map(function (x) { return '<div data-k="' + esc(x[0].toLowerCase()) + '"><dt>' + x[0] + "</dt><dd>" + x[1] + (x[2] ? ' <a class="small" href="#/topic/' + x[2] + '">(' + esc(TOP[x[2]].short) + ")</a>" : "") + "</dd></div>"; }).join("") + "</dl>";
+  }
+  function viewSaved(kind) {
+    var map = kind === "bm" ? S.bm : S.rv, list = ITEMS.filter(function (it) { return map[it.id]; });
+    return "<h1>" + (kind === "bm" ? "Bookmarks" : "Revisit list") + "</h1><p class=\"muted\">" + (kind === "bm" ? "Questions you starred." : "Questions you marked to come back to. A wrong MCQ answer is added here automatically.") + "</p>" + itemList(list);
+  }
+  function viewProgress() {
+    var h = "<h1>Progress</h1>", tot = 0, dn = 0;
+    TOPICS.forEach(function (t) {
+      var ti = topicItems(t.id), d = ti.filter(function (it) { return S.done[it.id]; }).length; tot += ti.length; dn += d;
+      var ls = ti.filter(hasLesson).length;
+      h += '<div class="card"><b><a href="#/topic/' + t.id + '">' + esc(t.name) + "</a></b>" + bar(d, ti.length) + '<div class="small muted">' + d + " / " + ti.length + " understood · lessons written: " + ls + " / " + ti.length + "</div></div>";
+    });
+    var tries = Object.keys(S.tries), right = tries.filter(function (k) { return S.tries[k] === 1; }).length;
+    h = h.replace("<h1>Progress</h1>", "<h1>Progress</h1><div class=\"card\"><div class=\"stat\">" + dn + " <small>/ " + tot + " understood</small></div>" + bar(dn, tot) +
+      '<div class="small muted">MCQ first attempts: ' + right + " correct out of " + tries.length + "</div></div>");
+    h += '<p><button class="btn" data-act="reset">Reset all progress</button></p>';
+    return h;
+  }
+  function viewPages() {
+    var h = "<h1>All 310 source pages</h1><p class=\"muted\">" + (window.NO_IMAGES ? "Page numbers of the original collection (the photos themselves are not included online). " : "") + "Click a page to open its question. Green = understood, faded = repeated screenshot. Numbers match the original <span class=\"kbd\">index.html</span>.</p><div class=\"pagegrid\">";
+    for (var p = 1; p <= 310; p++) {
+      var e = CAT_BY_PAGE[p], it = IDX.byPage[p], cls = e.k === "dup" ? "dup" : (it && S.done[it.id] ? "done" : "");
+      h += '<a class="' + cls + '" href="#/q/' + p + '" title="' + esc(e.k === "dup" ? "repeat of page " + e.of : (it ? itemTitle(it, true) : "")) + '">' + p + "</a>";
+    }
+    return h + "</div>";
+  }
+  function viewSearch(q) {
+    q = (q || "").trim(); var h = "<h1>Search: “" + esc(q) + "”</h1>", res = [];
+    var m = q.match(/^(?:p(?:age)?\s*)?(\d{1,3})$/i);
+    if (m && +m[1] >= 1 && +m[1] <= 310) res.push({ href: "#/q/" + m[1], label: "Page " + m[1], sub: "open the question on this page" });
+    var qm = q.match(/^q(?:uestion)?\s*(\d{1,2})$/i);
+    var nq = CORE.norm(q);
+    ITEMS.forEach(function (it) {
+      var hit = false;
+      if (qm) hit = it.kind === "mcq" ? it.g.items.some(function (e) { return e.q === qm[1]; }) : it.entries.some(function (e) { return e.q === qm[1]; });
+      else if (nq.length >= 2) {
+        var text = it.kind === "mcq" ? it.g.items.map(function (e) { return e.s + " " + e.o.join(" "); }).join(" ") : it.entries.map(function (e) { return e.s; }).join(" ") + " " + method(it).name + " " + it.pid;
+        hit = CORE.norm(text + " " + TOP[it.t].name).indexOf(nq) >= 0;
+      }
+      if (hit) res.push({ href: itemHref(it), label: itemTitle(it, true), sub: TOP[it.t].short + " · " + pagesText(it.pages) });
+    });
+    TOPICS.forEach(function (t) { if (nq && CORE.norm(t.name + " " + t.short).indexOf(nq) >= 0) res.unshift({ href: "#/topic/" + t.id, label: "Topic: " + t.name, sub: "lesson, formulas and all its questions" }); });
+    GLOSSARY.forEach(function (g) { if (nq.length >= 3 && CORE.norm(g[0]).indexOf(nq) >= 0) res.push({ href: "#/glossary", label: "Glossary: " + plain(g[0]), sub: plain(g[1]).slice(0, 90) }); });
+    h += '<p class="muted">' + res.length + ' result(s). Tips: type a page number (<span class="kbd">145</span>), a question number (<span class="kbd">Q12</span>), a topic (<span class="kbd">Cholesky</span>) or any words from a question.</p>';
+    return h + '<ul class="list">' + res.slice(0, 200).map(function (r) { return '<li><span class="grow"><a href="' + r.href + '">' + esc(r.label) + '</a><br><span class="small muted">' + esc(r.sub) + "</span></span></li>"; }).join("") + "</ul>";
+  }
+
+  // ---------- router ----------
+  function render() {
+    var parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean), v = parts[0] || "", html;
+    try {
+      if (!v) html = viewDashboard();
+      else if (v === "path") html = viewPath();
+      else if (v === "topic") html = viewTopic(parts[1]);
+      else if (v === "q") html = viewPage(parts[1]);
+      else if (v === "w") html = viewWork(parts[1], parts[2]);
+      else if (v === "formulas") html = viewFormulas();
+      else if (v === "glossary") html = viewGlossary();
+      else if (v === "bookmarks") html = viewSaved("bm");
+      else if (v === "revisit") html = viewSaved("rv");
+      else if (v === "progress") html = viewProgress();
+      else if (v === "pages") html = viewPages();
+      else if (v === "search") html = viewSearch(decodeURIComponent(parts.slice(1).join("/")));
+      else html = "<h1>Not found</h1>";
+    } catch (err) { html = '<div class="flag">Something went wrong while building this page: ' + esc(err.message) + "</div>"; console.error(err); }
+    if (html === null) return;
+    var main = $("#main"); main.innerHTML = html; window.scrollTo(0, 0);
+    var pr = $("#practice"); if (pr && pr.closest("details").open) renderPractice(pr);
+    var gq = $("#gq"); if (gq) gq.addEventListener("input", function () { var k = gq.value.toLowerCase(); document.querySelectorAll("#gl>div").forEach(function (d) { d.hidden = k && d.dataset.k.indexOf(k) < 0 && d.textContent.toLowerCase().indexOf(k) < 0; }); });
+    renderSide(); document.body.classList.remove("menu"); typeset(main);
+  }
+  function typeset(el) {
+    var M = window.MathJax;
+    if (M && M.typesetPromise) { if (M.typesetClear) M.typesetClear([el]); M.typesetPromise([el]).catch(function (e) { console.warn(e); }); }
+  }
+  window.__typesetMain = function () { typeset($("#main")); };
+
+  // ---------- actions ----------
+  document.addEventListener("click", function (ev) {
+    var t = ev.target.closest("[data-act]"); if (!t) return;
+    var a = t.dataset.act, id = t.dataset.id;
+    if (a === "done" || a === "bm" || a === "rv") {
+      var map = S[a]; if (map[id]) delete map[id]; else map[id] = 1; save();
+      var lab = { done: ["Mark as understood", "✓ Understood"], bm: ["☆ Bookmark", "★ Bookmarked"], rv: ["↻ Revisit later", "↻ On revisit list"] }[a];
+      t.classList.toggle("on", !!map[id]); t.textContent = lab[map[id] ? 1 : 0]; renderSide();
+    } else if (a === "opt") {
+      var p = +location.hash.split("/")[2], e = CAT_BY_PAGE[p], it = IDX.byPage[p], L = CORE.lessonFor(it.g, LESSONS), chosen = t.dataset.l;
+      var keyText = CORE.norm(e.o[e.a.charCodeAt(0) - 97]);
+      var isRight = function (l) { return l === e.a || CORE.norm(e.o[l.charCodeAt(0) - 97]) === keyText; }; // identical duplicate options (page 293)
+      document.querySelectorAll("#opts .opt").forEach(function (b, i) {
+        var l = letter(i); b.classList.toggle("right", isRight(l)); b.classList.toggle("wrong", l === chosen && !isRight(l));
+        var w = b.querySelector(".why"); if (L && !isRight(l) && (l === chosen)) { var x = CORE.whyWrong(L, e.o[i]); if (x) { w.innerHTML = x; w.hidden = false; } }
+      });
+      var ok = isRight(chosen);
+      if (!(it.id in S.tries)) S.tries[it.id] = ok ? 1 : 0;
+      if (!ok) S.rv[it.id] = 1;
+      save(); renderSide();
+      $("#fb").innerHTML = '<div class="feedback ' + (ok ? "ok" : "bad") + '">' + (ok ? "Correct!" : "Not quite. The correct answer is (" + e.a + "). It has been added to your revisit list.") + "</div>" + (L ? '<div class="small">Open the sections below to see why.</div>' : "");
+      ["s-answer", "s-wrong", "s-idea"].forEach(function (s) { var d = document.getElementById(s); if (d) d.open = true; });
+      typeset($("#main"));
+    } else if (a === "popt") {
+      var box = t.closest(".opts"), ans = box.dataset.pa;
+      box.querySelectorAll(".opt").forEach(function (b) { b.classList.toggle("right", b.dataset.l === ans); b.classList.toggle("wrong", b === t && t.dataset.l !== ans); });
+      box.nextElementSibling.innerHTML = '<div class="feedback ' + (t.dataset.l === ans ? "ok" : "bad") + '">' + (t.dataset.l === ans ? "Correct!" : "Not quite. Check the hint, then the solution.") + "</div>";
+    } else if (a === "stepmode") {
+      var on = !t.classList.contains("on"); t.classList.toggle("on", on);
+      var st = t.closest(".body").querySelectorAll(".step"); st.forEach(function (s, i) { s.classList.toggle("hidden", on && i > 0); });
+      t.nextElementSibling.hidden = !on;
+    } else if (a === "nextstep") {
+      var hid = t.closest(".body").querySelector(".step.hidden"); if (hid) { hid.classList.remove("hidden"); hid.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+      if (!t.closest(".body").querySelector(".step.hidden")) t.hidden = true;
+    } else if (a === "newnums") {
+      var pbox = $("#practice"); pbox.dataset.seed = +pbox.dataset.seed + 1; renderPractice(pbox);
+    } else if (a === "reset") {
+      if (confirm("Reset all progress, bookmarks and the revisit list?")) { S.done = {}; S.bm = {}; S.rv = {}; S.tries = {}; save(); render(); }
+    }
+  });
+  document.addEventListener("toggle", function (ev) {
+    var d = ev.target; if (d.tagName === "DETAILS" && d.open) { var pr = d.querySelector("#practice"); if (pr && !pr.innerHTML) renderPractice(pr); }
+  }, true);
+  document.addEventListener("keydown", function (ev) {
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    var nx = ev.key === "ArrowRight" ? ".navrow .btn.primary" : ev.key === "ArrowLeft" ? ".navrow a.btn:first-child" : null;
+    if (nx && $(nx) && $(nx).href) location.href = $(nx).href;
+  });
+  var sq = $("#search"), tm;
+  sq.addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(function () { if (sq.value.trim()) location.hash = "#/search/" + encodeURIComponent(sq.value.trim()); }, 300); });
+  $("#menuBtn").addEventListener("click", function () { document.body.classList.toggle("menu"); });
+  function applyTheme() { document.documentElement.dataset.theme = S.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+  $("#themeBtn").addEventListener("click", function () { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); applyTheme(); });
+  applyTheme();
+  window.addEventListener("hashchange", render);
+  render();
+})();

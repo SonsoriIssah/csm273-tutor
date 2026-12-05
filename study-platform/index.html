@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSM 273 Past-Paper Tutor · Linear and Numerical Algebra</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
+    options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] },
+    chtml: { matchFontHeight: false },
+    startup: { typeset: false, ready: function () { MathJax.startup.defaultReady(); MathJax.startup.promise.then(function () { if (window.__typesetMain) window.__typesetMain(); }); } }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="top">
+  <button id="menuBtn" class="iconbtn" aria-label="Open menu">☰</button>
+  <a class="brand" href="#/">CSM 273 Tutor<small>Linear and Numerical Algebra past papers</small></a>
+  <input id="search" type="search" placeholder="Search: page 145, Q12, Cholesky, eigenvector…" aria-label="Search questions">
+  <button id="themeBtn" class="iconbtn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side" aria-label="Topics and tools"></nav>
+  <main id="main"><p>Loading…</p></main>
+</div>
+<noscript><p style="padding:20px">This study platform needs JavaScript.</p></noscript>
+<!-- data: catalogue of all 310 source pages -->
+<script>var CATALOGUE = []; function CAT(a) { CATALOGUE = CATALOGUE.concat(a); } var MCQ_LESSONS = {}; function LESSON(p, o) { MCQ_LESSONS[p] = o; }</script>
+<script src="data/catalogue-001-023.js"></script>
+<script src="data/catalogue-024-051.js"></script>
+<script src="data/catalogue-052-083.js"></script>
+<script src="data/catalogue-084-131.js"></script>
+<script src="data/catalogue-132-181.js"></script>
+<script src="data/catalogue-182-310.js"></script>
+<script src="data/pages.js"></script>
+<script src="data/problems.js"></script>
+<script src="data/topics.js"></script>
+<script src="data/methods.js"></script>
+<!-- MCQ lessons (added in batches; see PLAN.md) -->
+<script src="data/mcq-lessons-lu.js"></script>
+<script src="data/mcq-lessons-qr.js"></script>
+<script src="data/mcq-lessons-iter.js"></script>
+<!-- logic -->
+<script src="solvers.js"></script>
+<script src="core.js"></script>
+<script>window.NO_IMAGES = true;</script>
+<script src="app.js"></script>
+</body>
+</html>
