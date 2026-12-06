@@ -28,6 +28,9 @@ var CORE = (function () {
   }
   // For one option text, find the lesson's explanation of why it is wrong.
   // A lesson key matches an option if it equals it, or (for keys of 4+ characters) occurs inside it.
+  // Two options are the SAME only if their text is identical apart from spacing and case. norm() is too loose for this:
+  // it drops signs and symbols, so "A^T=A" and "A^T=-A" (page 24) or "-1" and "1" (page 76) would look alike.
+  function sameOpt(a, b) { return String(a || "").replace(/\s+/g, "").toLowerCase() === String(b || "").replace(/\s+/g, "").toLowerCase(); }
   function optMatches(key, optionText) { var k = norm(key), o = norm(optionText); return !!k && (o === k || (k.length >= 4 && o.indexOf(k) >= 0)); }
   function whyWrong(lesson, optionText) {
     if (!lesson || !lesson.wrong) return null;
@@ -55,6 +58,6 @@ var CORE = (function () {
     items.forEach(function (it) { if (it.kind === "work") { it.pages.sort(function (a, b) { return a - b; }); if (!it.first) it.first = it.entries[0]; } });
     return { groups: groups, items: items, byPage: byPage };
   }
-  return { norm: norm, optMatches: optMatches, mcqGroups: mcqGroups, lessonFor: lessonFor, problemId: problemId, whyWrong: whyWrong, isCorrectOption: isCorrectOption, buildIndex: buildIndex };
+  return { norm: norm, sameOpt: sameOpt, optMatches: optMatches, mcqGroups: mcqGroups, lessonFor: lessonFor, problemId: problemId, whyWrong: whyWrong, isCorrectOption: isCorrectOption, buildIndex: buildIndex };
 })();
 if (typeof module !== "undefined") module.exports = CORE;

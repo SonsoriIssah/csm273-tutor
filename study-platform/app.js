@@ -169,7 +169,7 @@
       h += sec("5. Answer", "<p><b>(" + e.a + ") " + ans + "</b></p>" + (L.answerNote ? "<p>" + L.answerNote + "</p>" : ""), false, "s-answer");
       h += sec("6. Why the other options are wrong", "<ul>" + e.o.map(function (o, i) {
         if (letter(i) === e.a) return "";
-        if (CORE.norm(o) === CORE.norm(ans)) return "<li><b>(" + letter(i) + ") " + o + "</b>: identical to the correct option in the original paper (a setting error), so it is equally correct.</li>";
+        if (CORE.sameOpt(o, ans)) return "<li><b>(" + letter(i) + ") " + o + "</b>: identical to the correct option in the original paper (a setting error), so it is equally correct.</li>";
         var w = CORE.whyWrong(L, o);
         return "<li><b>(" + letter(i) + ") " + o + "</b>: " + (w || (CORE.norm(o) === "none" ? "“None” is only right when no listed option is correct, and here one is." : "Does not match the rule in the key idea above.")) + "</li>";
       }).join("") + "</ul>", false, "s-wrong");
@@ -453,8 +453,8 @@
       t.classList.toggle("on", !!map[id]); t.textContent = lab[map[id] ? 1 : 0]; renderSide();
     } else if (a === "opt") {
       var p = +location.hash.split("/")[2], e = CAT_BY_PAGE[p], it = IDX.byPage[p], L = CORE.lessonFor(it.g, LESSONS), chosen = t.dataset.l;
-      var keyText = CORE.norm(e.o[e.a.charCodeAt(0) - 97]);
-      var isRight = function (l) { return l === e.a || CORE.norm(e.o[l.charCodeAt(0) - 97]) === keyText; }; // identical duplicate options (page 293)
+      var keyText = e.o[e.a.charCodeAt(0) - 97];
+      var isRight = function (l) { return l === e.a || CORE.sameOpt(e.o[l.charCodeAt(0) - 97], keyText); }; // identical duplicate options (page 293)
       document.querySelectorAll("#opts .opt").forEach(function (b, i) {
         var l = letter(i); b.classList.toggle("right", isRight(l)); b.classList.toggle("wrong", l === chosen && !isRight(l));
         var w = b.querySelector(".why"); if (L && !isRight(l) && (l === chosen)) { var x = CORE.whyWrong(L, e.o[i]); if (x) { w.innerHTML = x; w.hidden = false; } }
