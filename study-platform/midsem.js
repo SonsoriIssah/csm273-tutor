@@ -171,7 +171,7 @@ var EXAM = (function () {
     res.answers = [
       { part: "Unknowns (truncated working)", items: x.map(function (v, i) { return ["x_" + ix(i), f4(v), v]; }) },
       { part: "Exact solution, truncated (for comparison only)", items: res.xExactChop.map(function (v, i) { return ["x_" + ix(i), f4(v), v]; }), ref: true },
-      { part: "Determinant (bonus)", items: [["\\det A\\ \\text{from pivots}", f4(res.detWork), res.detWork], ["\\det A\\ \\text{exact}", fstr(res.det), null]], ref: true }];
+      { part: "Determinant (not on the midsem; reference only)", items: [["\\det A\\ \\text{from pivots}", f4(res.detWork), res.detWork], ["\\det A\\ \\text{exact}", fstr(res.det), null]], ref: true }];
     return res;
   }
 
