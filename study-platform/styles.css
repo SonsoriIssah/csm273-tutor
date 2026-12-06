@@ -100,6 +100,14 @@ mjx-container[display=true]{margin:.4em 0!important}
 .excell .exp{font-size:.78rem;color:var(--ink);min-height:0}
 .excell .exp:empty{display:none}
 .timer{font-size:1.05rem;padding:3px 8px;min-width:4.2em;text-align:center}
+.mockbar{position:sticky;top:60px;z-index:10;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 12px;margin:12px 0}
+.mockbar .grow{flex:1;min-width:0}
+@media (max-width:600px){.mockbar{flex-wrap:nowrap;padding:6px 8px;gap:8px}.mockbar .grow{display:none}.mockbar .btn{margin-left:auto;padding:6px 10px}}
+.timer.over{color:var(--bad);border-color:var(--bad)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt[disabled]{cursor:default;color:inherit}
+.mobj .opts{margin:10px 0 6px}
+.excell input[disabled]{opacity:1;color:var(--ink)}
 details.sub{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:0 12px;background:var(--panel)}
 details.sub>summary{cursor:pointer;padding:9px 0;font-weight:600}
 details.sub[open]{padding-bottom:10px}

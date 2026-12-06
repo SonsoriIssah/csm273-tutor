@@ -65,10 +65,11 @@ guide:[
 <li><b>Store the truncated value, not Ans.</b> Ans and the memories hold all the digits. Store what you WROTE (the truncated number), otherwise your next steps will not match your paper.</li>
 <li><b>Back substitution</b>: type each \(x_i\) as one expression, e.g. <span class="kbd">(2.1034−1.5×0.4285−0.25×1.2)÷3.75</span>, using your written \(x\) values.</li>
 <li><b>EQN mode (3 unknowns)</b> is your check for the last three unknowns (see the 3×3 check above). <b>MATRIX mode (3×3)</b> can check a 3×3 matrix product if a question asks for one.</li></ul>`],
-["The three drills",String.raw`<ul>
+["The three drills and the mock paper",String.raw`<ul>
 <li><a href="#/drill/gauss"><b>Gaussian elimination with partial pivoting</b></a>: 5×5 (or 3×3 and 4×4 to warm up), full working, timer and answer checker.</li>
 <li><a href="#/drill/lu"><b>LU by elimination: m values, l values and unknowns</b></a>: with or without partial pivoting.</li>
-<li><a href="#/drill/angle"><b>Angle between two vectors in radians</b></a>.</li></ul>
+<li><a href="#/drill/angle"><b>Angle between two vectors in radians</b></a>.</li>
+<li><a href="#/mock"><b>Mock midsem</b></a>: a full timed paper in the exam format, with 8 objectives, a Gaussian elimination question and an LU question, marked when you submit.</li></ul>
 <p>Each drill page has the formulas with their derivations, the procedure, a fully worked example, and unlimited practice with new numbers.</p>`]
 ],
 drills:{
