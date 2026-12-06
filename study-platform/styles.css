@@ -118,3 +118,8 @@ details.sub[open]{padding-bottom:10px}
   header.top .brand small{display:none}
 }
 @media print{nav.side,header.top,.toolbar,.navrow{display:none}main{max-width:none}}
+/* theory-question guide: keep sample headings clear of the sticky top bar when jumped to */
+h2.thq{scroll-margin-top:72px;margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}
+/* wide display maths (matrices next to row operations) scroll sideways on their own on narrow screens */
+.body mjx-container[display=true],.card mjx-container[display=true]{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+@media (max-width:600px){table.formulas.stack tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}table.formulas.stack td{display:block;border:0;padding:2px 0}}

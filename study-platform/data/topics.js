@@ -61,14 +61,14 @@ In words: (row \(i\) of \(A\)) · (column \(j\) of \(B\)). Worked example:
 <h3>How many solutions?</h3><ul><li>Square \(A\) with \(\det A\neq0\) (invertible): exactly one (unique) solution.</li><li>Otherwise there is either no solution (<b>inconsistent</b>) or infinitely many (<b>consistent and dependent</b>).</li>
 <li>Homogeneous \(Ax=0\) always has the <b>trivial solution</b> \(x=0\). It has non-trivial solutions exactly when \(\det A=0\).</li><li>More equations than unknowns: <b>overdetermined</b>. Fewer: underdetermined.</li></ul>
 <p>Gaussian elimination redoes all the work for every new \(b\). LU decomposition stores the elimination once and reuses it.</p>`,
- formulas:[["Augmented matrix",String.raw`\([A\mid b]\)`],["Unique solution",String.raw`\(\det A\neq0\)`],["Homogeneous",String.raw`\(Ax=0\): non-trivial solution \(\iff\det A=0\)`],["Multiplier",String.raw`\(m_{ik}=a_{ik}/a_{kk},\ R_i\leftarrow R_i-m_{ik}R_k\)`]],
+ formulas:[["Augmented matrix",String.raw`\([A\mid b]\)`],["Unique solution",String.raw`\(\det A\neq0\)`],["Homogeneous",String.raw`\(Ax=0\): non-trivial solution \(\iff\det A=0\)`],["Multiplier",String.raw`\(m_{ik}=a_{ik}/a_{kk},\ R_i\leftarrow R_i-m_{ik}R_k\) (textbook sign). Your lecturer: \(m_{ik}=-a_{ik}/a_{kk},\ R_i\to R_i+m_{ik}R_k\), see <a href="#/theory">theory questions</a>`]],
  mistakes:["Multiplying a row by zero (not a valid row operation).","Forgetting to apply a row operation to the b column as well.","Saying a pivot must be 1: that is only required in reduced row-echelon form."]},
 
 {id:"lu",order:6,name:"LU family: Doolittle, Crout, Cholesky and PLU",short:"LU decomposition",prereq:["systems","special"],
  summary:"Factorise A into triangular pieces once, then solve Ly = b (forward) and Ux = y (backward). These carry the most marks.",
  body:String.raw`<p><b>Why factorise?</b> If \(A=LU\) with \(L\) lower- and \(U\) upper-triangular, then \(Ax=b\) becomes \(L(Ux)=b\). Put \(y=Ux\) and solve two easy triangular systems:</p>
 <ol><li><b>Forward substitution</b> \(Ly=b\): the first equation has one unknown \(y_1\); go down.</li><li><b>Back substitution</b> \(Ux=y\): the last equation has one unknown \(x_n\); go up.</li></ol>
-<p>The factorisation is the expensive part (about \(n^3/3\) operations). Each new right-hand side costs only about \(n^2\), so LU is the most efficient choice when you must solve many systems with the same \(A\). The entries of \(L\) are exactly the <b>multipliers</b> of Gaussian elimination, and \(U\) is the echelon form, with the <b>pivots</b> on its diagonal.</p>
+<p>The factorisation is the expensive part (about \(n^3/3\) operations). Each new right-hand side costs only about \(n^2\), so LU is the most efficient choice when you must solve many systems with the same \(A\). The entries of \(L\) are exactly the <b>multipliers</b> of Gaussian elimination, and \(U\) is the echelon form, with the <b>pivots</b> on its diagonal. (Your lecturer's sign makes the multiplier \(m_{ik}=-a_{ik}/a_{kk}\), so he writes \(l_{ik}=-m_{ik}\). The entry of \(L\) is \(a_{ik}/a_{kk}\) either way.)</p>
 <h3>The four variants in this course</h3><table class="formulas"><tr><td><b>Doolittle</b></td><td>\(A=LU\), ones on the diagonal of \(L\)</td></tr><tr><td><b>Crout</b></td><td>\(A=LU\), ones on the diagonal of \(U\)</td></tr>
 <tr><td><b>Cholesky</b></td><td>\(A=H^TH\) (\(=LL^T=R^TR\)) for <b>symmetric positive definite</b> \(A\). About half the work of LU.</td></tr><tr><td><b>PLU</b></td><td>\(A=PLU\), Gaussian elimination with <b>partial pivoting</b> (largest pivot each column), \(P\) a permutation matrix</td></tr></table>
 <p>Each variant has a full worked lesson in the list below, with every substitution shown.</p>`,
@@ -155,7 +155,7 @@ var GLOSSARY = [
 ["LU decomposition","\\(A=LU\\) with \\(L\\) lower and \\(U\\) upper triangular.","lu"],
 ["Magnitude (norm)","The length of a vector, \\(\\|v\\|=\\sqrt{\\sum v_i^2}\\).","vectors"],
 ["Minor","\\(M_{ij}\\): the determinant left after deleting row \\(i\\) and column \\(j\\).","det"],
-["Multiplier","\\(l_{ik}=a_{ik}/a_{kk}\\): the number used to eliminate an entry. Stored in \\(L\\).","lu"],
+["Multiplier","\\(a_{ik}/a_{kk}\\): the number used to eliminate an entry; it is the entry \\(l_{ik}\\) of \\(L\\). Your lecturer calls \\(m_{ik}=-a_{ik}/a_{kk}\\) the multiplier, so \\(l_{ik}=-m_{ik}\\).","lu"],
 ["Orthogonal matrix","\\(Q^TQ=I\\). Its columns form an orthonormal basis.","special"],
 ["Orthogonal vectors","Vectors with dot product zero (perpendicular).","vectors"],
 ["Orthonormal vectors","Mutually orthogonal vectors each of length 1.","vectors"],

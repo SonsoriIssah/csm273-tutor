@@ -15,8 +15,9 @@ guide:[
 <tr><td>−0.00003</td><td>0.0000</td><td>Too small to show at 4 d.p.</td></tr></table></li>
 <li><b>When to truncate: every number you WRITE.</b> That means each multiplier, each new matrix entry, each \(y_i\) and each \(x_i\). Compute each new number as ONE calculator expression made of numbers already on your paper, then truncate the result before writing it. Example: \(a_{32}\leftarrow 4-(0.4285)(3)\): type <span class="kbd">4−0.4285×3=</span>, the display shows 2.7145, so you write 2.7145. Later steps then use 2.7145. Never use a longer value kept in Ans or a memory: that is not what is on your paper.</li>
 <li><b>Angles in radians.</b> Put the calculator in RAD mode before the exam starts, and check for the small R on the display. An angle between vectors, \(\theta=\cos^{-1}(\cdot)\), then lies between 0 and \(\pi\approx3.1415\).</li>
-<li><b>Gaussian elimination is a must</b>, on <b>5×5</b> systems, with <b>partial pivoting</b>: <a href="#/drill/gauss">Gaussian elimination drill</a>.</li>
-<li><b>LU:</b> give the m values (multipliers), the l values (entries of \(L\)) and the unknowns (\(y\) and \(x\)): <a href="#/drill/lu">LU drill</a>.</li>
+<li><b>Gaussian elimination is a must</b>, on <b>5×5</b> systems, with <b>partial pivoting</b>. Your lecturer's samples also ask for <b>naive</b> Gaussian elimination (no row interchanges): <a href="#/drill/gauss">Gaussian elimination drill</a> (both versions).</li>
+<li><b>LU:</b> give the m values (multipliers), the l values (entries of \(L\)) and the unknowns (\(z\) and \(x\)): <a href="#/drill/lu">LU drill</a>.</li>
+<li><b>Your lecturer's notation:</b> \(m_{ik}=-\,a_{ik}/a_{kk}\), the row operation \(R_i\to R_i-\frac{a_{ik}}{a_{kk}}R_k\) (that is, \(R_i\to R_i+m_{ik}R_k\)), \(l_{ik}=-m_{ik}\), and \(Lz=b,\ Ux=z\). See <a href="#/theory">how to solve the theory questions</a>.</li>
 <li><b>Huge or tiny values do not mean you are wrong.</b> Partial pivoting keeps every multiplier between −1 and 1, but entries of the reduced matrix and the final answers can still be large (e.g. 1234.5678) or small (e.g. 0.0003). Do not restart because a number “looks strange”. Use the quick checks below instead.</li>
 </ol>
 <div class="note"><b>Why the drills insist on one truncation rule.</b> Two students who truncate at different moments (for example, one truncates \(m\) before using it and one does not) can differ by 0.0001 to 0.0003 in the last places. The drills follow rule 3 exactly. They also show the exact answer, so you can see how small the difference is.</div>`, true],
@@ -27,18 +28,18 @@ guide:[
 <p><b>Where the marks are.</b> The 8 objectives would only match the theory section's 24 marks if each were worth 3 marks. So the two theory questions carry most of the paper. Spend most of your practice time on them.</p>
 <p><b>What the theory questions are.</b> "Theory" means the written section, where you show working. Your notes say what goes in it:</p>
 <ul>
-<li><b>Gaussian elimination</b> with partial pivoting on a 5×5 system. This one is a must.</li>
+<li><b>Gaussian elimination</b> with partial pivoting on a 5×5 system. This one is a must. His samples also include <b>naive</b> Gaussian elimination (no interchanges).</li>
 <li><b>LU</b>, where you give the m values, the l values and the unknowns.</li>
 </ul>
-<p>Everything is in 4 decimal places, truncated. A full 12-mark answer shows every stage: the pivot choice, the interchanges, the multipliers, each new matrix, back substitution, and the boxed final answers. The worked examples in the drills show exactly that layout.</p>
+<p>Everything is in 4 decimal places, truncated. A full 12-mark answer shows every stage: the pivot choice, the interchanges, the multipliers, each new matrix, back substitution, and the boxed final answers. <a href="#/theory"><b>How to solve the theory questions</b></a> works through your lecturer's own sample questions in his notation, and the worked examples in the drills use the same layout.</p>
 <p><b>The objectives</b> test the ideas behind the same methods: elementary row operations, pivots, triangular systems, LU, vectors and angles, and basic matrix facts. The MCQ lessons for <a href="#/topic/systems">linear systems</a>, <a href="#/topic/lu">LU</a>, <a href="#/topic/vectors">vectors</a>, <a href="#/topic/basics">matrix basics</a> and <a href="#/topic/special">special matrices</a> cover them.</p>`],
 ["The idea behind everything: elementary row operations (EROs)",String.raw`<p>There are three EROs. Gaussian elimination and LU use only the first and the third.</p>
 <table class="formulas">
 <tr><td><b>1. Interchange</b></td><td>\(R_i\leftrightarrow R_j\)</td><td>Used for pivoting. Changes the sign of \(\det A\).</td></tr>
 <tr><td><b>2. Scale</b></td><td>\(R_i\leftarrow kR_i,\ k\neq0\)</td><td>Not needed for Gaussian elimination. Multiplies \(\det A\) by \(k\).</td></tr>
-<tr><td><b>3. Replacement</b></td><td>\(R_i\leftarrow R_i-mR_k\)</td><td>Creates the zeros. Does not change \(\det A\).</td></tr></table>
+<tr><td><b>3. Replacement</b></td><td>\(R_i\to R_i+m_{ik}R_k\), with \(m_{ik}=-\frac{a_{ik}}{a_{kk}}\)</td><td>Creates the zeros. Your lecturer writes it \(R_i\to R_i-\frac{a_{ik}}{a_{kk}}R_k\). Does not change \(\det A\).</td></tr></table>
 <p>Each ERO can be undone, so it never changes the solution of the system. That is why the triangular system you end with has the same \(x\) as the original one. Always apply an ERO to the <b>whole row</b>, including the \(b\) entry. Changing only part of an equation changes its meaning.</p>
-<p><b>How to write it in the exam:</b> <span class="kbd">R2 ← R2 − (0.4285)R1</span> or <span class="kbd">R1 ↔ R3</span>, written next to the matrix it produces.</p>`],
+<p><b>How to write it in the exam:</b> <span class="kbd">R2 → R2 − (0.4285)R1</span> (here \(m_{21}=-0.4285\)) or <span class="kbd">R1 ↔ R3</span>, written next to the matrix it produces, as your lecturer does.</p>`],
 ["Plan of attack and time budget for a 5×5 system",String.raw`<p>A 5×5 Gaussian elimination needs about 55 calculator expressions:</p><ul>
 <li><b>Stage 1:</b> 4 multipliers and 4 rows × 5 new entries</li>
 <li><b>Stage 2:</b> 3 multipliers and 3 rows × 4 entries</li>
@@ -60,36 +61,37 @@ guide:[
 <li><b>LU:</b> row \(i\) of \(L\) times column \(j\) of \(U\) should give entry \((i,j)\) of \(PA\) (or of \(A\) without pivoting), up to truncation.</li></ul>`],
 ["Working fast with a calculator limited to 3×3",String.raw`<p>The calculator cannot hold a 5×5 matrix, so speed comes from organisation and from its memories. The key names below are for the Casio fx-991ES/EX family. Other models have the same features under similar names, so practise the exact keys on your own calculator before the exam.</p>
 <ul>
-<li><b>Store the multiplier once per row.</b> Type the truncated multiplier and store it: <span class="kbd">0.4285</span> <span class="kbd">SHIFT</span> <span class="kbd">RCL</span> <span class="kbd">A</span> (STO A). Each entry of that row is then <span class="kbd">old − A × pivot-entry</span>, so you never retype the multiplier and never mistype it.</li>
+<li><b>Store the ratio once per row.</b> Store the truncated ratio \(a_{ik}/a_{kk}\), sign included (that is \(-m\)): <span class="kbd">0.4285</span> <span class="kbd">SHIFT</span> <span class="kbd">RCL</span> <span class="kbd">A</span> (STO A). Each entry of that row is then <span class="kbd">old − A × pivot-entry</span>, whether the operation is written with − or with +, so you never retype it and never mistype it.</li>
 <li><b>CALC repeats a formula.</b> Type <span class="kbd">X−A×Y</span> once, then press <span class="kbd">CALC</span>. The calculator asks for A (press = to keep it), then X (the old entry) and Y (the pivot-row entry). Press = to get the result, then CALC again for the next entry: the formula stays on screen.</li>
 <li><b>Store the truncated value, not Ans.</b> Ans and the memories hold all the digits. Store what you WROTE (the truncated number), otherwise your next steps will not match your paper.</li>
 <li><b>Back substitution</b>: type each \(x_i\) as one expression, e.g. <span class="kbd">(2.1034−1.5×0.4285−0.25×1.2)÷3.75</span>, using your written \(x\) values.</li>
 <li><b>EQN mode (3 unknowns)</b> is your check for the last three unknowns (see the 3×3 check above). <b>MATRIX mode (3×3)</b> can check a 3×3 matrix product if a question asks for one.</li></ul>`],
-["The three drills and the mock paper",String.raw`<ul>
-<li><a href="#/drill/gauss"><b>Gaussian elimination with partial pivoting</b></a>: 5×5 (or 3×3 and 4×4 to warm up), full working, timer and answer checker.</li>
+["The theory guide, the three drills and the mock paper",String.raw`<ul>
+<li><a href="#/theory"><b>How to solve the theory questions</b></a>: your lecturer's sample questions (naive Gaussian elimination, partial pivoting, LU), his notation, and the full working under the midsem rules.</li>
+<li><a href="#/drill/gauss"><b>Gaussian elimination, naive or with partial pivoting</b></a>: 5×5 (or 3×3 and 4×4 to warm up), full working, timer and answer checker.</li>
 <li><a href="#/drill/lu"><b>LU by elimination: m values, l values and unknowns</b></a>: with or without partial pivoting.</li>
 <li><a href="#/drill/angle"><b>Angle between two vectors in radians</b></a>.</li>
-<li><a href="#/mock"><b>Mock midsem</b></a>: a full timed paper in the exam format, with 8 objectives, a Gaussian elimination question and an LU question, marked when you submit.</li></ul>
+<li><a href="#/mock"><b>Mock midsem</b></a>: a full timed paper in the exam format, with 8 objectives, a Gaussian elimination question (naive or with partial pivoting) and an LU question, marked when you submit.</li></ul>
 <p>Each drill page has the formulas with their derivations, the procedure, a fully worked example, and unlimited practice with new numbers.</p>`]
 ],
 drills:{
-gauss:{name:"Gaussian elimination with partial pivoting",short:"Gaussian elimination (5×5)",
- intro:"Solve Ax = b by reducing [A | b] to upper-triangular form with elementary row operations, choosing every pivot by partial pivoting, then back-substituting. Every written number is truncated to 4 d.p.",
+gauss:{name:"Gaussian elimination: naive or with partial pivoting",short:"Gaussian elimination (5×5)",
+ intro:"Solve Ax = b by reducing [A | b] to upper-triangular form with elementary row operations, then back-substituting. Naive: no row interchanges. With partial pivoting: before each stage, the largest absolute value becomes the pivot. Multipliers use your lecturer's sign, m = −a_ik/a_kk. Every written number is truncated to 4 d.p.",
  sections:[
 ["1. What the question gives and asks",String.raw`<p><b>Given:</b> a system of 5 linear equations in 5 unknowns, \(Ax=b\), with \(A\) a 5×5 matrix.</p>
-<p><b>Asked:</b> the solution \(x_1,\dots,x_5\) by Gaussian elimination with partial pivoting, to 4 d.p. with truncation. The question may also ask for the multipliers or the reduced (upper-triangular) matrix, so keep them clearly written.</p>
-<p><b>You need:</b> the three elementary row operations (<a href="#/midsem">midsem guide</a>), the truncation rule, and the idea of an equivalent system (<a href="#/topic/systems">linear systems topic</a>).</p>`, true],
+<p><b>Asked:</b> the solution \(x_1,\dots,x_5\) by Gaussian elimination, to 4 d.p. with truncation. The question says which version: <b>naive</b> (“Solve the given system using Naive Gaussian Elimination”: no row interchanges) or <b>with partial pivoting</b>. It may also ask for the multipliers or the reduced (upper-triangular) matrix, so keep them clearly written. The <i>Version</i> switch on the drill below gives you both.</p>
+<p><b>You need:</b> the three elementary row operations (<a href="#/midsem">midsem guide</a>), the truncation rule, and the idea of an equivalent system (<a href="#/topic/systems">linear systems topic</a>). Your lecturer's own samples are worked in full on <a href="#/theory">how to solve the theory questions</a>.</p>`, true],
 ["2. The formulas, and where each one comes from",String.raw`<p><b>(a) The augmented matrix.</b> Write \(b\) as a 6th column: \([A\,|\,b]\). Each row is one equation, so an ERO on a row is the same operation on that equation.</p>
-<p><b>(b) The multiplier.</b> At stage \(k\) the pivot is \(a_{kk}\). To remove the entry \(a_{ik}\) in a lower row \(i\), subtract \(m\) times the pivot row and choose \(m\) so that the new entry is zero:
-\[a_{ik}-m\,a_{kk}=0\quad\Longrightarrow\quad m_{ik}=\frac{a_{ik}}{a_{kk}}\]
-The sign is part of \(m\): if \(a_{ik}\) and \(a_{kk}\) have opposite signs, \(m\) is negative, and \(R_i-mR_k\) then ADDS a multiple of \(R_k\).</p>
-<p><b>(c) The row operation.</b> Apply the same \(m\) to the whole row (ERO 3), for every column to the right of \(k\) and for \(b\):
-\[a_{ij}\leftarrow a_{ij}-m_{ik}\,a_{kj}\quad(j=k+1,\dots,n),\qquad b_i\leftarrow b_i-m_{ik}\,b_k\]
+<p><b>(b) The multiplier (your lecturer's sign).</b> At stage \(k\) the pivot is \(a_{kk}\). To remove the entry \(a_{ik}\) in a lower row \(i\), ADD \(m\) times the pivot row, and choose \(m\) so that the new entry is zero:
+\[a_{ik}+m\,a_{kk}=0\quad\Longrightarrow\quad m_{ik}=-\frac{a_{ik}}{a_{kk}}\]
+He writes the operation as \(R_i\to R_i-\frac{a_{ik}}{a_{kk}}R_k\), which is the same thing: adding \(m_{ik}R_k\) is subtracting \(\frac{a_{ik}}{a_{kk}}R_k\). When the ratio \(\frac{a_{ik}}{a_{kk}}\) is negative (opposite signs), \(m\) is positive and he writes a plus: \(R_3\to R_3+\frac{0.19}{7.00333}R_2\).</p>
+<p><b>(c) The row operation.</b> Apply it to the whole row (ERO 3), for every column to the right of \(k\) and for \(b\):
+\[a_{ij}\leftarrow a_{ij}+m_{ik}\,a_{kj}=a_{ij}-\frac{a_{ik}}{a_{kk}}\,a_{kj}\quad(j=k+1,\dots,n),\qquad b_i\leftarrow b_i+m_{ik}\,b_k\]
 Column \(k\) itself becomes exactly 0. That was the point of (b), so write 0 without computing it.</p>
-<p><b>(d) Partial pivoting.</b> Before stage \(k\), look at column \(k\) from row \(k\) down. Find the row \(p\) with the largest ABSOLUTE value \(|a_{pk}|\), and interchange \(R_k\leftrightarrow R_p\) (ERO 1, whole rows including \(b\)). It does two things:</p><ul>
+<p><b>(d) Naive or partial pivoting.</b> <b>Naive</b> elimination skips this step: the pivot is \(a_{kk}\) as it stands, with no interchanges. It works when no pivot is 0 (for example when the diagonal is large, as in your lecturer's naive sample), but a small pivot gives a large \(|m|\) and magnifies truncation errors. <b>Partial pivoting:</b> before stage \(k\), look at column \(k\) from row \(k\) down. Find the row \(p\) with the largest ABSOLUTE value \(|a_{pk}|\), and interchange \(R_k\leftrightarrow R_p\) (ERO 1, whole rows including \(b\)). It does two things:</p><ul>
 <li>The pivot is never 0. If the whole column below is 0, \(A\) is singular.</li>
 <li>Every multiplier satisfies \(|m_{ik}|=|a_{ik}|/|a_{kk}|\le1\). Each written number carries a truncation error of up to 0.0001. With \(|m|\le1\), the errors in the pivot row are not magnified when they are copied into other rows. A tiny pivot would give a huge \(m\), and the errors would swamp the answer (see the <a href="#/q/83">question on page 83</a>).</li></ul>
-<p><b>Tie rule:</b> if two candidates have the same absolute value, take the one higher up (the first one found). The practice drills never contain ties, so their answers are unambiguous.</p>
+<p><b>Tie rule:</b> if two candidates have the same absolute value, take the one higher up (the first one found). The practice drills never contain ties, so their answers are unambiguous. Your lecturer's 4×4 sample does have one: see <a href="#/theory">the theory guide</a>, sample 2, stage 3.</p>
 <p><b>(e) Back substitution.</b> At the end the matrix is upper triangular. The last row says \(a_{nn}x_n=b_n\), and row \(i\) says \(a_{ii}x_i+\sum_{j\gt i}a_{ij}x_j=b_i\). Solve each for its diagonal unknown:
 \[x_n=\frac{b_n}{a_{nn}},\qquad x_i=\frac{b_i-\sum_{j=i+1}^{n}a_{ij}x_j}{a_{ii}}\quad(i=n-1,\dots,1)\]
 Here \(a_{ij}\) and \(b_i\) are the FINAL values in the reduced matrix, not the original ones.</p>
@@ -98,9 +100,9 @@ Here \(a_{ij}\) and \(b_i\) are the FINAL values in the reduced matrix, not the 
 ["3. The procedure: exactly what to write",String.raw`<ol>
 <li>Write \([A\,|\,b]\).</li>
 <li><b>Stage \(k=1,2,3,4\):</b><ol type="a">
-<li><b>Pivot.</b> Compare \(|a_{kk}|,|a_{k+1,k}|,\dots,|a_{5k}|\). Box the largest. If it is not in row \(k\), write <span class="kbd">Rk ↔ Rp</span> and rewrite the matrix with the two rows interchanged.</li>
-<li><b>Multipliers.</b> For each row \(i\) below: \(m_{ik}=a_{ik}\div a_{kk}\), truncated. Check \(|m|\le1\).</li>
-<li><b>New rows.</b> For each row \(i\) below, write <span class="kbd">Ri ← Ri − (m)Rk</span>, and compute every entry to the right of column \(k\), including \(b\), as old − m × pivot-row entry, truncated. Write 0 under the pivot.</li>
+<li><b>Pivot.</b> <i>Naive:</i> the pivot is \(a_{kk}\); never interchange. <i>Partial pivoting:</i> compare \(|a_{kk}|,|a_{k+1,k}|,\dots,|a_{5k}|\) and box the largest. If it is not in row \(k\), write <span class="kbd">Rk ↔ Rp</span> and rewrite the matrix with the two rows interchanged.</li>
+<li><b>Multipliers.</b> For each row \(i\) below: \(m_{ik}=-(a_{ik}\div a_{kk})\), truncated. With partial pivoting, check \(|m|\le1\).</li>
+<li><b>New rows.</b> For each row \(i\) below, write <span class="kbd">Ri → Ri − (a_ik/a_kk)Rk</span> with the number in it, e.g. <span class="kbd">R3 → R3 − (0.4285)R1</span>, or with + when the ratio is negative. Compute every entry to the right of column \(k\), including \(b\), as old − (ratio) × pivot-row entry, truncated. Write 0 under the pivot.</li>
 <li>Write the whole new matrix. Rows 1 to \(k\) are copied unchanged.</li></ol></li>
 <li><b>Back substitution:</b> \(x_5\), then \(x_4\), …, then \(x_1\), each truncated.</li>
 <li><b>Check:</b> the 3×3 calculator check of \(x_3,x_4,x_5\), and one original equation.</li></ol>`],
@@ -109,56 +111,59 @@ Here \(a_{ij}\) and \(b_i\) are the FINAL values in the reduced matrix, not the 
 <li>Interchanging only part of the row, or forgetting the \(b\) entry.</li>
 <li>Updating the \(b\) column with the wrong multiplier, or not at all.</li>
 <li>Using an entry from the OLD matrix after it has been updated. Always use the most recent matrix.</li>
-<li>Losing the sign of \(m\): \(R_i-(-0.5)R_k\) means ADD \(0.5R_k\).</li>
+<li>Losing the sign of \(m\). With your lecturer's sign, \(m_{ik}=-a_{ik}/a_{kk}\): if \(a_{ik}/a_{kk}=-0.5\), then \(m=+0.5\) and the operation ADDS: \(R_i\to R_i+(0.5)R_k\). Give the m values with this sign.</li>
+<li>Interchanging rows in a naive question. Naive means no interchanges, even when a bigger entry sits lower down.</li>
 <li>Rounding instead of truncating, or truncating negative numbers “down” (\(-1.23456\to-1.2345\), not \(-1.2346\)).</li>
 <li>Using the full Ans value instead of the truncated number you wrote.</li>
 <li>In back substitution, using the original \(A\) and \(b\) instead of the final reduced ones.</li></ul>`]
  ],
- practice:"Solve the system by Gaussian elimination with partial pivoting. Truncate every written number to 4 d.p."},
+ practice:"Solve the system by Gaussian elimination with partial pivoting. Truncate every written number to 4 d.p. Give the multipliers m = −a_ik/a_kk in the order you compute them, and the unknowns.",
+ practiceNaive:"Solve the system by naive Gaussian elimination (no row interchanges). Truncate every written number to 4 d.p. Give the multipliers m = −a_ik/a_kk in the order you compute them, and the unknowns."},
 lu:{name:"LU decomposition by elimination: m values, l values and unknowns",short:"LU: m, l and unknowns",
- intro:"Eliminate on A alone, keep every multiplier m: they ARE the entries l of L. The final matrix is U. Then solve Ly = Pb (forward) and Ux = y (back). Every written number is truncated to 4 d.p.",
+ intro:"Eliminate on A alone and keep every multiplier m = −a_ik/a_kk (your lecturer's sign). The entries of L are l = −m. The final matrix is U. Then solve Lz = Pb (or Lz = b) forward and Ux = z back. Every written number is truncated to 4 d.p.",
  sections:[
 ["1. What the question gives and asks",String.raw`<p><b>Given:</b> \(A\) (5×5) and \(b\).</p>
-<p><b>Asked:</b> the multipliers (m values), the entries of \(L\) (l values), usually \(U\), then the unknowns: first \(y\) from \(Ly=Pb\) (or \(Ly=b\)), then \(x\) from \(Ux=y\). All to 4 d.p. with truncation.</p>
-<p><b>Which version?</b> With partial pivoting you get \(PA=LU\). Without pivoting you get \(A=LU\), which is Doolittle (ones on the diagonal of \(L\)). Your notes list partial pivoting for the midsem, so practise that version first. The switch on the drill lets you practise both.</p>`, true],
-["2. The formulas, and where each one comes from",String.raw`<p><b>(a) Elimination on \(A\) only.</b> Use exactly the same multipliers and row operations as Gaussian elimination, but without the \(b\) column:
-\[m_{ik}=\frac{a_{ik}}{a_{kk}},\qquad a_{ij}\leftarrow a_{ij}-m_{ik}\,a_{kj}\]
-The final upper-triangular matrix is \(U\).</p>
-<p><b>(b) Why the multipliers form \(L\).</b> Two facts settle it:</p><ul><li>Once row \(k\) has been the pivot row, it never changes again, so the pivot row used at stage \(k\) is already row \(k\) of \(U\) (call it \(U_k\)).</li><li>Row \(i\) only ever changes by subtracting \(m_{ik}U_k\) for \(k=1,\dots,i-1\), and it ends as \(U_i\).</li></ul><p>So, adding the subtracted parts back:
-\[\text{row } i \text{ of } A \;=\; m_{i1}U_1+m_{i2}U_2+\dots+m_{i,i-1}U_{i-1}+1\cdot U_i\]
+<p><b>Asked:</b> the multipliers (m values), the entries of \(L\) (l values), usually \(U\), then the unknowns: first \(z\) from \(Lz=Pb\) (or \(Lz=b\)), then \(x\) from \(Ux=z\). All to 4 d.p. with truncation. (\(z\) is your lecturer's letter; some books call it \(y\).)</p>
+<p><b>Which version?</b> With partial pivoting you get \(PA=LU\). Without pivoting you get \(A=LU\), which is Doolittle (ones on the diagonal of \(L\)). Your lecturer's LU sample is without pivoting; your notes list partial pivoting for the midsem. The switch on the drill lets you practise both, and <a href="#/theory">the theory guide</a> works his sample in full.</p>`, true],
+["2. The formulas, and where each one comes from",String.raw`<p><b>(a) Elimination on \(A\) only.</b> Use exactly the same multipliers and row operations as Gaussian elimination, but without the \(b\) column. With your lecturer's sign:
+\[m_{ik}=-\frac{a_{ik}}{a_{kk}},\qquad a_{ij}\leftarrow a_{ij}+m_{ik}\,a_{kj}=a_{ij}-\frac{a_{ik}}{a_{kk}}\,a_{kj}\]
+He writes each operation as \(R_i\to R_i-\frac{a_{ik}}{a_{kk}}R_k\). The final upper-triangular matrix is \(U\).</p>
+<p><b>(b) Why \(L\) holds \(-m\).</b> Two facts settle it:</p><ul><li>Once row \(k\) has been the pivot row, it never changes again, so the pivot row used at stage \(k\) is already row \(k\) of \(U\) (call it \(U_k\)).</li><li>Row \(i\) only ever changes by ADDING \(m_{ik}U_k\) for \(k=1,\dots,i-1\), and it ends as \(U_i\).</li></ul><p>So, taking the added parts away again:
+\[\text{row } i \text{ of } A \;=\; (-m_{i1})U_1+(-m_{i2})U_2+\dots+(-m_{i,i-1})U_{i-1}+1\cdot U_i\]
 This is exactly row \(i\) of the product \(LU\) when
-\[L=\begin{bmatrix}1&0&0&0&0\\m_{21}&1&0&0&0\\m_{31}&m_{32}&1&0&0\\m_{41}&m_{42}&m_{43}&1&0\\m_{51}&m_{52}&m_{53}&m_{54}&1\end{bmatrix}\]
-So \(l_{ik}=m_{ik}\): each multiplier goes into \(L\) at the position of the zero it created.</p>
+\[L=\begin{bmatrix}1&0&0&0&0\\l_{21}&1&0&0&0\\l_{31}&l_{32}&1&0&0\\l_{41}&l_{42}&l_{43}&1&0\\l_{51}&l_{52}&l_{53}&l_{54}&1\end{bmatrix},\qquad l_{ik}=-m_{ik}=\frac{a_{ik}}{a_{kk}}\]
+Each \(l\) goes into \(L\) at the position of the zero its multiplier created. In his sample: \(m_{21}=-4\Rightarrow l_{21}=4\), and \(m_{32}=-\frac53\Rightarrow l_{32}=\frac53\) (4 d.p.: 1.6666). He writes it as \(l_{32}=-m_{32}\).</p>
 <p><b>(c) With partial pivoting: \(PA=LU\).</b> Interchanges reorder the equations. \(P\) is the identity matrix with its rows in the final order. A multiplier belongs to its ROW, so when rows \(k\) and \(p\) are interchanged at stage \(k\), the multipliers already stored in those two rows (columns \(1,\dots,k-1\) of \(L\)) are interchanged too. This is the difference between the two lists the exam asks for:</p><ul>
 <li><b>m values</b>: the multipliers in the order you compute them, labelled by the row position at that moment.</li>
-<li><b>l values</b>: the final entries of \(L\) after all later interchanges. If no interchange happens after stage \(k\), then \(l_{ik}=m_{ik}\). If one does, an earlier multiplier moves to another row of \(L\).</li></ul>
+<li><b>l values</b>: the final entries of \(L\) after all later interchanges. If no interchange happens after stage \(k\), then \(l_{ik}=-m_{ik}\). If one does, an earlier \(l\) moves to another row of \(L\).</li></ul>
 <p><b>(d) Using \(L\) and \(U\) to solve.</b>
 \[Ax=b\;\Rightarrow\;PAx=Pb\;\Rightarrow\;L(Ux)=Pb\]
-Put \(y=Ux\). Then solve \(Ly=c\) with \(c=Pb\) (which is \(b\) reordered by the same interchanges), followed by \(Ux=y\).</p>
-<p><b>(e) Forward substitution.</b> Row \(i\) of \(Ly=c\) says \(l_{i1}y_1+\dots+l_{i,i-1}y_{i-1}+1\cdot y_i=c_i\). The diagonal is 1, so there is NO division:
-\[y_1=c_1,\qquad y_i=c_i-\sum_{j=1}^{i-1}l_{ij}\,y_j\]</p>
-<p><b>(f) Back substitution.</b> This is the same as in Gaussian elimination, with \(y\) in place of \(b\):
-\[x_n=\frac{y_n}{u_{nn}},\qquad x_i=\frac{y_i-\sum_{j=i+1}^{n}u_{ij}x_j}{u_{ii}}\]</p>
+Let \(Ux=z\), as your lecturer does. Then solve \(Lz=c\) … (1) with \(c=Pb\) (which is \(b\) reordered by the same interchanges; without pivoting \(c=b\)), followed by \(Ux=z\) … (2).</p>
+<p><b>(e) Forward substitution.</b> Row \(i\) of \(Lz=c\) says \(l_{i1}z_1+\dots+l_{i,i-1}z_{i-1}+1\cdot z_i=c_i\). The diagonal is 1, so there is NO division:
+\[z_1=c_1,\qquad z_i=c_i-\sum_{j=1}^{i-1}l_{ij}\,z_j\]</p>
+<p><b>(f) Back substitution.</b> This is the same as in Gaussian elimination, with \(z\) in place of \(b\):
+\[x_n=\frac{z_n}{u_{nn}},\qquad x_i=\frac{z_i-\sum_{j=i+1}^{n}u_{ij}x_j}{u_{ii}}\]</p>
 <p><b>(g) Link with Doolittle's formulas.</b> Without pivoting, the formulas \(u_{kj}=a_{kj}-\sum_{s\lt k}l_{ks}u_{sj}\) and \(l_{ik}=\big(a_{ik}-\sum_{s\lt k}l_{is}u_{sk}\big)/u_{kk}\) (<a href="#/topic/lu">LU topic</a>) produce the same \(L\) and \(U\). Elimination is simply a faster way to organise the work by hand. With truncation, the two orders of working can differ in the last digit.</p>`],
 ["3. The procedure: exactly what to write",String.raw`<ol>
-<li>Write \(A\) (no \(b\) column yet).</li>
+<li>Write the plan: \(Ax=b,\ A=LU\Rightarrow LUx=b\); let \(Ux=z\): \(Lz=b\) (1), \(Ux=z\) (2) (with pivoting, \(Lz=Pb\)). Then write \(A\) (no \(b\) column).</li>
 <li><b>Stage \(k=1,\dots,4\):</b><ol type="a">
-<li>(With pivoting) choose the pivot by the largest absolute value in column \(k\), from row \(k\) down. Interchange the rows, and ALSO interchange the multipliers already stored in those two rows. Record the interchange.</li>
-<li>Write \(m_{ik}=a_{ik}\div a_{kk}\) (truncated) for each row below. These are the m values.</li>
-<li>Compute the new rows: \(a_{ij}\leftarrow a_{ij}-m_{ik}a_{kj}\), truncated. Write 0 under the pivot.</li></ol></li>
-<li>Read off \(P\) (rows of \(I\) in the final order), \(L\) (ones on the diagonal, the multipliers below it: the l values) and \(U\).</li>
-<li>\(c=Pb\): reorder \(b\). Forward substitution gives \(y\).</li>
-<li>Back substitution gives \(x\).</li>
+<li>(With pivoting) choose the pivot by the largest absolute value in column \(k\), from row \(k\) down. Interchange the rows, and ALSO interchange the \(l\) values already stored in those two rows. Record the interchange.</li>
+<li>For each row below, write the operation \(R_i\to R_i-\frac{a_{ik}}{a_{kk}}R_k\) with its number, and \(m_{ik}=-(a_{ik}\div a_{kk})\), truncated. These are the m values.</li>
+<li>Compute the new rows: \(a_{ij}\leftarrow a_{ij}-\frac{a_{ik}}{a_{kk}}a_{kj}\), truncated. Write 0 under the pivot.</li></ol></li>
+<li>Read off \(P\) (rows of \(I\) in the final order), \(L\) (ones on the diagonal, \(l_{ik}=-m_{ik}\) below it: the l values) and \(U\).</li>
+<li>\(c=Pb\): reorder \(b\). Forward substitution of (1) gives \(z\).</li>
+<li>Back substitution of (2) gives \(x\).</li>
 <li>Check: substitute \(x\) into one original equation, and/or check one entry of \(LU\) against \(PA\).</li></ol>`],
 ["4. Common mistakes",String.raw`<ul>
-<li>Forgetting to interchange the stored multipliers when two rows are interchanged. \(L\) is then wrong, even though \(U\) is right.</li>
-<li>Solving \(Ly=b\) instead of \(Ly=Pb\) after pivoting.</li>
+<li>Forgetting to interchange the stored \(l\) values when two rows are interchanged. \(L\) is then wrong, even though \(U\) is right.</li>
+<li>Solving \(Lz=b\) instead of \(Lz=Pb\) after pivoting.</li>
 <li>Dividing by \(l_{ii}\) in forward substitution: it is 1.</li>
 <li>Giving the m values in the final \(L\) positions when the question asks for them as computed, or the reverse. Read which list is asked.</li>
-<li>Writing \(-m\) into \(L\): \(L\) holds \(+m_{ik}\) (the inverse of “subtract \(m\)” is “add \(m\)”).</li>
+<li>Mixing up the two signs: \(m_{ik}=-\frac{a_{ik}}{a_{kk}}\) but \(l_{ik}=+\frac{a_{ik}}{a_{kk}}\). In his sample \(m_{21}=-4\) and \(l_{21}=4\). Copying \(m\) into \(L\) makes the whole list of l values wrong.</li>
+<li>Writing a fraction (\(\frac53\)) when the paper asks for 4 d.p.: write 1.6666.</li>
 <li>Rounding instead of truncating.</li></ul>`]
  ],
- practice:"Find the multipliers (m values), L (l values), U, then y and x. Truncate every written number to 4 d.p."},
+ practice:"Find the multipliers (m values, m = −a_ik/a_kk), L (l values, l = −m), U, then z from Lz = b (or Pb) and x from Ux = z. Truncate every written number to 4 d.p."},
 angle:{name:"Angle between two vectors, in radians",short:"Angle between vectors (rad)",
  intro:"θ = cos⁻¹( u·v ÷ (‖u‖‖v‖) ), with the calculator in RAD mode. Truncate every written number to 4 d.p.",
  sections:[
@@ -182,5 +187,127 @@ with \(u\cdot v=\sum u_iv_i\) and \(\|u\|=\sqrt{\sum u_i^2}\). \(\cos^{-1}\) alw
 ["4. Common mistakes",String.raw`<ul><li>Calculator in DEG mode: you get degrees (e.g. 60) instead of radians (1.0471).</li><li>Forgetting the square roots in the lengths.</li><li>Dropping the sign of the dot product: a negative \(\cos\theta\) is correct for an obtuse angle.</li><li>Rounding instead of truncating.</li></ul>`]
  ],
  practice:"Find the angle between u and v in radians. Truncate every written number to 4 d.p."}
-}
+},
+// The theory-question guide, built on the lecturer's sample questions (screenshots sent by the student).
+// The full working on that page is generated by midsem.js from the A and b below; the "lecturer" blocks are
+// transcriptions of his screenshots and must not be changed to match the 4 d.p. rule.
+theory:{
+ name:"How to solve the theory questions",
+ intro:String.raw`<p class="muted">Your lecturer's sample questions come in three kinds: naive Gaussian elimination, Gaussian elimination with partial pivoting, and LU decomposition. This page takes each sample and gives you four things: a recipe that works for any system of that kind (5×5 included), his working as he wrote it, the full working under your midsem rules (4 d.p., truncated), and the places where his digits and the 4 d.p. rule differ.</p>`,
+ before:[
+["The three kinds of theory question",String.raw`<table class="formulas stack">
+<tr><td><b>Kind</b></td><td><b>How he asks it</b></td><td><b>What you must show</b></td></tr>
+<tr><td><b>Naive Gaussian elimination</b> (<a data-act="goto" data-id="th-s1" href="javascript:void 0">sample 1</a>)</td><td>“Solve the given system using Naive Gaussian Elimination”</td><td>\([A\,|\,b]\), every row operation, every new matrix, back substitution, the boxed \(x\). <b>No row interchanges.</b></td></tr>
+<tr><td><b>Gaussian elimination with partial pivoting</b> (<a data-act="goto" data-id="th-s2" href="javascript:void 0">sample 2</a>)</td><td>“Solve this system using Gaussian Elimination with Partial Pivoting”</td><td>The same, plus the interchange that brings the largest absolute value to the pivot position, before every stage.</td></tr>
+<tr><td><b>LU decomposition</b> (<a data-act="goto" data-id="th-s3" href="javascript:void 0">sample 3</a>, and <a data-act="goto" data-id="th-s4" href="javascript:void 0">extra 4</a> with pivoting)</td><td>“Solve this system using LU Decomposition”</td><td>The plan \(Lz=b,\ Ux=z\); elimination on \(A\); the m values; the l values; \(L\) and \(U\); \(z\); then \(x\).</td></tr></table>
+<p>His samples are 3×3 and 4×4. Your notes say the midsem uses 5×5. The recipe is the same: a 5×5 system just has 4 stages instead of 2 or 3.</p>`, true],
+["His notation: use it in the exam",String.raw`<table class="formulas stack">
+<tr><td><b>Row operation</b></td><td>\(R_i\to R_i-\dfrac{a_{ik}}{a_{kk}}R_k\)</td><td>“Subtract (entry to remove ÷ pivot) × the pivot row.” Example: \(R_2\to R_2-\frac41R_1\). When that ratio is negative he writes a plus instead: \(R_3\to R_3+\frac{0.19}{7.00333}R_2\), because there \(a_{32}=-0.19\).</td></tr>
+<tr><td><b>Multiplier</b></td><td>\(m_{ik}=-\dfrac{a_{ik}}{a_{kk}}\)</td><td>The number you ADD: the row operation is \(R_i\to R_i+m_{ik}R_k\). Example: \(m_{21}=-\frac41=-4\), \(m_{32}=-\frac53\).</td></tr>
+<tr><td><b>Entry of \(L\)</b></td><td>\(l_{ik}=-m_{ik}=\dfrac{a_{ik}}{a_{kk}}\)</td><td>He writes “\(l_{32}=-m_{32}\)”. Example: \(l_{21}=4\), \(l_{32}=\frac53\). \(L\) has 1s on its diagonal.</td></tr>
+<tr><td><b>LU plan</b></td><td>\(Ax=b,\ A=LU\Rightarrow LUx=b\)</td><td>Let \(Ux=z\). Then \(Lz=b\) … (1) and \(Ux=z\) … (2). With pivoting, (1) becomes \(Lz=Pb\).</td></tr>
+<tr><td><b>Naive</b></td><td>no interchanges</td><td>The pivot is the diagonal entry as it stands, even if a bigger one sits lower down.</td></tr>
+<tr><td><b>Partial pivoting</b></td><td>\(R_k\leftrightarrow R_p\)</td><td>Before each stage, bring up the row with the largest ABSOLUTE value in the pivot column (from the pivot row down).</td></tr></table>
+<p><b>Why \(m\) has a minus sign and \(l\) does not.</b> The row operation \(R_i\to R_i+m\,R_k\) must make the entry in column \(k\) zero:
+\[a_{ik}+m\,a_{kk}=0\quad\Longrightarrow\quad m_{ik}=-\frac{a_{ik}}{a_{kk}}.\]
+\(L\) rebuilds \(A\) from \(U\), so it UNDOES each operation: the original row is the new row minus \(m\,R_k\), that is, plus \(\frac{a_{ik}}{a_{kk}}R_k\). So \(L\) holds \(l_{ik}=-m_{ik}=\frac{a_{ik}}{a_{kk}}\), the same number that appears in his row operation.</p>
+<div class="note"><b>Watch the sign.</b> Many textbooks call \(a_{ik}/a_{kk}\) itself the multiplier and subtract it. That is the same arithmetic with the opposite sign of \(m\). In his exam use his sign: \(m_{21}=-4\) and \(l_{21}=4\). (Earlier versions of this site used the textbook sign; every page now uses his.)</div>`, true],
+["His video working and your 4 d.p. rule",String.raw`<p>Your notes give the midsem rules: <b>4 d.p., no fractions, truncate</b>. His sample videos keep more digits (about 6 significant figures, rounded: 7.00333, −0.293333, −19.5617) and use a fraction (\(\frac53\)) in the LU sample. The method is identical; only the digits differ. On this page:</p><ul>
+<li><b>“How your lecturer wrote it”</b> is his working exactly as in the screenshots.</li>
+<li><b>“The full working under the midsem rules”</b> redoes the same question with every written number truncated to 4 d.p., as your notes say.</li></ul>
+<p>Expect small differences in the last digits, for example \(x_1=3.9996\) instead of \(4\). That is truncation error, not a mistake. Your notes say it too: strange-looking values do not mean you are wrong.</p>
+<div class="note">If the exam paper says how to give answers, follow the paper. If you are unsure whether fractions such as \(\frac53\) are accepted, ask your lecturer before the exam.</div>`]
+ ],
+ samples:[
+{id:"th-s1",title:"Sample 1: naive Gaussian elimination (3×3)",source:"Your lecturer's sample question.",
+ q:"Solve the given system using Naive Gaussian Elimination.",kind:"gauss",pivot:false,
+ A:[[3,-0.1,-0.2],[0.1,7,-0.3],[0.3,-0.2,10]],b:[7.85,-19.3,71.4],
+ recipe:String.raw`<ol>
+<li>Write the augmented matrix \([A\,|\,b]\).</li>
+<li><b>Stage 1.</b> The pivot is \(a_{11}\) as it stands. Naive means NO row interchanges, ever. For each row \(i\) below it, write the operation with its numbers: \(R_i\to R_i-\frac{a_{i1}}{a_{11}}R_1\). Its multiplier is \(m_{i1}=-\frac{a_{i1}}{a_{11}}\), truncated to 4 d.p.</li>
+<li>Compute every entry of row \(i\) to the right of column 1, the \(b\) entry included: new = old \(-\ \frac{a_{i1}}{a_{11}}\times\) (the entry of \(R_1\) in the same column). One calculator expression per entry, then truncate. Write 0 in column 1.</li>
+<li>Write the whole new matrix. Row 1 is copied unchanged.</li>
+<li><b>Stage 2, 3, …</b> Repeat with the pivot \(a_{22}\) on the rows below it, then \(a_{33}\), and so on. An \(n\times n\) system has \(n-1\) stages.</li>
+<li><b>Back substitution.</b> \(x_n=b_n\div a_{nn}\), then each row upwards: \(x_i=\big[b_i-\sum_{j\gt i}a_{ij}x_j\big]\div a_{ii}\), using the FINAL matrix. Box each answer.</li></ol>
+<div class="note">Naive elimination breaks down if a pivot is 0 (you cannot divide by it), and a very small pivot makes the multipliers large, which magnifies truncation errors. That is why partial pivoting exists. His naive sample has a large diagonal (3, 7, 10), so naive elimination is safe there.</div>`,
+ lecturer:String.raw`\[\left[\begin{array}{rrr|r}3&-0.1&-0.2&7.85\\0.1&7&-0.3&-19.3\\0.3&-0.2&10&71.4\end{array}\right]\quad\begin{array}{l}R_2\to R_2-\frac{0.1}{3}R_1\\[2pt]R_3\to R_3-\frac{0.3}{3}R_1\end{array}\]
+\[\left[\begin{array}{rrr|r}3&-0.1&-0.2&7.85\\0&7.00333&-0.293333&-19.5617\\0&-0.19&10.02&70.6150\end{array}\right]\quad R_3\to R_3+\frac{0.19}{7.00333}R_2\]
+<p class="small muted">The screenshot stops while he is writing the next matrix (rows 1 and 2 copied unchanged), so the last row and the back substitution are not shown. The full working below completes them.</p>`,
+ compare:String.raw`<ul>
+<li><b>Same method, same layout.</b> His \(R_2\to R_2-\frac{0.1}{3}R_1\) is the multiplier \(m_{21}=-\frac{0.1}{3}\). Under the 4 d.p. rule you write the number: \(m_{21}=-0.0333\) and \(R_2\to R_2-(0.0333)R_1\).</li>
+<li><b>Different digits.</b> He keeps about 6 significant figures, rounded: \(7.00333,\ -0.293333,\ -19.5617\). Under your rule you write \(7.0033,\ -0.2933,\ -19.5614\).</li>
+<li><b>Why −19.5614 and not −19.5617.</b> You multiply by the multiplier you WROTE: \(-19.3-(0.0333)(7.85)\)\(=-19.561405\to-19.5614\). He used \(\frac{0.1}{3}=0.03333\ldots\): \(-19.561666\ldots\), which rounds to \(-19.5617\). (Typing \(0.1\div3\) inside the expression and truncating gives \(-19.5616\).) All three use the same method; they differ only in where the digits are cut.</li>
+<li><b>His “+” in stage 2.</b> \(a_{32}=-0.19\) is negative, so \(\frac{a_{32}}{a_{22}}\) is negative and the operation adds: \(m_{32}=-\frac{-0.19}{7.0033}=+0.0271\), written \(R_3\to R_3+(0.0271)R_2\).</li>
+<li><b>Answers:</b> \(x_1=3,\ x_2=-2.5,\ x_3=7\). Here the truncated working lands exactly on the exact answers.</li></ul>`},
+{id:"th-s2",title:"Sample 2: Gaussian elimination with partial pivoting (4×4)",source:"Your lecturer's sample question.",
+ q:"Solve this system using Gaussian Elimination with Partial Pivoting.",kind:"gauss",pivot:true,
+ A:[[2,1,1,-2],[4,0,2,1],[3,2,2,0],[1,3,2,-1]],b:[-10,8,7,-5],
+ recipe:String.raw`<ol>
+<li>Write the augmented matrix \([A\,|\,b]\).</li>
+<li><b>Before every stage \(k\): choose the pivot.</b> Look down column \(k\) from row \(k\) to the bottom and find the largest ABSOLUTE value (−9 beats 7). If it is not already in row \(k\), interchange the whole rows, \(b\) entry included, write \(R_k\leftrightarrow R_p\), and rewrite the matrix. On a tie, keep the row that is higher up.</li>
+<li><b>Multipliers and row operations</b>, exactly as in naive elimination: \(R_i\to R_i-\frac{a_{ik}}{a_{kk}}R_k\), with \(m_{ik}=-\frac{a_{ik}}{a_{kk}}\) truncated. Check: with partial pivoting every \(|m|\le1\). A bigger one means you chose the wrong pivot.</li>
+<li>Write the whole new matrix after every stage. Rows above the pivot row never change again.</li>
+<li><b>Back substitution</b> from the last row up. Box the answers.</li></ol>`,
+ lecturer:String.raw`\[\left[\begin{array}{rrrr|r}2&1&1&-2&-10\\4&0&2&1&8\\3&2&2&0&7\\1&3&2&-1&-5\end{array}\right]\Rightarrow\left[\begin{array}{rrrr|r}4&0&2&1&8\\2&1&1&-2&-10\\3&2&2&0&7\\1&3&2&-1&-5\end{array}\right]\quad\begin{array}{l}R_2\to R_2-\frac24R_1\\[2pt]R_3\to R_3-\frac34R_1\\[2pt]R_4\to R_4-\frac14R_1\end{array}\]
+<p class="small muted">He first moved the row with the 4 (the largest absolute value in column 1) to the top, which is \(R_1\leftrightarrow R_2\), then wrote the three row operations. The screenshot stops there; the full working below continues it.</p>`,
+ compare:String.raw`<ul>
+<li><b>Stage 1 matches his working exactly:</b> \(R_1\leftrightarrow R_2\), then \(m_{21}=-0.5000\), \(m_{31}=-0.7500\), \(m_{41}=-0.2500\) (his \(\frac24,\frac34,\frac14\) with the minus sign; nothing needs truncating).</li>
+<li><b>Stage 2:</b> column 2 from row 2 down holds \(1,\ 2,\ 3\). The largest is 3, in row 4, so \(R_2\leftrightarrow R_4\). Then \(m_{32}=-\frac23\to-0.6666\) and \(m_{42}=-\frac13\to-0.3333\).</li>
+<li><b>Stage 3 is a tie.</b> Both candidates are \(-0.4999\) (exactly \(-\frac12\) and \(-\frac12\) without truncation, so the tie is real). Keep the higher row: no interchange, and \(m_{43}=-1\). If your lecturer swaps instead, the working changes but the exact answer does not.</li>
+<li><b>Truncation drift:</b> the working gives \(x=(5.0014,\ 6.0017,\ -10.0031,\ 8.0005)\); the exact answer is \((5,\ 6,\ -10,\ 8)\). The drift is bigger than in sample 1 because \(\frac23\) and \(\frac13\) were cut to \(0.6666\) and \(0.3333\) and then carried through two more stages. Under the 4 d.p. rule these values are correct.</li></ul>`},
+{id:"th-s3",title:"Sample 3: LU decomposition (3×3, no pivoting)",source:"Your lecturer's sample question.",
+ q:"Solve this system using LU Decomposition.",kind:"lu",pivot:false,
+ A:[[1,2,3],[4,5,6],[3,1,-2]],b:[9,24,4],
+ recipe:String.raw`<ol>
+<li><b>Write the plan</b>, as he does: \(Ax=b\) with \(A=LU\), so \(LUx=b\). Let \(Ux=z\). Then \(Lz=b\) … (1) and \(Ux=z\) … (2).</li>
+<li><b>Eliminate on \(A\) only</b> (no \(b\) column): \(R_i\to R_i-\frac{a_{ik}}{a_{kk}}R_k\), stage by stage, as in Gaussian elimination. Record each \(m_{ik}=-\frac{a_{ik}}{a_{kk}}\), truncated.</li>
+<li><b>Read off \(U\)</b>: the final upper-triangular matrix.</li>
+<li><b>Build \(L\)</b>: 1s on the diagonal and \(l_{ik}=-m_{ik}\) below it, at the position of the zero that multiplier created.</li>
+<li>List the <b>m values</b> and the <b>l values</b>, as the question asks.</li>
+<li><b>Solve (1) \(Lz=b\) from the top</b>: \(z_1=b_1\), \(z_2=b_2-l_{21}z_1\), \(z_3=b_3-l_{31}z_1-l_{32}z_2\), … (no division: the diagonal of \(L\) is 1).</li>
+<li><b>Solve (2) \(Ux=z\) from the bottom</b>: \(x_n=z_n\div u_{nn}\), then upwards. Box the answers.</li></ol>`,
+ lecturer:String.raw`\[Ax=b,\ \text{for }A=LU;\qquad LUx=b,\ \text{let }Ux=z;\qquad Lz=b\ \ (1)\quad\text{and}\quad Ux=z\ \ (2)\]
+\[A=\begin{bmatrix}1&2&3\\4&5&6\\3&1&-2\end{bmatrix}\begin{array}{l}R_2\to R_2-\frac41R_1\\[2pt]R_3\to R_3-\frac31R_1\end{array}\qquad\begin{bmatrix}1&2&3\\0&-3&-6\\0&-5&-11\end{bmatrix}R_3\to R_3-\tfrac53R_2\]
+\[\begin{bmatrix}1&2&3\\0&-3&-6\\0&0&-1\end{bmatrix}=U,\qquad L=\begin{bmatrix}1&0&0\\4&1&0\\3&\frac53&1\end{bmatrix}\]
+\[m_{21}=-4,\quad m_{31}=-3,\quad m_{32}=-\tfrac53;\qquad l_{21}=4,\quad l_{31}=3,\quad l_{32}=\tfrac53\qquad(l_{32}=-m_{32})\]
+<p>For \(Ux=z\):</p>
+\[\begin{bmatrix}1&2&3\\0&-3&-6\\0&0&-1\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}=\begin{bmatrix}9\\-12\\-3\end{bmatrix}\]
+\[-x_3=-3\Rightarrow\boxed{x_3=3};\qquad -3x_2-6(3)=-12\Rightarrow\boxed{x_2=-2};\qquad x_1+2(-2)+3(3)=9\Rightarrow\boxed{x_1=4}\]
+<p class="small muted">His screenshots do not show step (1). The vector \(z=(9,-12,-3)\) comes from it: \(z_1=9\), \(z_2=24-4(9)=-12\), \(z_3=4-3(9)-\frac53(-12)=-3\).</p>`,
+ compare:String.raw`<ul>
+<li><b>m values and l values:</b> the same method. Under the 4 d.p. rule, \(\frac53=1.66666\ldots\) is written \(1.6666\), so \(m_{32}=-1.6666\) and \(l_{32}=1.6666\). Your notes say no fractions, so do not write \(\frac53\) unless you are told fractions are fine.</li>
+<li><b>Knock-on effect.</b> \(1.6666\) is a little smaller than \(\frac53\), so \(u_{33}=-11-(1.6666)(-6)\)\(=-1.0004\) (he has \(-1\)) and \(z_3=4-(3)(9)-(1.6666)(-12)\)\(=-3.0008\) (he has \(-3\)).</li>
+<li><b>Unknowns:</b> \(x=(3.9996,\ -1.9992,\ 2.9996)\) under the 4 d.p. rule, against his exact \((4,\ -2,\ 3)\). This is truncation error, not a mistake: every step follows the rule.</li>
+<li><b>His letter \(z\):</b> some books call it \(y\) (\(Ly=b\), \(Ux=y\)). Use his \(z\).</li></ul>`},
+{id:"th-s4",title:"Extra 4: the same LU question with partial pivoting",source:"Not one of his samples: sample 3's system again, with partial pivoting, because your notes list partial pivoting for the midsem.",
+ q:"Using partial pivoting, find PA = LU, then solve the system.",kind:"lu",pivot:true,
+ A:[[1,2,3],[4,5,6],[3,1,-2]],b:[9,24,4],
+ recipe:String.raw`<ol>
+<li>The plan becomes \(PAx=Pb\Rightarrow LUx=Pb\). Let \(Ux=z\): \(Lz=Pb\) … (1) and \(Ux=z\) … (2).</li>
+<li>Eliminate on \(A\) with partial pivoting, exactly as in sample 2, recording each \(m_{ik}=-\frac{a_{ik}}{a_{kk}}\).</li>
+<li><b>Every interchange also swaps the \(l\) values already stored in those two rows</b> (columns \(1,\dots,k-1\) of \(L\)). A multiplier belongs to its row, and the row moved.</li>
+<li>\(P\) is the identity matrix with its rows in the final order. \(Pb\) is \(b\) in that same order.</li>
+<li>Solve (1) \(Lz=Pb\) from the top, then (2) \(Ux=z\) from the bottom.</li></ol>`,
+ lecturer:String.raw`<p>He has no sample of this version. The layout is the same as sample 3, with the interchanges written next to each matrix as in sample 2.</p>`,
+ compare:String.raw`<ul>
+<li><b>Stage 1:</b> column 1 holds \(|1|,|4|,|3|\), so \(R_1\leftrightarrow R_2\). Then \(m_{21}=-\frac14=-0.2500\) and \(m_{31}=-\frac34=-0.7500\).</li>
+<li><b>Stage 2:</b> column 2 holds \(|0.75|\) and \(|-2.75|\), so \(R_2\leftrightarrow R_3\). The stored values \(l=0.25\) and \(l=0.75\) swap rows with them.</li>
+<li>That is why the l values \((l_{21},l_{31},l_{32})=(0.75,\ 0.25,\ -0.2727)\) are NOT simply the m values \((-0.25,\ -0.75,\ 0.2727)\) with the sign changed, in the same order: \(l_{21}=0.75\) comes from \(m_{31}\), and \(l_{31}=0.25\) from \(m_{21}\).</li>
+<li>Final row order: equations 2, 3, 1, so \(Pb=(24,\ 4,\ 9)\).</li></ul>`}
+ ],
+ after:[
+["What to write for the full 12 marks",String.raw`<ol>
+<li>Write “Soln”, then the augmented matrix \([A\,|\,b]\). For LU write \(A\) alone, plus the plan \(Lz=b\) (1), \(Ux=z\) (2).</li>
+<li>For every stage, write next to the matrix: the interchange if there is one (\(R_1\leftrightarrow R_2\)), then one row operation per row below the pivot, with its numbers (\(R_3\to R_3-(0.1000)R_1\)).</li>
+<li>Write the whole new matrix after every stage. Rows above the pivot row are copied unchanged, and the entries under the pivot are written as 0.</li>
+<li><b>LU only:</b> write \(U\) and \(L\), then list the m values and the l values exactly as the question asks.</li>
+<li><b>LU only:</b> solve (1) \(Lz=b\) (or \(Pb\)) from the top, then (2) \(Ux=z\) from the bottom.</li>
+<li>Back substitution: one line per unknown, starting from the last row. Box each answer, as he does.</li>
+<li>If time allows, substitute \(x\) into one original equation as a check.</li></ol>
+<p class="small muted">Your notes do not give the mark split. The mock paper on this site uses a rough guide: 6 marks for the multipliers and 6 for the unknowns (Gaussian elimination); 4 each for m, l and the unknowns (LU).</p>`, true],
+["Practise the same kinds of question",String.raw`<ul>
+<li><a href="#/drill/gauss"><b>Gaussian elimination drill</b></a>: choose <i>Version: naive</i> (sample 1) or <i>with partial pivoting</i> (sample 2), 3×3 to 5×5, with a timer and an answer checker.</li>
+<li><a href="#/drill/lu"><b>LU drill</b></a>: without pivoting (sample 3) or with partial pivoting (extra 4): m values, l values and unknowns.</li>
+<li><a href="#/mock"><b>Mock midsem</b></a>: a full timed paper. Its B1 question can be naive or with partial pivoting.</li></ul>`, true]
+ ]}
 };

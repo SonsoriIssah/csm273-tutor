@@ -14,7 +14,7 @@ LESSON(1,{concept:"The defining convention of Doolittle's LU factorisation.",
 
 LESSON(5,{concept:"What the numbers in L mean in an LU decomposition.",
  asked:"What are the entries below the diagonal of L in terms of Gaussian elimination?",
- terms:String.raw`<b>Multiplier</b>: the number \(m_{ik}=a_{ik}/a_{kk}\) such that \(R_i\leftarrow R_i-m_{ik}R_k\) creates a zero.`,
+ terms:String.raw`<b>Multiplier</b>: the number \(m_{ik}=a_{ik}/a_{kk}\) such that \(R_i\leftarrow R_i-m_{ik}R_k\) creates a zero. <b>Your lecturer's sign is the opposite:</b> he calls \(m_{ik}=-a_{ik}/a_{kk}\) the multiplier (the row operation adds it) and writes \(l_{ik}=-m_{ik}\). Either way the entry of \(L\) is \(a_{ik}/a_{kk}\), so this question's answer does not change.`,
  prereq:["Gaussian elimination with row operations.","The idea A = LU."],
  idea:String.raw`<p>Gaussian elimination turns \(A\) into an upper triangular \(U\) by subtracting multiples of pivot rows. If you store each multiplier \(m_{ik}\) in position \((i,k)\) of a unit lower triangular matrix, that matrix is exactly \(L\), and \(A=LU\). Example: \(\begin{bmatrix}2&1\\6&5\end{bmatrix}\): \(R_2\leftarrow R_2-3R_1\) gives \(U=\begin{bmatrix}2&1\\0&2\end{bmatrix}\) and \(L=\begin{bmatrix}1&0\\3&1\end{bmatrix}\). Check: \(LU=\begin{bmatrix}2&1\\6&5\end{bmatrix}\). ✓</p>`,
  steps:["Elimination subtracts m × (pivot row) from each lower row.","Those m's are recorded below the diagonal of L.","So L's entries are the elimination multipliers."],
