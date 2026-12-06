@@ -72,10 +72,10 @@ In words: (row \(i\) of \(A\)) · (column \(j\) of \(B\)). Worked example:
 <h3>The four variants in this course</h3><table class="formulas"><tr><td><b>Doolittle</b></td><td>\(A=LU\), ones on the diagonal of \(L\)</td></tr><tr><td><b>Crout</b></td><td>\(A=LU\), ones on the diagonal of \(U\)</td></tr>
 <tr><td><b>Cholesky</b></td><td>\(A=H^TH\) (\(=LL^T=R^TR\)) for <b>symmetric positive definite</b> \(A\). About half the work of LU.</td></tr><tr><td><b>PLU</b></td><td>\(A=PLU\), Gaussian elimination with <b>partial pivoting</b> (largest pivot each column), \(P\) a permutation matrix</td></tr></table>
 <p>Each variant has a full worked lesson in the list below, with every substitution shown.</p>`,
- formulas:[["Doolittle",String.raw`\(u_{kj}=a_{kj}-\sum_{s<k}l_{ks}u_{sj},\quad l_{ik}=\dfrac{a_{ik}-\sum_{s<k}l_{is}u_{sk}}{u_{kk}}\)`,"l_ii = 1"],
-  ["Crout",String.raw`\(l_{ik}=a_{ik}-\sum_{s<k}l_{is}u_{sk},\quad u_{kj}=\dfrac{a_{kj}-\sum_{s<k}l_{ks}u_{sj}}{l_{kk}}\)`,"u_ii = 1"],
-  ["Cholesky",String.raw`\(h_{kk}=\sqrt{a_{kk}-\sum_{s<k}h_{ks}^2},\quad h_{ik}=\dfrac{a_{ik}-\sum_{s<k}h_{is}h_{ks}}{h_{kk}}\)`,"A = HᵀH, entries h_ij of the lower factor Hᵀ"],
-  ["Forward substitution",String.raw`\(y_i=\dfrac{b_i-\sum_{j<i}l_{ij}y_j}{l_{ii}}\)`],["Back substitution",String.raw`\(x_i=\dfrac{y_i-\sum_{j>i}u_{ij}x_j}{u_{ii}}\)`],
+ formulas:[["Doolittle",String.raw`\(u_{kj}=a_{kj}-\sum_{s\lt k}l_{ks}u_{sj},\quad l_{ik}=\dfrac{a_{ik}-\sum_{s\lt k}l_{is}u_{sk}}{u_{kk}}\)`,"l_ii = 1"],
+  ["Crout",String.raw`\(l_{ik}=a_{ik}-\sum_{s\lt k}l_{is}u_{sk},\quad u_{kj}=\dfrac{a_{kj}-\sum_{s\lt k}l_{ks}u_{sj}}{l_{kk}}\)`,"u_ii = 1"],
+  ["Cholesky",String.raw`\(h_{kk}=\sqrt{a_{kk}-\sum_{s\lt k}h_{ks}^2},\quad h_{ik}=\dfrac{a_{ik}-\sum_{s\lt k}h_{is}h_{ks}}{h_{kk}}\)`,"A = HᵀH, entries h_ij of the lower factor Hᵀ"],
+  ["Forward substitution",String.raw`\(y_i=\dfrac{b_i-\sum_{j\lt i}l_{ij}y_j}{l_{ii}}\)`],["Back substitution",String.raw`\(x_i=\dfrac{y_i-\sum_{j>i}u_{ij}x_j}{u_{ii}}\)`],
   ["PLU solve",String.raw`\(PLy=b\iff Ly=P^Tb,\quad Ux=y\)`]],
  mistakes:["Mixing up Doolittle (unit L) and Crout (unit U).","Using back substitution for Ly = b. Lower-triangular systems use FORWARD substitution.","In PLU, forgetting to swap the already-computed multipliers when two rows are swapped.","In Cholesky, writing h_kk = √a_kk for k > 1 without subtracting the squares already found."]},
 
@@ -83,10 +83,10 @@ In words: (row \(i\) of \(A\)) · (column \(j\) of \(B\)). Worked example:
  summary:"A = QR with orthonormal columns in Q and upper-triangular R, built by Gram–Schmidt; Rx = Qᵀb; pseudo-inverse and SVD.",
  body:String.raw`<p><b>QR decomposition</b> writes \(A=QR\): \(Q\) is <b>orthogonal</b> (orthonormal columns, \(Q^TQ=I\)) and \(R\) is <b>upper triangular</b>. To solve \(Ax=b\): \(QRx=b\Rightarrow Rx=Q^Tb\), then back-substitute.</p>
 <h3>Gram–Schmidt (how Q and R are built)</h3><p>Gram–Schmidt turns a set of linearly independent vectors (the columns of \(A\)) into an <b>orthonormal</b> set spanning the same space. Take each column, subtract its projections onto the unit vectors already built, then normalise:
-\[u_j=a_j-\sum_{i<j}(e_i\cdot a_j)\,e_i,\qquad e_j=\frac{u_j}{\|u_j\|}\]
+\[u_j=a_j-\sum_{i\lt j}(e_i\cdot a_j)\,e_i,\qquad e_j=\frac{u_j}{\|u_j\|}\]
 The dot products \(r_{ij}=e_i\cdot a_j\) and the lengths \(r_{jj}=\|u_j\|\) are exactly the entries of \(R\). That is the relation between Gram–Schmidt and QR. The process needs the columns to be <b>linearly independent</b>; otherwise some \(u_j=0\) and you cannot divide by its length.</p>
 <h3>Why QR?</h3><p>Orthogonal matrices do not magnify rounding errors, so QR is more stable than LU for <b>ill-conditioned</b> systems and is the standard tool for <b>least squares</b> (overdetermined systems). The <b>pseudo-inverse</b> for \(A\) with independent columns is \(A^+=(A^TA)^{-1}A^T\). For a non-singular square \(A\), it equals \(A^{-1}\). The <b>SVD</b> is \(A=U\Sigma V^T\) (\(U\) is \(m\times m\) orthogonal, \(\Sigma\) is \(m\times n\) diagonal with singular values \(\ge0\), \(V\) is \(n\times n\) orthogonal).</p>`,
- formulas:[["QR solve",String.raw`\(Rx=Q^Tb\)`],["Gram–Schmidt",String.raw`\(r_{ij}=e_i\cdot a_j,\ u_j=a_j-\sum_{i<j}r_{ij}e_i,\ r_{jj}=\|u_j\|,\ e_j=u_j/r_{jj}\)`],
+ formulas:[["QR solve",String.raw`\(Rx=Q^Tb\)`],["Gram–Schmidt",String.raw`\(r_{ij}=e_i\cdot a_j,\ u_j=a_j-\sum_{i\lt j}r_{ij}e_i,\ r_{jj}=\|u_j\|,\ e_j=u_j/r_{jj}\)`],
   ["Pseudo-inverse",String.raw`\(A^+=(A^TA)^{-1}A^T\)`,"independent columns; equals A⁻¹ if A is square and invertible"],["SVD",String.raw`\(A=U\Sigma V^T\)`]],
  mistakes:["Saying Q is triangular or R is orthogonal (it is the other way round).","Solving Qx = b or Rx = b: the correct system is Rx = Qᵀb.","Dotting with the unnormalised u instead of the unit vector e."]},
 
@@ -97,11 +97,11 @@ The dot products \(r_{ij}=e_i\cdot a_j\) and the lengths \(r_{jj}=\|u_j\|\) are 
 \[x_i^{(k+1)}=\frac1{a_{ii}}\Big(b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}\Big)\]
 This requires \(a_{ii}\neq0\) (a necessary condition).</p>
 <h3>Gauss–Seidel</h3><p>Same formula, but use each new value <b>as soon as it is available</b>:
-\[x_i^{(k+1)}=\frac1{a_{ii}}\Big(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\Big)\]
+\[x_i^{(k+1)}=\frac1{a_{ii}}\Big(b_i-\sum_{j\lt i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\Big)\]
 It usually converges about twice as fast as Jacobi.</p>
 <h3>SOR (successive over-relaxation)</h3><p>\(x^{(k+1)}=(1-\omega)x^{(k)}+\omega\,x_{GS}\). With \(1<\omega<2\) this speeds up Gauss–Seidel. The optimal \(\omega\) minimises the <b>spectral radius</b> of the iteration matrix (its largest \(|\)eigenvalue\(|\)), which controls the convergence rate.</p>
 <h3>Convergence and stopping</h3><p>If \(A\) is <b>strictly diagonally dominant</b> (\(|a_{ii}|>\sum_{j\ne i}|a_{ij}|\) in every row), Jacobi and Gauss–Seidel converge from any start. In general they converge if and only if the spectral radius of the iteration matrix is \(<1\); they <b>may not converge</b> for every system. Stop when successive iterates agree within a tolerance, e.g. \(\|x^{(k+1)}-x^{(k)}\|<\varepsilon\), or after a maximum number of iterations.</p>`,
- formulas:[["Jacobi",String.raw`\(x_i^{(k+1)}=\big(b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}\big)/a_{ii}\)`],["Gauss–Seidel",String.raw`\(x_i^{(k+1)}=\big(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\big)/a_{ii}\)`],
+ formulas:[["Jacobi",String.raw`\(x_i^{(k+1)}=\big(b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}\big)/a_{ii}\)`],["Gauss–Seidel",String.raw`\(x_i^{(k+1)}=\big(b_i-\sum_{j\lt i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\big)/a_{ii}\)`],
   ["SOR",String.raw`\(x^{(k+1)}=(1-\omega)x^{(k)}+\omega x_{GS}^{(k+1)}\)`],["Diagonal dominance",String.raw`\(|a_{ii}|>\sum_{j\ne i}|a_{ij}|\ \forall i\)`,"sufficient for convergence"],["Stopping",String.raw`\(\|x^{(k+1)}-x^{(k)}\|<\varepsilon\)`]],
  mistakes:["In Jacobi, accidentally using a value from the current iteration (that is Gauss–Seidel).","Starting from 0 when the question says \\(x^{(0)}=[1,2,3,4]^T\\) (all Jacobi questions here do).","Sign slips with negative coefficients: \\(b_i-(-2)x_1=b_i+2x_1\\).","Not rounding each value to 4 d.p. before using it, as the question instructs."]},
 

@@ -11,7 +11,7 @@
   // ---------- saved progress (localStorage, ignored if blocked) ----------
   var KEY = "csm273-progress-v1";
   var S = (function () {
-    var d = { done: {}, bm: {}, rv: {}, tries: {}, last: null, theme: null };
+    var d = { done: {}, bm: {}, rv: {}, tries: {}, last: null, theme: null, ex: {}, best: {} };
     try { var x = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in x) d[k] = x[k]; } catch (e) { }
     return d;
   })();
@@ -64,7 +64,8 @@
   function renderSide() {
     var r = location.hash || "#/";
     function link(href, label, count) { return '<a href="' + href + '"' + (r === href ? ' class="active"' : "") + "><span>" + label + "</span>" + (count !== undefined ? '<span class="count">' + count + "</span>" : "") + "</a>"; }
-    var h = "<h3>Study</h3>" + link("#/", "Dashboard") + link("#/path", "Start here: learning path") + link("#/formulas", "Formula sheet") + link("#/glossary", "Glossary") +
+    var h = "<h3>Midsem prep</h3>" + link("#/midsem", "Midsem guide: rules and plan") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/angle", "Angle between vectors (rad)");
+    h += "<h3>Study</h3>" + link("#/", "Dashboard") + link("#/path", "Start here: learning path") + link("#/formulas", "Formula sheet") + link("#/glossary", "Glossary") +
       link("#/bookmarks", "Bookmarks", Object.keys(S.bm).length) + link("#/revisit", "Revisit list", Object.keys(S.rv).length) + link("#/progress", "Progress") + link("#/pages", "All 310 pages");
     h += "<h3>Topics (in learning order)</h3>";
     TOPICS.forEach(function (t) {
@@ -81,6 +82,8 @@
     var done = ITEMS.filter(function (i) { return S.done[i.id]; }).length;
     var last = S.last && BY_ID[S.last];
     var h = "<h1>CSM 273 · Linear and Numerical Algebra</h1><p class=\"muted\">Every question from the 310 past-paper pages (quizzes and mock exams), transcribed, solved, checked and explained step by step for beginners.</p>";
+    h += '<div class="card midsem"><b>Midsem prep</b> ' + rulePills() + '<div class="small">Gaussian elimination with partial pivoting on 5×5 systems, LU with m values, l values and unknowns, and angles in radians. Every formula is derived, every procedure is written out step by step, and the timed drills check your answers.</div>' +
+      '<div class="toolbar"><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
     if (last) h += '<div class="note">Continue where you left off: <a href="' + itemHref(last) + '">' + esc(itemTitle(last, true)) + "</a></div>";
     h += '<div class="grid">' +
       '<div class="card"><div class="stat">' + (nm + nw) + ' <small>distinct questions</small></div><div class="small muted">' + nm + " multiple choice + " + nw + " worked problems, from 310 pages</div></div>" +
@@ -112,6 +115,8 @@
     var ti = topicItems(id), w = ti.filter(function (i) { return i.kind === "work"; }), m = ti.filter(function (i) { return i.kind === "mcq"; });
     var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Topic ' + t.order + "</div><h1>" + esc(t.name) + "</h1><p class=\"muted\">" + t.summary + "</p>";
     if (t.prereq.length) h += '<div class="note"><b>What you need first:</b> ' + t.prereq.map(function (p) { return '<a href="#/topic/' + p + '">' + esc(TOP[p].name) + "</a>"; }).join(", ") + "</div>";
+    var dk = { systems: "gauss", lu: "lu", vectors: "angle" }[id];
+    if (dk) h += '<div class="note"><b>Midsem:</b> practise <a href="#/drill/' + dk + '">' + esc(MIDSEM.drills[dk].name) + "</a> with the midsem rules (4 d.p., truncated" + (dk === "angle" ? ", radians" : ", partial pivoting") + ").</div>";
     h += sec("Lesson: " + esc(t.name), t.body, true);
     if (t.formulas && t.formulas.length) h += sec("Key formulas and rules", formulaTable(t.formulas), true);
     if (t.mistakes && t.mistakes.length) h += sec("Common mistakes", "<ul>" + t.mistakes.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>", false);
@@ -222,7 +227,7 @@
   // Long "a = b = c = d" lines are shown as aligned rows (one "=" per line) so nothing scrolls sideways.
   function splitEq(s) { var out = [], d = 0, last = 0; for (var i = 0; i < s.length; i++) { var c = s[i]; if (c === "{") d++; else if (c === "}") d--; else if (d === 0 && s.substr(i, 3) === " = ") { out.push(s.slice(last, i)); last = i + 3; i += 2; } } out.push(s.slice(last)); return out; }
   function mathBlock(m) {
-    if (m.length > 70 && m.indexOf("bmatrix") < 0 && m.indexOf("\\text") < 0) {
+    if (m.length > 70 && m.indexOf("bmatrix") < 0 && m.indexOf("\\text") < 0 && m.indexOf("aligned") < 0 && m.indexOf("array") < 0) {
       var p = splitEq(m);
       if (p.length >= 3) return "\\[\\begin{aligned}" + p[0] + " &= " + p.slice(1).join(" \\\\ &= ") + "\\end{aligned}\\]";
     }
@@ -258,6 +263,91 @@
       '<details><summary>Hint</summary><p>' + M.hint + '</p></details><details><summary>Show the full solution</summary>' + stepsHtml(sol.steps) + answersHtml(sol) + "</details>" +
       '<div class="toolbar"><button class="btn" data-act="newnums">New numbers</button><span class="small muted">Practice set #' + (seed + 1) + "</span></div>";
     typeset(box);
+  }
+
+  // ----- midsem: guide, drills, timer, answer checker (numbers from midsem.js, text from data/midsem-content.js) -----
+  function rulePills() { return ["4 d.p.", "truncate, never round", "partial pivoting", "5×5", "radians"].map(function (p) { return '<span class="pill acc">' + p + "</span>"; }).join(""); }
+  function viewMidsem() {
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Midsem</div><h1>Midsem guide: rules and plan of attack</h1><div>' + rulePills() + "</div>" +
+      '<p class="muted">The midsem format as you described it, turned into exact working rules. Every midsem drill on this site follows these rules.</p>';
+    MIDSEM.guide.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
+    return h;
+  }
+  var DRILLS = ["gauss", "lu", "angle"];
+  function viewDrill(kind) {
+    var D = MIDSEM.drills[kind]; if (!D) return "<h1>Not found</h1>";
+    var st = S.ex[kind] || {}, n = st.n || (kind === "angle" ? 3 : 5), piv = st.piv === undefined ? "1" : st.piv, seed = st.seed || 2;
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › ' + esc(D.short) + "</div><h1>" + esc(D.name) + "</h1><div>" + rulePills() + "</div><p>" + esc(D.intro) + "</p>";
+    D.sections.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
+    h += sec("5. Worked example: every step written out", exBox(kind, "example", n, piv, 1), true, "s-example");
+    h += sec("6. Timed drill: new numbers, check your answers", exBox(kind, "drill", n, piv, seed), true, "s-drill");
+    var i = DRILLS.indexOf(kind), nx = DRILLS[i + 1];
+    return h + '<div class="navrow"><a class="btn" href="#/midsem">← Midsem guide</a>' + (nx ? '<a class="btn primary" href="#/drill/' + nx + '">' + esc(MIDSEM.drills[nx].short) + " →</a>" : "<span></span>") + "</div>";
+  }
+  function exBox(kind, mode, n, piv, seed) { return '<div class="exam" data-kind="' + kind + '" data-mode="' + mode + '" data-n="' + n + '" data-piv="' + piv + '" data-seed="' + seed + '"></div>'; }
+  function mmss(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function bestKey(bx) { return bx.dataset.kind + bx.dataset.n + (bx.dataset.kind === "lu" ? (bx.dataset.piv === "1" ? "p" : "n") : ""); }
+  function exAnswers(sol) {
+    return '<div class="answers">' + sol.answers.map(function (a) {
+      return "<p><b>" + esc(a.part) + '</b></p><div class="exgrid">' + a.items.map(function (x) { return '<div class="excell"><span>\\(' + x[0] + "\\)</span><b>" + esc(x[1]) + "</b></div>"; }).join("") + "</div>";
+    }).join("") + "</div>";
+  }
+  function inputGroups(sol) { return sol.answers.filter(function (a) { return !a.ref && a.items.some(function (x) { return x[2] !== null; }); }); }
+  function exInputs(sol) {
+    return '<div class="exin">' + inputGroups(sol).map(function (a, gi) {
+      return "<p><b>" + esc(a.part) + '</b></p><div class="exgrid">' + a.items.map(function (x, i) {
+        return '<label class="excell"><span>\\(' + x[0] + '\\)</span><input inputmode="decimal" autocomplete="off" spellcheck="false" data-g="' + gi + '" data-i="' + i + '"><small class="exp"></small></label>';
+      }).join("") + "</div>";
+    }).join("") + "</div>";
+  }
+  function renderExam(box, noTypeset) {
+    var kind = box.dataset.kind, mode = box.dataset.mode, n = +box.dataset.n, piv = box.dataset.piv === "1", seed = +box.dataset.seed;
+    var P = EXAM.generate(kind, n, seed, piv), sol = EXAM.solve(P), D = MIDSEM.drills[kind];
+    var sizes = kind === "angle" ? [2, 3, 4, 5] : [3, 4, 5];
+    var h = '<div class="toolbar exctl"><label>Size <select data-exsel="n">' + sizes.map(function (s) { return '<option value="' + s + '"' + (s === n ? " selected" : "") + ">" + (kind === "angle" ? s + " components" : s + "×" + s) + "</option>"; }).join("") + "</select></label>" +
+      (kind === "lu" ? '<label>Version <select data-exsel="piv"><option value="1"' + (piv ? " selected" : "") + '>with partial pivoting (PA = LU)</option><option value="0"' + (piv ? "" : " selected") + ">without pivoting (A = LU)</option></select></label>" : "") +
+      '<button class="btn" data-act="exnew">' + (mode === "drill" ? "New numbers" : "Another example") + '</button><span class="small muted">set #' + seed + "</span></div>";
+    var given = kind === "angle" ? "\\[u=\\left(" + P.u.join(",\\ ") + "\\right),\\qquad v=\\left(" + P.v.join(",\\ ") + "\\right)\\]" : "\\[A=" + NM.bm(P.A) + "\\]\\[b=" + NM.colv(P.b) + "\\]";
+    h += "<p><b>" + (mode === "drill" ? "Your turn." : "Question.") + "</b> " + esc(D.practice) + "</p>" + given;
+    if (mode === "example") {
+      h += '<div class="toolbar"><button class="btn" data-act="stepmode">Step-through mode (reveal one step at a time)</button><button class="btn" data-act="nextstep" hidden>Reveal next step</button></div><div class="steps">' + stepsHtml(sol.steps) + "</div><h3>Final answers</h3>" + exAnswers(sol);
+    } else {
+      var best = S.best[bestKey(box)];
+      h += '<div class="toolbar"><button class="btn" data-act="extimer">Start timer</button><span class="timer kbd">0:00</span><span class="small muted best">' + (best ? "your best: " + mmss(best) : "no best time yet") + "</span></div>";
+      h += "<p class=\"small muted\">Work it out on paper, then type your values (4 d.p., decimal point, e.g. -0.4285). Empty boxes are skipped. Checking also stops the timer.</p>" + exInputs(sol) +
+        '<div class="toolbar"><button class="btn primary" data-act="excheck">Check my answers</button></div><div class="exfb"></div>' +
+        '<details class="sub"><summary>Show the full solution</summary><div class="steps">' + stepsHtml(sol.steps) + "</div><h3>Final answers</h3>" + exAnswers(sol) + "</details>";
+    }
+    box.innerHTML = h; box._sol = sol;
+    if (!noTypeset) typeset(box);
+  }
+  function saveEx(bx) { S.ex[bx.dataset.kind] = { n: +bx.dataset.n, piv: bx.dataset.piv, seed: +bx.dataset.seed }; save(); }
+  var TIMER = null;
+  function stopTimer(record) {
+    if (!TIMER) return; clearInterval(TIMER.id);
+    var ms = Date.now() - TIMER.t0, bx = TIMER.box; TIMER = null;
+    var b = bx.querySelector('[data-act="extimer"]'); if (b) { b.textContent = "Start timer"; b.classList.remove("on"); }
+    if (record && ms > 5000) {
+      var k = bestKey(bx), better = !S.best[k] || ms < S.best[k]; if (better) { S.best[k] = ms; save(); }
+      var el = bx.querySelector(".best"); if (el) el.textContent = "time " + mmss(ms) + (better ? " (new best)" : " · your best: " + mmss(S.best[k]));
+    }
+  }
+  function checkExam(bx) {
+    var groups = inputGroups(bx._sol), tot = 0, ok = 0, near = 0;
+    bx.querySelectorAll(".exin input").forEach(function (inp) {
+      var cell = inp.closest(".excell"), exp = cell.querySelector(".exp"); cell.classList.remove("ok", "near", "bad"); exp.textContent = "";
+      if (!inp.value.trim()) return;
+      tot++;
+      var it = groups[+inp.dataset.g].items[+inp.dataset.i], got = EXAM.parse(inp.value);
+      if (it[2] === null) { tot--; return; }
+      if (got === null) { cell.classList.add("bad"); exp.textContent = "not a number (use a decimal point)"; return; }
+      var d = got > it[2] ? got - it[2] : it[2] - got;
+      if (d === 0n) { ok++; cell.classList.add("ok"); }
+      else if (d <= 3n) { near++; cell.classList.add("near"); exp.textContent = "4th decimal differs: " + it[1]; }
+      else { cell.classList.add("bad"); exp.textContent = "expected " + it[1]; }
+    });
+    if (TIMER && TIMER.box === bx) stopTimer(true);
+    bx.querySelector(".exfb").innerHTML = tot ? '<div class="feedback ' + (ok === tot ? "ok" : "bad") + '">' + ok + " of " + tot + " exactly right" + (near ? ", " + near + " off only in the 4th decimal place (check where you truncated)" : "") + ".</div>" + (ok < tot ? '<div class="small">Open “Show the full solution” and compare the step where your value first differs.</div>' : "") : '<div class="feedback bad">Type at least one answer first.</div>';
   }
 
   // ----- reference pages -----
@@ -312,6 +402,8 @@
       if (hit) res.push({ href: itemHref(it), label: itemTitle(it, true), sub: TOP[it.t].short + " · " + pagesText(it.pages) });
     });
     TOPICS.forEach(function (t) { if (nq && CORE.norm(t.name + " " + t.short).indexOf(nq) >= 0) res.unshift({ href: "#/topic/" + t.id, label: "Topic: " + t.name, sub: "lesson, formulas and all its questions" }); });
+    DRILLS.forEach(function (k) { var D = MIDSEM.drills[k]; if (nq.length >= 3 && CORE.norm(D.name + " " + D.short + " " + D.intro + " midsem drill").indexOf(nq) >= 0) res.unshift({ href: "#/drill/" + k, label: "Midsem drill: " + D.name, sub: D.intro }); });
+    if (nq.length >= 3 && "midsemexamrulestruncatepivotingradians".indexOf(nq) >= 0) res.unshift({ href: "#/midsem", label: "Midsem guide: rules and plan of attack", sub: "4 d.p. truncation, partial pivoting, 5×5, radians" });
     GLOSSARY.forEach(function (g) { if (nq.length >= 3 && CORE.norm(g[0]).indexOf(nq) >= 0) res.push({ href: "#/glossary", label: "Glossary: " + plain(g[0]), sub: plain(g[1]).slice(0, 90) }); });
     h += '<p class="muted">' + res.length + ' result(s). Tips: type a page number (<span class="kbd">145</span>), a question number (<span class="kbd">Q12</span>), a topic (<span class="kbd">Cholesky</span>) or any words from a question.</p>';
     return h + '<ul class="list">' + res.slice(0, 200).map(function (r) { return '<li><span class="grow"><a href="' + r.href + '">' + esc(r.label) + '</a><br><span class="small muted">' + esc(r.sub) + "</span></span></li>"; }).join("") + "</ul>";
@@ -333,11 +425,15 @@
       else if (v === "progress") html = viewProgress();
       else if (v === "pages") html = viewPages();
       else if (v === "search") html = viewSearch(decodeURIComponent(parts.slice(1).join("/")));
+      else if (v === "midsem") html = viewMidsem();
+      else if (v === "drill") html = viewDrill(parts[1]);
       else html = "<h1>Not found</h1>";
     } catch (err) { html = '<div class="flag">Something went wrong while building this page: ' + esc(err.message) + "</div>"; console.error(err); }
     if (html === null) return;
+    stopTimer(false);
     var main = $("#main"); main.innerHTML = html; window.scrollTo(0, 0);
     var pr = $("#practice"); if (pr && pr.closest("details").open) renderPractice(pr);
+    main.querySelectorAll(".exam").forEach(function (bx) { try { renderExam(bx, true); } catch (err) { bx.innerHTML = '<div class="flag">Could not build this exercise: ' + esc(err.message) + "</div>"; console.error(err); } });
     var gq = $("#gq"); if (gq) gq.addEventListener("input", function () { var k = gq.value.toLowerCase(); document.querySelectorAll("#gl>div").forEach(function (d) { d.hidden = k && d.dataset.k.indexOf(k) < 0 && d.textContent.toLowerCase().indexOf(k) < 0; }); });
     renderSide(); document.body.classList.remove("menu"); typeset(main);
   }
@@ -381,11 +477,33 @@
     } else if (a === "nextstep") {
       var hid = t.closest(".body").querySelector(".step.hidden"); if (hid) { hid.classList.remove("hidden"); hid.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
       if (!t.closest(".body").querySelector(".step.hidden")) t.hidden = true;
+    } else if (a === "exnew") {
+      var eb = t.closest(".exam"); eb.dataset.seed = +eb.dataset.seed + 1; if (eb.dataset.mode === "drill") saveEx(eb);
+      if (TIMER && TIMER.box === eb) stopTimer(false);
+      renderExam(eb);
+    } else if (a === "extimer") {
+      var tb = t.closest(".exam"), disp = tb.querySelector(".timer");
+      if (TIMER) { var same = TIMER.box === tb; stopTimer(false); if (same) return; }
+      var t0 = Date.now(); disp.textContent = "0:00";
+      TIMER = { t0: t0, box: tb, id: setInterval(function () { disp.textContent = mmss(Date.now() - t0); }, 500) };
+      t.textContent = "Stop timer"; t.classList.add("on");
+    } else if (a === "excheck") {
+      checkExam(t.closest(".exam"));
     } else if (a === "newnums") {
       var pbox = $("#practice"); pbox.dataset.seed = +pbox.dataset.seed + 1; renderPractice(pbox);
     } else if (a === "reset") {
       if (confirm("Reset all progress, bookmarks and the revisit list?")) { S.done = {}; S.bm = {}; S.rv = {}; S.tries = {}; save(); render(); }
     }
+  });
+  document.addEventListener("change", function (ev) {
+    var s = ev.target.closest && ev.target.closest("select[data-exsel]"); if (!s) return;
+    var bx = s.closest(".exam"); bx.dataset[s.dataset.exsel] = s.value;
+    if (bx.dataset.mode === "drill") saveEx(bx);
+    if (TIMER && TIMER.box === bx) stopTimer(false);
+    renderExam(bx);
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && ev.target.closest && ev.target.closest(".exin input")) { ev.preventDefault(); checkExam(ev.target.closest(".exam")); }
   });
   document.addEventListener("toggle", function (ev) {
     var d = ev.target; if (d.tagName === "DETAILS" && d.open) { var pr = d.querySelector("#practice"); if (pr && !pr.innerHTML) renderPractice(pr); }

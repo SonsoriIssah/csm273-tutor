@@ -27,7 +27,7 @@ crout:{name:"LU decomposition: Crout's method",
  prereq:[["lu","Doolittle's method: Crout is its mirror image."],["basics","Matrix multiplication entry by entry."]],
  method:String.raw`<p>\[L=\begin{bmatrix}l_{11}&0&0&0\\l_{21}&l_{22}&0&0\\l_{31}&l_{32}&l_{33}&0\\l_{41}&l_{42}&l_{43}&l_{44}\end{bmatrix},\quad U=\begin{bmatrix}1&u_{12}&u_{13}&u_{14}\\0&1&u_{23}&u_{24}\\0&0&1&u_{34}\\0&0&0&1\end{bmatrix}\]
 Matching \(LU=A\) column of \(L\) / row of \(U\) alternately:
-\[l_{ik}=a_{ik}-\sum_{s<k}l_{is}u_{sk}\ (i\ge k),\qquad u_{kj}=\frac{a_{kj}-\sum_{s<k}l_{ks}u_{sj}}{l_{kk}}\ (j>k)\]</p>
+\[l_{ik}=a_{ik}-\sum_{s\lt k}l_{is}u_{sk}\ (i\ge k),\qquad u_{kj}=\frac{a_{kj}-\sum_{s\lt k}l_{ks}u_{sj}}{l_{kk}}\ (j>k)\]</p>
 <p><b>Why it works:</b> it is the same factorisation as Doolittle, except that the pivots now sit on the diagonal of \(L\) instead of \(U\). In forward substitution you must therefore <b>divide by \(l_{ii}\)</b>; back substitution needs no division because \(u_{ii}=1\).</p>`,
  technique:["Column 1 of L = column 1 of A. Row 1 of U = row 1 of A divided by a₁₁.","x₄ = y₄ always, because u₄₄ = 1: a free check.","Do not mix up Crout and Doolittle: the method name tells you which factor has the 1s."],
  practice:"Use Crout's method (u_ii = 1) to factorise A = LU, then solve Ax = b to 4 decimal places.",
@@ -82,7 +82,7 @@ gs:{name:"Gauss–Seidel iteration",
  find:String.raw`\(x_1,x_2,x_3,x_4\) after each of the first three iterations.`,
  prereq:[["iter","Iterative methods and diagonal dominance."],["systems","Rearranging a linear equation for one unknown."]],
  method:String.raw`<p>Rearrange equation \(i\) for \(x_i\):
-\[x_i^{(k+1)}=\frac{1}{a_{ii}}\Big(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\Big)\]
+\[x_i^{(k+1)}=\frac{1}{a_{ii}}\Big(b_i-\sum_{j\lt i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\Big)\]
 <b>Symbols:</b> \(k\) is the iteration number; \(x^{(k)}\) is the old approximation; superscript \((k+1)\) marks values already updated in this sweep.</p>
 <p><b>Why it works:</b> when the diagonal dominates each row, solving each equation for "its own" unknown is a contraction: errors shrink every sweep. Using the newest values makes the errors shrink faster than Jacobi.</p>`,
  technique:["Write the four rearranged formulas once, neatly, before substituting anything.","x₁⁽¹⁾ from x⁽⁰⁾ = 0 is simply b₁/a₁₁: a free first mark.",

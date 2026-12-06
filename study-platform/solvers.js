@@ -269,7 +269,7 @@ var NM = (function () {
     for (var j = 0; j < n; j++) cols.push(A.map(function (r) { return r[j]; }));
     steps.push({ h: "Idea of QR by Gram–Schmidt",
       why: "Take the columns \\(a_1,a_2,a_3\\) of \\(A\\) one at a time. From each, remove its components along the unit vectors already built, then divide by the length of what is left. The unit vectors \\(e_1,e_2,e_3\\) are the columns of \\(Q\\). The numbers you remove and divide by are the entries of \\(R\\).",
-      math: ["r_{ij} = e_i\\cdot a_j\\ (i<j),\\qquad u_j = a_j - \\sum_{i<j} r_{ij}e_i,\\qquad r_{jj} = \\|u_j\\|,\\qquad e_j = \\dfrac{u_j}{r_{jj}}"] });
+      math: ["r_{ij} = e_i\\cdot a_j\\ (i\\lt j),\\qquad u_j = a_j - \\sum_{i\\lt j} r_{ij}e_i,\\qquad r_{jj} = \\|u_j\\|,\\qquad e_j = \\dfrac{u_j}{r_{jj}}"] });
     for (j = 0; j < n; j++) {
       var a = cols[j], u = a.slice(), lines = [];
       for (var i = 0; i < j; i++) {

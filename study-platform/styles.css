@@ -83,6 +83,26 @@ dl.gloss dt{font-weight:700;margin-top:12px}dl.gloss dd{margin:2px 0 0 0}
 .pagegrid a.dup{opacity:.55}
 .kbd{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 mjx-container[display=true]{margin:.4em 0!important}
+/* midsem drills */
+.card.midsem{border-left:4px solid var(--accent)}
+.exam{border-top:1px dashed var(--line);padding-top:6px}
+.exctl label{display:inline-flex;gap:6px;align-items:center;font-size:.9rem}
+.exctl select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:4px 0 12px}
+.excell{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel)}
+.excell>span{font-size:.9rem;color:var(--muted)}
+.excell>b{font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+.excell input{font:inherit;font-family:ui-monospace,Consolas,monospace;width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.excell input:focus{outline:2px solid var(--accent);outline-offset:0}
+.excell.ok{border-color:var(--ok);background:var(--ok-soft)}
+.excell.near{border-color:var(--warn);background:var(--warn-soft)}
+.excell.bad{border-color:var(--bad);background:var(--bad-soft)}
+.excell .exp{font-size:.78rem;color:var(--ink);min-height:0}
+.excell .exp:empty{display:none}
+.timer{font-size:1.05rem;padding:3px 8px;min-width:4.2em;text-align:center}
+details.sub{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:0 12px;background:var(--panel)}
+details.sub>summary{cursor:pointer;padding:9px 0;font-weight:600}
+details.sub[open]{padding-bottom:10px}
 @media (max-width:860px){
   #menuBtn{display:inline-block}
   nav.side{position:fixed;left:0;top:58px;z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow)}
