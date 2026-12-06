@@ -82,7 +82,7 @@
     var done = ITEMS.filter(function (i) { return S.done[i.id]; }).length;
     var last = S.last && BY_ID[S.last];
     var h = "<h1>CSM 273 · Linear and Numerical Algebra</h1><p class=\"muted\">Every question from the 310 past-paper pages (quizzes and mock exams), transcribed, solved, checked and explained step by step for beginners.</p>";
-    h += '<div class="card midsem"><b>Midsem prep</b> ' + rulePills() + '<div class="small">Gaussian elimination with partial pivoting on 5×5 systems, LU with m values, l values and unknowns, and angles in radians. Every formula is derived, every procedure is written out step by step, and the timed drills check your answers.</div>' +
+    h += '<div class="card midsem"><b>Midsem prep</b> ' + rulePills() + '<div class="small"><b>Format: 8 objectives + 2 theory questions × 12 marks.</b> Gaussian elimination with partial pivoting on 5×5 systems, LU with m values, l values and unknowns, and angles in radians. Every formula is derived, every procedure is written out step by step, and the timed drills check your answers.</div>' +
       '<div class="toolbar"><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
     if (last) h += '<div class="note">Continue where you left off: <a href="' + itemHref(last) + '">' + esc(itemTitle(last, true)) + "</a></div>";
     h += '<div class="grid">' +

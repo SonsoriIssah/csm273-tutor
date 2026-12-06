@@ -20,8 +20,18 @@ guide:[
 <li><b>Huge or tiny values do not mean you are wrong.</b> Partial pivoting keeps every multiplier between −1 and 1, but entries of the reduced matrix and the final answers can still be large (e.g. 1234.5678) or small (e.g. 0.0003). Do not restart because a number “looks strange”. Use the quick checks below instead.</li>
 </ol>
 <div class="note"><b>Why the drills insist on one truncation rule.</b> Two students who truncate at different moments (for example, one truncates \(m\) before using it and one does not) can differ by 0.0001 to 0.0003 in the last places. The drills follow rule 3 exactly. They also show the exact answer, so you can see how small the difference is.</div>`, true],
-["The exam structure (as you described it)",String.raw`<p>Your note says: “8-7obis Two theories- both in total could be like 12 marks”. The most likely reading is <b>about 7 or 8 objective (multiple-choice) questions plus two theory (worked) questions</b>, with the two theory questions together worth about 12 marks. The past papers in this collection cannot confirm this, so check the exact split with your lecturer or course rep.</p>
-<p>The other notes fix what the theory questions look like: Gaussian elimination (a must) on a 5×5 system with partial pivoting, and LU with m values, l values and unknowns, all in 4 decimal places with truncation. The objective questions draw on the same ideas: elementary row operations, pivots, triangular systems, vectors and angles. The MCQ lessons for <a href="#/topic/systems">linear systems</a> and <a href="#/topic/lu">LU</a> on this site cover those.</p>`],
+["The exam structure",String.raw`<table class="formulas">
+<tr><td><b>Section A: objectives</b></td><td>8 multiple-choice questions</td></tr>
+<tr><td><b>Section B: theory</b></td><td>2 written questions, <b>12 marks each</b> (24 marks)</td></tr>
+<tr><td><b>Not examined</b></td><td>Determinants (your lecturer said they will not come)</td></tr></table>
+<p><b>Where the marks are.</b> The 8 objectives would only match the theory section's 24 marks if each were worth 3 marks. So the two theory questions carry most of the paper. Spend most of your practice time on them.</p>
+<p><b>What the theory questions are.</b> "Theory" means the written section, where you show working. Your notes say what goes in it:</p>
+<ul>
+<li><b>Gaussian elimination</b> with partial pivoting on a 5×5 system. This one is a must.</li>
+<li><b>LU</b>, where you give the m values, the l values and the unknowns.</li>
+</ul>
+<p>Everything is in 4 decimal places, truncated. A full 12-mark answer shows every stage: the pivot choice, the interchanges, the multipliers, each new matrix, back substitution, and the boxed final answers. The worked examples in the drills show exactly that layout.</p>
+<p><b>The objectives</b> test the ideas behind the same methods: elementary row operations, pivots, triangular systems, LU, vectors and angles, and basic matrix facts. The MCQ lessons for <a href="#/topic/systems">linear systems</a>, <a href="#/topic/lu">LU</a>, <a href="#/topic/vectors">vectors</a>, <a href="#/topic/basics">matrix basics</a> and <a href="#/topic/special">special matrices</a> cover them.</p>`],
 ["The idea behind everything: elementary row operations (EROs)",String.raw`<p>There are three EROs. Gaussian elimination and LU use only the first and the third.</p>
 <table class="formulas">
 <tr><td><b>1. Interchange</b></td><td>\(R_i\leftrightarrow R_j\)</td><td>Used for pivoting. Changes the sign of \(\det A\).</td></tr>
