@@ -123,3 +123,14 @@ h2.thq{scroll-margin-top:72px;margin-top:2rem;border-top:1px solid var(--line);p
 /* wide display maths (matrices next to row operations) scroll sideways on their own on narrow screens */
 .body mjx-container[display=true],.card mjx-container[display=true]{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
 @media (max-width:600px){table.formulas.stack tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}table.formulas.stack td{display:block;border:0;padding:2px 0}}
+/* midsem checklist */
+h2.ckq{margin-top:1.8rem}
+.ckstage{border-left:4px solid var(--line)}
+.ckstage.now{border-left-color:var(--accent)}
+.ckstage.done{border-left-color:var(--ok)}
+.ckstage.locked{opacity:.62}
+.ckhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.cknum{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);font-weight:700;flex:none}
+.ckstage.done .cknum{background:var(--ok-soft);color:var(--ok)}
+.ckstage.locked .cknum{background:var(--line);color:var(--muted,inherit)}
+.ckstage,h2.thq{scroll-margin-top:72px}

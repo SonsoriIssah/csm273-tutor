@@ -64,7 +64,7 @@
   function renderSide() {
     var r = location.hash || "#/";
     function link(href, label, count) { return '<a href="' + href + '"' + (r === href ? ' class="active"' : "") + "><span>" + label + "</span>" + (count !== undefined ? '<span class="count">' + count + "</span>" : "") + "</a>"; }
-    var h = "<h3>Midsem prep</h3>" + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/crout", "Crout (A = LU, uᵢᵢ = 1)") + link("#/drill/cholesky", "Cholesky (A = HᵀH)") + link("#/drill/qr", "Gram–Schmidt QR") + link("#/drill/angle", "Angle between vectors (rad)");
+    var h = "<h3>Midsem prep</h3>" + link("#/checklist", "Checklist: one algorithm at a time", ckCurrent() + "/" + MIDSEM.checklist.stages.length) + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/crout", "Crout (A = LU, uᵢᵢ = 1)") + link("#/drill/cholesky", "Cholesky (A = HᵀH)") + link("#/drill/qr", "Gram–Schmidt QR") + link("#/drill/angle", "Angle between vectors (rad)");
     h += "<h3>Study</h3>" + link("#/", "Dashboard") + link("#/path", "Start here: learning path") + link("#/formulas", "Formula sheet") + link("#/glossary", "Glossary") +
       link("#/bookmarks", "Bookmarks", Object.keys(S.bm).length) + link("#/revisit", "Revisit list", Object.keys(S.rv).length) + link("#/progress", "Progress") + link("#/pages", "All 310 pages");
     h += "<h3>Topics (in learning order)</h3>";
@@ -83,7 +83,7 @@
     var last = S.last && BY_ID[S.last];
     var h = "<h1>CSM 273 · Linear and Numerical Algebra</h1><p class=\"muted\">Every question from the 310 past-paper pages (quizzes and mock exams), transcribed, solved, checked and explained step by step for beginners.</p>";
     h += '<div class="card midsem"><b>Midsem prep</b> ' + rulePills() + '<div class="small"><b>Format: 8 objectives + 2 theory questions × 12 marks.</b> Gaussian elimination (naive, or with partial pivoting) on 5×5 systems, LU with m values, l values and unknowns, and angles in radians. The theory-questions page works through your lecturer\'s sample questions in his notation. Every formula is derived, every procedure is written out step by step, and the timed drills check your answers.</div>' +
-      '<div class="toolbar"><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn primary" href="#/theory">Theory questions</a><a class="btn primary" href="#/mock">Mock midsem</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/crout">Crout</a><a class="btn" href="#/drill/cholesky">Cholesky</a><a class="btn" href="#/drill/qr">Gram–Schmidt QR</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
+      '<div class="toolbar"><a class="btn primary" href="#/checklist">Checklist (start here)</a><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn primary" href="#/theory">Theory questions</a><a class="btn primary" href="#/mock">Mock midsem</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/crout">Crout</a><a class="btn" href="#/drill/cholesky">Cholesky</a><a class="btn" href="#/drill/qr">Gram–Schmidt QR</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
     if (last) h += '<div class="note">Continue where you left off: <a href="' + itemHref(last) + '">' + esc(itemTitle(last, true)) + "</a></div>";
     h += '<div class="grid">' +
       '<div class="card"><div class="stat">' + (nm + nw) + ' <small>distinct questions</small></div><div class="small muted">' + nm + " multiple choice + " + nw + " worked problems, from 310 pages</div></div>" +
@@ -273,7 +273,8 @@
   function rulePills(kind) { return (FORMULA_DRILLS[kind] ? ["4 d.p.", "truncate, never round", "square roots truncated too"] : ["4 d.p.", "truncate, never round", "partial pivoting", "5×5", "radians"]).map(function (p) { return '<span class="pill acc">' + p + "</span>"; }).join(""); }
   function viewMidsem() {
     var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Midsem</div><h1>Midsem guide: rules and plan of attack</h1><div>' + rulePills() + "</div>" +
-      '<p class="muted">The midsem format as you described it, turned into exact working rules. Every midsem drill on this site follows these rules.</p>';
+      '<p class="muted">The midsem format as you described it, turned into exact working rules. Every midsem drill on this site follows these rules.</p>' +
+      '<div class="note"><b>Starting from zero?</b> Follow the <a href="#/checklist">midsem checklist</a>: naive Gaussian elimination first, then partial pivoting, then LU and Gram–Schmidt. Each stage unlocks only when you pass the one before it.</div>';
     MIDSEM.guide.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
     return h;
   }
@@ -319,6 +320,64 @@
     var i = DRILLS.indexOf(kind), nx = DRILLS[i + 1];
     return h + '<div class="navrow"><a class="btn" href="#/midsem">← Midsem guide</a>' + (nx ? '<a class="btn primary" href="#/drill/' + nx + '">' + esc(MIDSEM.drills[nx].short) + " →</a>" : '<a class="btn primary" href="#/mock">Mock midsem →</a>') + "</div>";
   }
+  // ---------- midsem checklist: one algorithm at a time; passing a stage unlocks the next ----------
+  // State: S.ck[stageId] = { seed, tries, graded (the seed already marked), passed (date), ms }
+  var CK_SEED = 301;
+  function ckGet(id) { S.ck = S.ck || {}; return S.ck[id] || {}; }
+  function ckSet(id, x) { S.ck = S.ck || {}; S.ck[id] = x; save(); }
+  function ckCurrent() { var st = MIDSEM.checklist.stages; for (var i = 0; i < st.length; i++) if (!ckGet(st[i].id).passed) return i; return st.length; }
+  function ckPiv(s) { return (s.kind === "gauss" || s.kind === "lu") && !s.piv ? "0" : "1"; }
+  function ckLearn(s) {
+    return s.learn.map(function (l) {
+      var dk = l[0].match(/^#\/drill\/(\w+)/);
+      return '<a class="btn" href="' + l[0] + '"' + (dk ? ' data-ckset="' + dk[1] + "," + s.n + "," + ckPiv(s) + '"' : "") + ">" + esc(l[1]) + "</a>";
+    }).join("");
+  }
+  function viewChecklist() {
+    var C = MIDSEM.checklist, st = C.stages, cur = ckCurrent(), lastQ = "";
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › Checklist</div><h1>Midsem checklist: one algorithm at a time</h1><div>' + rulePills() + "</div><p>" + esc(C.intro) + "</p>" +
+      '<div class="card"><b>' + cur + " of " + st.length + " stages passed</b>" + bar(cur, st.length) + "</div>";
+    h += sec("How each stage works", C.rules, cur === 0 && !ckGet(st[0].id).tries);
+    st.forEach(function (s, i) {
+      if (s.q !== lastQ) { h += '<h2 class="ckq">' + esc(C.parts[s.q]) + "</h2>"; lastQ = s.q; }
+      var x = ckGet(s.id), state = x.passed ? "done" : i === cur ? "now" : "locked";
+      h += '<div class="card ckstage ' + state + '" id="ck-' + s.id + '"><div class="ckhead"><span class="cknum">' + (x.passed ? "✓" : i + 1) + "</span><b>" + esc(s.title) + "</b>" +
+        (state === "done" ? '<span class="pill ok">passed</span>' : state === "now" ? '<span class="pill acc">your stage</span>' : '<span class="pill">locked</span>') + "</div>";
+      if (state === "locked") h += '<p class="small muted">Pass stage ' + i + " to unlock this one.</p>";
+      else {
+        h += "<p>" + s.focus + '</p><div class="toolbar">' + ckLearn(s) + "</div>";
+        if (state === "done") h += '<p class="small muted">Passed on ' + esc(x.passed) + (x.ms ? " in " + mmss(x.ms) : "") + ", attempt " + (x.tries || 1) + ". For more practice, use the drill page.</p>";
+        else h += sec("Worked example: the same kind and size, every step", exBox(s.kind, "example", s.n, ckPiv(s), 1), false) +
+          '<h3>Stage test</h3><div class="exam" data-kind="' + s.kind + '" data-mode="test" data-stage="' + s.id + '" data-n="' + s.n + '" data-piv="' + ckPiv(s) + '" data-seed="' + (x.seed || S.ckBase || CK_SEED) + '"></div>';
+      }
+      h += "</div>";
+    });
+    if (cur === st.length) h += '<div class="feedback ok">Every stage passed. Now put it together under time: <a href="#/mock">take a mock midsem</a>.</div>';
+    return h + '<div class="toolbar"><button class="btn" data-act="ckreset">Start the checklist again from stage 1</button></div>';
+  }
+  function solDetails(sol, open) { return '<details class="sub"' + (open ? " open" : "") + '><summary>Show the full solution</summary><div class="steps">' + stepsHtml(sol.steps) + "</div><h3>Final answers</h3>" + exAnswers(sol) + "</details>"; }
+  function ckSubmit(bx) {
+    var id = bx.dataset.stage, seed = +bx.dataset.seed, x = ckGet(id), fb = bx.querySelector(".exfb");
+    var empty = 0; bx.querySelectorAll(".exin input").forEach(function (inp) { if (!inp.value.trim()) empty++; });
+    var counted = x.graded !== seed;
+    if (counted && empty) { fb.innerHTML = '<div class="feedback bad">Fill every box before you submit (' + empty + " still empty). Nothing has been marked yet.</div>"; return; }
+    var ms = TIMER && TIMER.box === bx ? Date.now() - TIMER.t0 : 0;
+    var r = checkExam(bx), bad = r.tot - r.ok - r.near;
+    if (!counted) { fb.insertAdjacentHTML("beforeend", '<div class="small">Practice only: this set of numbers was already marked. Take new numbers for an attempt that counts.</div>'); return; }
+    x.graded = seed; x.seed = seed; x.tries = (x.tries || 0) + 1;
+    var st = MIDSEM.checklist.stages, i = st.map(function (s) { return s.id; }).indexOf(id), nx = st[i + 1];
+    if (bad === 0) {
+      x.passed = new Date().toISOString().slice(0, 10); if (ms > 5000) x.ms = ms; ckSet(id, x); renderSide();
+      fb.innerHTML = '<div class="feedback ok">Passed: ' + r.ok + " of " + r.tot + " exactly right" + (r.near ? ", " + r.near + " within the 4th decimal place" : "") + (ms > 5000 ? ", in " + mmss(ms) : "") + ".</div>" +
+        '<div class="toolbar"><button class="btn primary" data-act="cknext" data-to="' + (nx ? "ck-" + nx.id : "") + '">' + (nx ? "Go to stage " + (i + 2) + ": " + esc(nx.title) + " →" : "Finish the checklist") + "</button></div>";
+    } else {
+      ckSet(id, x);
+      fb.innerHTML = '<div class="feedback bad">Not yet: ' + bad + " of " + r.tot + (bad === 1 ? " box is" : " boxes are") + " wrong (red). This attempt does not pass.</div>" +
+        '<div class="small">The full solution is open below. Find the FIRST step where your working differs from it: later values are usually wrong only because they were built on that one. Then take new numbers and try again.</div>' +
+        '<div class="toolbar"><button class="btn primary" data-act="exnew">New numbers: try again</button></div>';
+      var sp = bx.querySelector(".cksol"); sp.innerHTML = solDetails(bx._sol, true); typeset(sp);
+    }
+  }
   function exBox(kind, mode, n, piv, seed) { return '<div class="exam" data-kind="' + kind + '" data-mode="' + mode + '" data-n="' + n + '" data-piv="' + piv + '" data-seed="' + seed + '"></div>'; }
   function mmss(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   function bestKey(bx) { var k = bx.dataset.kind, p = bx.dataset.piv === "1"; return k + bx.dataset.n + (k === "lu" ? (p ? "p" : "n") : k === "gauss" && !p ? "n" : ""); }
@@ -339,20 +398,21 @@
     var kind = box.dataset.kind, mode = box.dataset.mode, n = +box.dataset.n, piv = box.dataset.piv === "1", seed = +box.dataset.seed;
     var P = EXAM.generate(kind, n, seed, piv), sol = EXAM.solve(P), D = MIDSEM.drills[kind];
     var sizes = drillSizes(kind);
-    var h = '<div class="toolbar exctl"><label>Size <select data-exsel="n">' + sizes.map(function (s) { return '<option value="' + s + '"' + (s === n ? " selected" : "") + ">" + (kind === "angle" ? s + " components" : s + "×" + s) + "</option>"; }).join("") + "</select></label>" +
+    var h = mode === "test" ? '<div class="toolbar exctl"><span class="small muted">Test numbers: set #' + seed + '</span><button class="btn" data-act="exnew">Different numbers</button></div>' : '<div class="toolbar exctl"><label>Size <select data-exsel="n">' + sizes.map(function (s) { return '<option value="' + s + '"' + (s === n ? " selected" : "") + ">" + (kind === "angle" ? s + " components" : s + "×" + s) + "</option>"; }).join("") + "</select></label>" +
       (kind === "lu" ? '<label>Version <select data-exsel="piv"><option value="1"' + (piv ? " selected" : "") + '>with partial pivoting (PA = LU)</option><option value="0"' + (piv ? "" : " selected") + ">without pivoting (A = LU)</option></select></label>" : "") +
       (kind === "gauss" ? '<label>Version <select data-exsel="piv"><option value="1"' + (piv ? " selected" : "") + '>with partial pivoting</option><option value="0"' + (piv ? "" : " selected") + ">naive (no row interchanges)</option></select></label>" : "") +
       '<button class="btn" data-act="exnew">' + (mode === "drill" ? "New numbers" : "Another example") + '</button><span class="small muted">set #' + seed + "</span></div>";
     var given = kind === "angle" ? "\\[u=\\left(" + P.u.join(",\\ ") + "\\right),\\qquad v=\\left(" + P.v.join(",\\ ") + "\\right)\\]" : "\\[A=" + NM.bm(P.A) + "\\]\\[b=" + NM.colv(P.b) + "\\]";
-    h += "<p><b>" + (mode === "drill" ? "Your turn." : "Question.") + "</b> " + esc(!piv && D.practiceNaive ? D.practiceNaive : D.practice) + "</p>" + given;
+    h += "<p><b>" + (mode === "example" ? "Question." : mode === "test" ? "Your test." : "Your turn.") + "</b> " + esc(!piv && D.practiceNaive ? D.practiceNaive : D.practice) + "</p>" + given;
     if (mode === "example") {
       h += '<div class="toolbar"><button class="btn" data-act="stepmode">Step-through mode (reveal one step at a time)</button><button class="btn" data-act="nextstep" hidden>Reveal next step</button></div><div class="steps">' + stepsHtml(sol.steps) + "</div><h3>Final answers</h3>" + exAnswers(sol);
     } else {
       var best = S.best[bestKey(box)];
       h += '<div class="toolbar"><button class="btn" data-act="extimer">Start timer</button><span class="timer kbd">0:00</span><span class="small muted best">' + (best ? "your best: " + mmss(best) : "no best time yet") + "</span></div>";
-      h += "<p class=\"small muted\">Work it out on paper, then type your values (4 d.p., decimal point, e.g. -0.4285). Empty boxes are skipped. Checking also stops the timer.</p>" + exInputs(sol) +
-        '<div class="toolbar"><button class="btn primary" data-act="excheck">Check my answers</button></div><div class="exfb"></div>' +
-        '<details class="sub"><summary>Show the full solution</summary><div class="steps">' + stepsHtml(sol.steps) + "</div><h3>Final answers</h3>" + exAnswers(sol) + "</details>";
+      var test = mode === "test";
+      h += "<p class=\"small muted\">" + (test ? "Work it out on paper with the midsem rules, then fill EVERY box (4 d.p., decimal point, e.g. -0.4285). Only your first submission on these numbers counts; the full solution opens after it." : "Work it out on paper, then type your values (4 d.p., decimal point, e.g. -0.4285). Empty boxes are skipped. Checking also stops the timer.") + "</p>" + exInputs(sol) +
+        '<div class="toolbar"><button class="btn primary" data-act="excheck">' + (test ? "Submit for marking" : "Check my answers") + '</button></div><div class="exfb"></div>' +
+        (test ? '<div class="cksol">' + (ckGet(box.dataset.stage).graded === seed ? solDetails(sol, false) : "") + "</div>" : solDetails(sol, false));
     }
     box.innerHTML = h; box._sol = sol;
     if (!noTypeset) typeset(box);
@@ -383,9 +443,11 @@
       else { cell.classList.add("bad"); exp.textContent = "expected " + it[1]; }
     });
     if (TIMER && TIMER.box === bx) stopTimer(true);
-    bx.querySelector(".exfb").innerHTML = tot ? '<div class="feedback ' + (ok === tot ? "ok" : "bad") + '">' + ok + " of " + tot + " exactly right" + (near ? ", " + near + " off only in the 4th decimal place (check where you truncated)" : "") + ".</div>" + (ok < tot ? '<div class="small">Open “Show the full solution” and compare the step where your value first differs.</div>' : "") : '<div class="feedback bad">Type at least one answer first.</div>';
+    var fbx = bx.querySelector(".exfb"); fbx.innerHTML = tot ? '<div class="feedback ' + (ok === tot ? "ok" : "bad") + '">' + ok + " of " + tot + " exactly right" + (near ? ", " + near + " off only in the 4th decimal place (check where you truncated)" : "") + ".</div>" + (ok < tot ? '<div class="small">Open “Show the full solution” and compare the step where your value first differs.</div>' : "") : '<div class="feedback bad">Type at least one answer first.</div>';
+    return { tot: tot, ok: ok, near: near };
   }
 
+  // (checkExam returns the counts for the checklist)
   // ----- mock midsem: Section A (8 objectives from the past papers) + Section B (Gaussian, LU), one clock, marked on submit.
   // State: S.mockSet (settings), S.mockNo (next paper number), S.mockCur (paper in progress or just marked), S.mocks (history).
   var MOCK_POOL = [["systems", 2], ["lu", 2], ["vectors", 2], ["basics", 1], ["special", 1]];
@@ -579,6 +641,7 @@
       if (hit) res.push({ href: itemHref(it), label: itemTitle(it, true), sub: TOP[it.t].short + " · " + pagesText(it.pages) });
     });
     TOPICS.forEach(function (t) { if (nq && CORE.norm(t.name + " " + t.short).indexOf(nq) >= 0) res.unshift({ href: "#/topic/" + t.id, label: "Topic: " + t.name, sub: "lesson, formulas and all its questions" }); });
+    if (nq.length >= 3 && CORE.norm("midsem checklist stages start from zero one algorithm at a time").indexOf(nq) >= 0) res.unshift({ href: "#/checklist", label: "Midsem checklist: one algorithm at a time", sub: MIDSEM.checklist.intro });
     DRILLS.forEach(function (k) { var D = MIDSEM.drills[k]; if (nq.length >= 3 && CORE.norm(D.name + " " + D.short + " " + D.intro + " midsem drill").indexOf(nq) >= 0) res.unshift({ href: "#/drill/" + k, label: "Midsem drill: " + D.name, sub: D.intro }); });
     if (nq.length >= 3 && CORE.norm("theory questions how to solve lecturer samples naive gaussian elimination partial pivoting lu decomposition").indexOf(nq) >= 0) res.unshift({ href: "#/theory", label: "Theory questions: how to solve them", sub: "Your lecturer's sample questions, his notation, and the full working under the midsem rules" });
     if (nq.length >= 3 && "mockmidsemexampapertimedtest".indexOf(nq) >= 0) res.unshift({ href: "#/mock", label: "Mock midsem: a full timed paper", sub: "8 objectives + Gaussian elimination + LU, marked when you submit" });
@@ -589,7 +652,7 @@
   }
 
   // ---------- router ----------
-  function render() {
+  function render(scrollId) {
     var parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean), v = parts[0] || "", html;
     try {
       if (!v) html = viewDashboard();
@@ -608,6 +671,7 @@
       else if (v === "drill") html = viewDrill(parts[1]);
       else if (v === "mock") html = viewMock();
       else if (v === "theory") html = viewTheory();
+      else if (v === "checklist") html = viewChecklist();
       else html = "<h1>Not found</h1>";
     } catch (err) { html = '<div class="flag">Something went wrong while building this page: ' + esc(err.message) + "</div>"; console.error(err); }
     if (html === null) return;
@@ -617,16 +681,20 @@
     main.querySelectorAll(".exam").forEach(function (bx) { try { renderExam(bx, true); } catch (err) { bx.innerHTML = '<div class="flag">Could not build this exercise: ' + esc(err.message) + "</div>"; console.error(err); } });
     var mk = $("#mock"); if (mk) { try { renderMock(mk, true); } catch (err) { mk.innerHTML = '<div class="flag">Could not build the mock paper: ' + esc(err.message) + "</div>"; console.error(err); } }
     var gq = $("#gq"); if (gq) gq.addEventListener("input", function () { var k = gq.value.toLowerCase(); document.querySelectorAll("#gl>div").forEach(function (d) { d.hidden = k && d.dataset.k.indexOf(k) < 0 && d.textContent.toLowerCase().indexOf(k) < 0; }); });
-    renderSide(); document.body.classList.remove("menu"); typeset(main);
+    renderSide(); document.body.classList.remove("menu"); var tp = typeset(main);
+    var sid = typeof scrollId === "string" ? scrollId : v === "theory" && parts[1], tg = sid && document.getElementById(sid);
+    if (tg) { tg.scrollIntoView({ block: "start" }); Promise.resolve(tp).then(function () { tg.scrollIntoView({ block: "start" }); }); }   // again once the maths has its final height
   }
   function typeset(el) {
     var M = window.MathJax;
-    if (M && M.typesetPromise) { if (M.typesetClear) M.typesetClear([el]); M.typesetPromise([el]).catch(function (e) { console.warn(e); }); }
+    if (M && M.typesetPromise) { if (M.typesetClear) M.typesetClear([el]); return M.typesetPromise([el]).catch(function (e) { console.warn(e); }); }
   }
   window.__typesetMain = function () { typeset($("#main")); };
 
   // ---------- actions ----------
   document.addEventListener("click", function (ev) {
+    var cs = ev.target.closest && ev.target.closest("a[data-ckset]");
+    if (cs) { var cp = cs.dataset.ckset.split(","), old = S.ex[cp[0]] || {}; S.ex[cp[0]] = { n: +cp[1], piv: cp[2], seed: old.seed || 2 }; save(); }
     var t = ev.target.closest("[data-act]"); if (!t) return;
     var a = t.dataset.act, id = t.dataset.id;
     if (a === "done" || a === "bm" || a === "rv") {
@@ -681,6 +749,7 @@
       S.mockCur = null; save(); renderMock($("#mock")); mockScroll();
     } else if (a === "exnew") {
       var eb = t.closest(".exam"); eb.dataset.seed = +eb.dataset.seed + 1; if (eb.dataset.mode === "drill") saveEx(eb);
+      if (eb.dataset.mode === "test") { var cx = ckGet(eb.dataset.stage); cx.seed = +eb.dataset.seed; ckSet(eb.dataset.stage, cx); }
       if (TIMER && TIMER.box === eb) stopTimer(false);
       renderExam(eb);
     } else if (a === "extimer") {
@@ -690,7 +759,11 @@
       TIMER = { t0: t0, box: tb, id: setInterval(function () { disp.textContent = mmss(Date.now() - t0); }, 500) };
       t.textContent = "Stop timer"; t.classList.add("on");
     } else if (a === "excheck") {
-      checkExam(t.closest(".exam"));
+      var cb = t.closest(".exam"); if (cb.dataset.mode === "test") ckSubmit(cb); else checkExam(cb);
+    } else if (a === "cknext") {
+      render(t.dataset.to);
+    } else if (a === "ckreset") {
+      if (confirm("Start the checklist again? Your passes on all " + MIDSEM.checklist.stages.length + " stages will be cleared.")) { var mx = S.ckBase || CK_SEED; for (var k in S.ck || {}) mx = Math.max(mx, (S.ck[k].seed || 0) + 1); S.ckBase = mx; S.ck = {}; save(); render(); }   // fresh numbers after a restart
     } else if (a === "newnums") {
       var pbox = $("#practice"); pbox.dataset.seed = +pbox.dataset.seed + 1; renderPractice(pbox);
     } else if (a === "reset") {
@@ -714,7 +787,11 @@
     if (ev.key === "Enter" && ev.target.matches && ev.target.matches("input[data-mk]")) {
       ev.preventDefault(); var all = Array.prototype.slice.call(document.querySelectorAll("#mock input[data-mk]:not([disabled])")), nx = all[all.indexOf(ev.target) + 1]; if (nx) nx.focus(); return;
     }
-    if (ev.key === "Enter" && ev.target.closest && ev.target.closest(".exin input")) { ev.preventDefault(); checkExam(ev.target.closest(".exam")); }
+    if (ev.key === "Enter" && ev.target.closest && ev.target.closest(".exin input")) {
+      ev.preventDefault(); var eb2 = ev.target.closest(".exam");
+      if (eb2.dataset.mode !== "test") { checkExam(eb2); return; }
+      var ins = Array.prototype.slice.call(eb2.querySelectorAll(".exin input")), nx2 = ins[ins.indexOf(ev.target) + 1]; if (nx2) nx2.focus();   // never submit a counted test by accident
+    }
   });
   document.addEventListener("toggle", function (ev) {
     var d = ev.target; if (d.tagName === "DETAILS" && d.open) { var pr = d.querySelector("#practice"); if (pr && !pr.innerHTML) renderPractice(pr); }
@@ -730,6 +807,6 @@
   function applyTheme() { document.documentElement.dataset.theme = S.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
   $("#themeBtn").addEventListener("click", function () { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); applyTheme(); });
   applyTheme();
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", function () { render(); });
   render();
 })();

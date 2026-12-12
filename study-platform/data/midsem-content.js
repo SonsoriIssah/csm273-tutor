@@ -408,5 +408,43 @@ theory:{
 <li><a href="#/drill/gauss"><b>Gaussian elimination drill</b></a>: choose <i>Version: naive</i> (sample 1) or <i>with partial pivoting</i> (sample 2), 3×3 to 5×5, with a timer and an answer checker.</li>
 <li><a href="#/drill/lu"><b>LU drill</b></a>: without pivoting (sample 3) or with partial pivoting (extra 4): m values, l values and unknowns.</li>
 <li><a href="#/mock"><b>Mock midsem</b></a>: a full timed paper. Its B1 question can be naive or with partial pivoting.</li></ul>`, true]
+ ]},
+checklist:{
+ intro:"Start from zero and build confidence one algorithm at a time. Each stage is a test on a system you have never seen. Pass it and the next stage unlocks. The order follows the midsem: question 1 is Gaussian elimination (4×4 or 5×5, naive or with partial pivoting); question 2 is LU decomposition or Gram–Schmidt.",
+ rules:String.raw`<ol>
+<li><b>Learn first.</b> Each stage links to its lesson, your lecturer's sample (where there is one) and a fully worked example of the same kind and size. Read them until you can explain every step.</li>
+<li><b>Then take the test.</b> Work the system on paper with the midsem rules: 4 d.p., truncate every written number, angles in radians. Type every value, then press <b>Submit for marking</b>. The timer is optional; if it is running, your time is saved with the pass.</li>
+<li><b>You pass when no box is wrong.</b> Green means exactly right. Amber means off only in the 4th decimal place (by at most 0.0003); it still counts, because the order in which you truncate can move the last digit.</li>
+<li><b>Only your first submission on a set of numbers counts.</b> The full solution opens after you submit, so you can find where you went wrong. To try again, take new numbers.</li>
+<li>Pressing Enter in a box moves to the next box; it never submits.</li></ol>`,
+ parts:{q1:"Question 1: Gaussian elimination (4×4 or 5×5)",q2:"Question 2: LU decomposition or Gram–Schmidt"},
+ stages:[
+{id:"g-n3",q:"q1",kind:"gauss",n:3,piv:false,title:"Naive Gaussian elimination, 3×3 (warm-up)",
+ focus:String.raw`Learn the moves on a small system. For each entry below the pivot: \(m_{ik}=-a_{ik}/a_{kk}\), then \(R_i\to R_i+m_{ik}R_k\). No row interchanges. Then back substitution from the last row. Your lecturer's sample 1 is exactly this.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"],["#/theory/th-s1","Lecturer's sample 1"]]},
+{id:"g-n4",q:"q1",kind:"gauss",n:4,piv:false,title:"Naive Gaussian elimination, 4×4",
+ focus:String.raw`Three stages instead of two: 6 m values, then 4 unknowns. Carry the truncated values forward: every new number is computed from numbers you have written.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"]]},
+{id:"g-n5",q:"q1",kind:"gauss",n:5,piv:false,title:"Naive Gaussian elimination, 5×5",
+ focus:String.raw`The full exam size: 4 stages, 10 m values, 5 unknowns. After stage 2, rows 3 to 5 form a 3×3 system that your calculator's equation solver can check.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"]]},
+{id:"g-p4",q:"q1",kind:"gauss",n:4,piv:true,title:"Gaussian elimination with partial pivoting, 4×4",
+ focus:String.raw`New: before each stage, compare the absolute values in the pivot column, from the pivot row down. Swap the row with the largest one into the pivot position (on a tie, take the topmost). Write the swap before the multipliers. Every \(|m|\le1\). Your lecturer's sample 2.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"],["#/theory/th-s2","Lecturer's sample 2"]]},
+{id:"g-p5",q:"q1",kind:"gauss",n:5,piv:true,title:"Gaussian elimination with partial pivoting, 5×5",
+ focus:String.raw`Exam size with pivoting: up to 4 interchanges. After a swap, the m values are computed from the NEW pivot row.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"]]},
+{id:"lu-n3",q:"q2",kind:"lu",n:3,piv:false,title:"LU decomposition without pivoting (A = LU), 3×3",
+ focus:String.raw`The same elimination, on \(A\) alone. Keep every m and write \(l_{ik}=-m_{ik}\) into \(L\) (1s on its diagonal). \(U\) is the final matrix. Then \(Lz=b\) from the top (no division) and \(Ux=z\) from the bottom. Your lecturer's sample 3.`,
+ learn:[["#/drill/lu","Lesson: LU decomposition"],["#/theory/th-s3","Lecturer's sample 3"]]},
+{id:"lu-n4",q:"q2",kind:"lu",n:4,piv:false,title:"LU decomposition without pivoting, 4×4",
+ focus:String.raw`6 m values, 6 l values, 10 u values, then 4 z values and 4 unknowns.`,
+ learn:[["#/drill/lu","Lesson: LU decomposition"]]},
+{id:"lu-p4",q:"q2",kind:"lu",n:4,piv:true,title:"LU decomposition with partial pivoting (PA = LU), 4×4",
+ focus:String.raw`New: when you swap two rows, also swap the l values already stored in those rows. At the end, reorder \(b\) the same way (\(Pb\)) and solve \(Lz=Pb\), then \(Ux=z\). Extra sample 4 on the theory page.`,
+ learn:[["#/drill/lu","Lesson: LU decomposition"],["#/theory/th-s4","Extra sample 4"]]},
+{id:"qr3",q:"q2",kind:"qr",n:3,piv:false,title:"Gram–Schmidt QR, 3×3",
+ focus:String.raw`A different idea: turn the columns of \(A\) into orthonormal vectors \(e_1,e_2,e_3\) (the columns of \(Q\)), keeping the numbers you use on the way (\(R\)). Then \(z=Q^Tb\) and \(Rx=z\). The drill page also has 4×4 for extra practice.`,
+ learn:[["#/drill/qr","Lesson: Gram–Schmidt QR"]]}
  ]}
 };
