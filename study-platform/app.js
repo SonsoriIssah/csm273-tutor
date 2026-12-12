@@ -368,7 +368,7 @@
     var st = MIDSEM.checklist.stages, i = st.map(function (s) { return s.id; }).indexOf(id), nx = st[i + 1];
     if (bad === 0) {
       x.passed = new Date().toISOString().slice(0, 10); if (ms > 5000) x.ms = ms; ckSet(id, x); renderSide();
-      fb.innerHTML = '<div class="feedback ok">Passed: ' + r.ok + " of " + r.tot + " exactly right" + (r.near ? ", " + r.near + " within the 4th decimal place" : "") + (ms > 5000 ? ", in " + mmss(ms) : "") + ".</div>" +
+      fb.innerHTML = '<div class="feedback ok">Passed: ' + r.ok + " of " + r.tot + " exactly right" + (r.near ? ", " + r.near + " within the margin of error" : "") + (ms > 5000 ? ", in " + mmss(ms) : "") + ".</div>" +
         '<div class="toolbar"><button class="btn primary" data-act="cknext" data-to="' + (nx ? "ck-" + nx.id : "") + '">' + (nx ? "Go to stage " + (i + 2) + ": " + esc(nx.title) + " →" : "Finish the checklist") + "</button></div>";
     } else {
       ckSet(id, x);
@@ -439,11 +439,11 @@
       if (got === null) { cell.classList.add("bad"); exp.textContent = "not a number (use a decimal point)"; return; }
       var d = got > it[2] ? got - it[2] : it[2] - got;
       if (d === 0n) { ok++; cell.classList.add("ok"); }
-      else if (d <= 3n) { near++; cell.classList.add("near"); exp.textContent = "4th decimal differs: " + it[1]; }
+      else if (d <= EXAM.margin(it[2])) { near++; cell.classList.add("near"); exp.textContent = "within the margin; ours: " + it[1]; }
       else { cell.classList.add("bad"); exp.textContent = "expected " + it[1]; }
     });
     if (TIMER && TIMER.box === bx) stopTimer(true);
-    var fbx = bx.querySelector(".exfb"); fbx.innerHTML = tot ? '<div class="feedback ' + (ok === tot ? "ok" : "bad") + '">' + ok + " of " + tot + " exactly right" + (near ? ", " + near + " off only in the 4th decimal place (check where you truncated)" : "") + ".</div>" + (ok < tot ? '<div class="small">Open “Show the full solution” and compare the step where your value first differs.</div>' : "") : '<div class="feedback bad">Type at least one answer first.</div>';
+    var fbx = bx.querySelector(".exfb"); fbx.innerHTML = tot ? '<div class="feedback ' + (ok + near === tot ? "ok" : "bad") + '">' + ok + " of " + tot + " exactly right" + (near ? ", " + near + " within the margin of error (they count; compare with ours to see where your truncation differs)" : "") + ".</div>" + (ok + near < tot ? '<div class="small">Open “Show the full solution” and compare the step where your value first differs.</div>' : "") : '<div class="feedback bad">Type at least one answer first.</div>';
     return { tot: tot, ok: ok, near: near };
   }
 
@@ -487,16 +487,16 @@
         var ex = 0, near = 0;
         gr.items.forEach(function (it, ii) {
           var s = cur.v[t + "-" + gi + "-" + ii], got = s ? EXAM.parse(s) : null; if (got === null) return;
-          var d = got > it[2] ? got - it[2] : it[2] - got; if (d === 0n) ex++; else if (d <= 3n) near++;
+          var d = got > it[2] ? got - it[2] : it[2] - got; if (d === 0n) ex++; else if (d <= EXAM.margin(it[2])) near++;
         });
-        var sc = gr.w * (ex + near / 2) / gr.items.length; tot += sc;
+        var sc = gr.w * (ex + near) / gr.items.length; tot += sc;
         return { label: gr.label, ex: ex, near: near, n: gr.items.length, w: gr.w, sc: sc };
       });
       r.q.push({ tot: Math.round(tot * 2) / 2, parts: parts });
     });
     return r;
   }
-  function partsText(q) { return q.parts.map(function (p) { return p.label + ": " + p.ex + " of " + p.n + " exact" + (p.near ? ", " + p.near + " off only in the 4th decimal" : ""); }).join("; "); }
+  function partsText(q) { return q.parts.map(function (p) { return p.label + ": " + p.ex + " of " + p.n + " exact" + (p.near ? ", " + p.near + " within the margin" : ""); }).join("; "); }
   function viewMock() { return '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › Mock paper</div><h1>Mock midsem</h1><div>' + rulePills() + '</div><div id="mock"></div>'; }
   function mockHistory() {
     var hs = S.mocks || []; if (!hs.length) return "";
@@ -528,7 +528,7 @@
         "<tr><td><b>B2</b> LU</td><td><b>" + half(res.q[1].tot) + " / 12</b> (" + partsText(res.q[1]) + ")</td></tr>" +
         "<tr><td><b>Section B total</b></td><td><b>" + half(res.q[0].tot + res.q[1].tot) + " / 24</b></td></tr>" +
         "<tr><td><b>Time</b></td><td>" + mmss(cur.ms) + (cur.limit ? (over ? " (over the " + cur.limit + "-minute limit by " + mmss(cur.ms - cur.limit * 60000) + ")" : " (within the " + cur.limit + "-minute limit)") : "") + "</td></tr></table>" +
-        '<p class="small muted"><b>How Section B is scored here.</b> B1: 6 marks for the multipliers and 6 for the unknowns. B2: 4 each for the m values, the l values and the unknowns. A part\'s marks are shared equally among its values. An exactly right value scores in full, and a value off by at most 0.0003 (a truncation slip) scores half. This is only an indication: your lecturer marks the written working and may share the marks differently. Your notes do not give the marks per objective, so Section A is shown as a count.</p>' +
+        '<p class="small muted"><b>How Section B is scored here.</b> B1: 6 marks for the multipliers and 6 for the unknowns. B2: 4 each for the m values, the l values and the unknowns. A part\'s marks are shared equally among its values. A value scores in full when it is exactly right or within the margin of error (0.002, or 0.1% of the value for values above 2), because your lecturer accepts a margin of error. This is only an indication: your lecturer marks the written working and may share the marks differently. Your notes do not give the marks per objective, so Section A is shown as a count.</p>' +
         '<div class="toolbar"><button class="btn primary" data-act="mocknew">New paper (#' + (S.mockNo || cur.no + 1) + ')</button><a class="btn" href="#/midsem">Midsem guide</a></div></div>';
     } else {
       h += '<div class="mockbar"><span class="timer kbd" id="mockclock">0:00</span><span class="small muted grow">Paper #' + cur.no + " · " + cur.n + "×" + cur.n + (cur.gpiv === false ? " · B1 naive" : "") + " · B2 " + (cur.piv ? "with" : "without") + " pivoting" + (cur.limit ? " · limit " + cur.limit + " min" : "") +
@@ -557,7 +557,7 @@
             if (!s) { cls += " bad"; exp = "blank; answer " + it[1]; }
             else if (d === null) { cls += " bad"; exp = "not a number; answer " + it[1]; }
             else if (d === 0n) cls += " ok";
-            else if (d <= 3n) { cls += " near"; exp = "4th decimal differs: " + it[1]; }
+            else if (d <= EXAM.margin(it[2])) { cls += " near"; exp = "within the margin; ours: " + it[1]; }
             else { cls += " bad"; exp = "answer " + it[1]; }
           }
           return '<label class="' + cls + '"><span>\\(' + it[0] + '\\)</span><input inputmode="decimal" autocomplete="off" spellcheck="false" data-mk="' + key + '" value="' + esc(s) + '"' + (done ? " disabled" : "") + '><small class="exp">' + esc(exp) + "</small></label>";

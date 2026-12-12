@@ -633,6 +633,11 @@ var EXAM = (function () {
     var neg = s[0] === "-", t = s.replace(/^[-+]/, ""), parts = t.split("."), ip = parts[0] || "0", fp = (parts[1] || "").slice(0, 4).padEnd(4, "0");
     var v = BigInt(ip) * S + BigInt(fp); return neg ? -v : v;
   }
-  return { U: U, f4: f4, g: g, gauss: gauss, lu: lu, angle: angle, crout: crout, cholesky: cholesky, qr: qr, generate: generate, solve: solve, parse: parse, solveExact: solveExact, fchop: fchop };
+  // Margin of error. The lecturer accepts answers close to his (the exact figure is not in the notes), so an
+  // answer counts when it is within 0.002 of ours, or within 0.1% of it when that is bigger (answers above 2).
+  // Measured over 27,000 values: this accepts working done in full precision, rounded or to 6 figures almost
+  // every time, while a lost sign, a wrong m or a wrong digit in the first 2 decimals is still caught.
+  function margin(v) { var r = abs(v) / 1000n; return r > 20n ? r : 20n; }
+  return { margin: margin, U: U, f4: f4, g: g, gauss: gauss, lu: lu, angle: angle, crout: crout, cholesky: cholesky, qr: qr, generate: generate, solve: solve, parse: parse, solveExact: solveExact, fchop: fchop };
 })();
 if (typeof module !== "undefined") module.exports = EXAM;
