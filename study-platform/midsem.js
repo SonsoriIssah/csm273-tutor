@@ -2,8 +2,9 @@
    Exam rules: answers to 4 decimal places, no fractions; a number with more than 4 decimal places is TRUNCATED
    (chopped); Gaussian elimination with partial pivoting on 5×5 systems; LU with the multipliers (m), the entries
    of L (l) and the unknowns; angles in radians.
-   Sign of m (the lecturer's convention, from the class samples): m_ik = −a_ik / a_kk, the row operation is
-   R_i → R_i + m_ik R_k (written R_i → R_i − (a_ik/a_kk) R_k), and in LU l_ik = −m_ik.
+   Sign of m (the student's choice, 2026-12-12): m_ik = a_ik / a_kk, the row operation is R_i → R_i − m_ik R_k,
+   and in LU l_ik = m_ik. (The lecturer's LU sample writes m_ik = −a_ik/a_kk and l_ik = −m_ik: the same rows and
+   the same L, only the sign of the reported m differs. The pages say so.)
    Convention used everywhere (and stated on every page): every number you write down has at most 4 decimal
    places, and each new number is computed in ONE calculator expression from numbers already written, then
    truncated. All arithmetic below is exact integer arithmetic in units of 0.0001 (BigInt), so the truncation
@@ -108,12 +109,12 @@ var EXAM = (function () {
       // 2) multipliers
       var ms = [], mlines = [];
       for (i = k + 1; i < n; i++) {
-        var r = M[i][k] * S / M[k][k], m = -r;          // r = a_ik / a_kk (truncated); the lecturer's m is −r
+        var r = M[i][k] * S / M[k][k], m = r;           // m = a_ik / a_kk (truncated)
         ms.push(r); mults.push({ i: i, k: k, m: m });
-        mlines.push("m_" + ix(i, k) + "&=-\\dfrac{a_" + ix(i, k) + "}{a_" + ix(k, k) + "}=-\\dfrac{" + (W[i][k] ? f4(M[i][k]) : g(M[i][k])) + "}{" + (W[k][k] ? f4(M[k][k]) : g(M[k][k])) + "}=" + f4(m));
+        mlines.push("m_" + ix(i, k) + "&=\\dfrac{a_" + ix(i, k) + "}{a_" + ix(k, k) + "}=\\dfrac{" + (W[i][k] ? f4(M[i][k]) : g(M[i][k])) + "}{" + (W[k][k] ? f4(M[k][k]) : g(M[k][k])) + "}=" + f4(m));
       }
       if (write) steps.push({ h: "Stage " + (k + 1) + ": the multipliers",
-        why: "For each row below the pivot: \\(m_{ik}=-\\,a_{ik}\\div a_{kk}\\), truncated to 4 d.p. (your lecturer's sign: the row operation is \\(R_i\\to R_i+m_{ik}R_k\\)). Write each one down: that written value is used for the whole row." +
+        why: "For each row below the pivot: \\(m_{ik}=a_{ik}\\div a_{kk}\\) (the entry to remove divided by the pivot), truncated to 4 d.p. Write each one down: that written value is used for the whole row. (Your lecturer's LU sample writes \\(m\\) with a minus sign, \\(m_{ik}=-a_{ik}/a_{kk}\\). The rows come out the same; only the sign of \\(m\\) differs.)" +
           (pivot ? " Check: with partial pivoting every \\(|m|\\le1\\). A bigger one means the wrong pivot was chosen." : ""),
         math: ["\\begin{aligned}" + mlines.join("\\\\") + "\\end{aligned}"] });
       // 3) row operations
@@ -130,8 +131,8 @@ var EXAM = (function () {
         blocks.push("\\begin{aligned}" + lines.join("\\\\") + "\\end{aligned}");
       }
       after.push(M.map(function (r) { return r.slice(); }));
-      if (write) steps.push({ h: "Stage " + (k + 1) + ": row operations \\(R_i\\to R_i+m_{i" + (k + 1) + "}R_{" + (k + 1) + "}\\)",
-        why: "New entry = old entry + m × (pivot-row entry in the same column), for every column to the right of column " + (k + 1) + ", including \\(b\\). Written the way your lecturer writes it: SUBTRACT (a_ik ÷ a_kk) × the pivot row, or ADD it when that ratio is negative. Type each entry as ONE calculator expression and truncate the result. Do not compute the entries under the pivot: they are exactly 0 by the choice of \\(m\\), so just write 0.",
+      if (write) steps.push({ h: "Stage " + (k + 1) + ": row operations \\(R_i\\to R_i-m_{i" + (k + 1) + "}R_{" + (k + 1) + "}\\)",
+        why: "New entry = old entry − m × (pivot-row entry in the same column), for every column to the right of column " + (k + 1) + ", including \\(b\\). When \\(m\\) is negative, subtracting it is an addition, so the operation is written with + (for example \\(R_3\\to R_3+(0.3684)R_2\\) when \\(m_{32}=-0.3684\\)). Type each entry as ONE calculator expression and truncate the result. Do not compute the entries under the pivot: they are exactly 0 by the choice of \\(m\\), so just write 0.",
         math: blocks.concat(["\\text{After stage " + (k + 1) + ":}\\quad " + mat(M, W, { bar: true })]) });
     }
     if (M[n - 1][n - 1] === 0n) return { singular: true, steps: steps };
@@ -180,7 +181,7 @@ var EXAM = (function () {
     }
     res.steps = steps;
     res.answers = [
-      { part: "m values (m = −a/a, in the order they are computed)", items: mults.map(function (e) { return ["m_" + ix(e.i, e.k), f4(e.m), e.m]; }) },
+      { part: "m values (m = a/a, in the order they are computed)", items: mults.map(function (e) { return ["m_" + ix(e.i, e.k), f4(e.m), e.m]; }) },
       { part: "Unknowns (truncated working)", items: x.map(function (v, i) { return ["x_" + ix(i), f4(v), v]; }) },
       { part: "Exact solution, truncated (for comparison only)", items: res.xExactChop.map(function (v, i) { return ["x_" + ix(i), f4(v), v]; }), ref: true },
       { part: "Determinant (not on the midsem; reference only)", items: [["\\det A\\ \\text{from pivots}", f4(res.detWork), res.detWork], ["\\det A\\ \\text{exact}", fstr(res.det), null]], ref: true }];
@@ -197,8 +198,8 @@ var EXAM = (function () {
     var perm = []; for (i = 0; i < n; i++) perm.push(i);
     var mlog = [], swaps = 0, ties = false, minPivot = null, swapLog = [];
     if (write) steps.push({ h: "Plan: eliminate on \\(A\\) only and keep every multiplier",
-      why: (pivot ? "Do Gaussian elimination with partial pivoting on \\(A\\) (no \\(b\\) column yet). Each multiplier \\(m_{ik}=-a_{ik}/a_{kk}\\) gives the entry \\(l_{ik}=-m_{ik}\\) of \\(L\\), at the position of the zero it creates. Each row interchange is recorded in \\(P\\), and it also moves the \\(l\\) values already stored in those two rows. At the end \\(PA=LU\\)." :
-        "Do Gaussian elimination WITHOUT row interchanges on \\(A\\) (no \\(b\\) column yet). Each multiplier \\(m_{ik}=-a_{ik}/a_{kk}\\) gives \\(l_{ik}=-m_{ik}\\), stored in \\(L\\) at the position of the zero it creates. At the end \\(A=LU\\) (Doolittle: ones on the diagonal of \\(L\\)).") ,
+      why: (pivot ? "Do Gaussian elimination with partial pivoting on \\(A\\) (no \\(b\\) column yet). Each multiplier \\(m_{ik}=a_{ik}/a_{kk}\\) is also the entry \\(l_{ik}=m_{ik}\\) of \\(L\\), at the position of the zero it creates. Each row interchange is recorded in \\(P\\), and it also moves the \\(l\\) values already stored in those two rows. At the end \\(PA=LU\\)." :
+        "Do Gaussian elimination WITHOUT row interchanges on \\(A\\) (no \\(b\\) column yet). Each multiplier \\(m_{ik}=a_{ik}/a_{kk}\\) is also \\(l_{ik}=m_{ik}\\), stored in \\(L\\) at the position of the zero it creates. At the end \\(A=LU\\) (Doolittle: ones on the diagonal of \\(L\\)).") ,
       math: ["A=" + mat(M, W)] });
     for (var k = 0; k < n - 1; k++) {
       var p = k, cand = [];
@@ -223,9 +224,9 @@ var EXAM = (function () {
       }
       var mlines = [], blocks = [];
       for (i = k + 1; i < n; i++) {
-        var rr0 = M[i][k] * S / M[k][k], m = -rr0;        // l_ik = a_ik / a_kk (truncated); the lecturer's m_ik = −l_ik
+        var rr0 = M[i][k] * S / M[k][k], m = rr0;         // m_ik = l_ik = a_ik / a_kk (truncated)
         L[i][k] = rr0; mlog.push({ i: i, k: k, m: m });
-        mlines.push("m_" + ix(i, k) + "&=-\\dfrac{" + (W[i][k] ? f4(M[i][k]) : g(M[i][k])) + "}{" + (W[k][k] ? f4(M[k][k]) : g(M[k][k])) + "}=" + f4(m) + ",\\quad l_" + ix(i, k) + "=-m_" + ix(i, k) + "=" + f4(rr0));
+        mlines.push("m_" + ix(i, k) + "&=\\dfrac{" + (W[i][k] ? f4(M[i][k]) : g(M[i][k])) + "}{" + (W[k][k] ? f4(M[k][k]) : g(M[k][k])) + "}=" + f4(m) + ",\\quad l_" + ix(i, k) + "=m_" + ix(i, k) + "=" + f4(rr0));
         var op = rr0 < 0n ? "+" : "-", rr = par(f4(abs(rr0)));
         var lines = ["&R_{" + (i + 1) + "}\\to R_{" + (i + 1) + "}" + op + rr + "R_{" + (k + 1) + "}:"];
         for (j = k + 1; j < n; j++) {
@@ -238,7 +239,7 @@ var EXAM = (function () {
         blocks.push("\\begin{aligned}" + lines.join("\\\\") + "\\end{aligned}");
       }
       if (write) steps.push({ h: "Stage " + (k + 1) + ": multipliers and row operations",
-        why: "Your lecturer's convention: \\(m_{ik}=-\\,a_{ik}\\div a_{kk}\\) (truncated to 4 d.p.) and \\(l_{ik}=-m_{ik}\\). Store \\(l_{ik}\\) in \\(L\\) in the same position (row \\(i\\), column " + (k + 1) + "). The row operation is \\(R_i\\to R_i+m_{ik}R_k\\): subtract \\(l_{ik}\\times\\) the pivot row (add it when \\(l_{ik}\\) is negative), for the columns to the right. The entry under the pivot becomes exactly 0." + (pivot ? " Check: every \\(|m|\\le1\\)." : ""),
+        why: "\\(m_{ik}=a_{ik}\\div a_{kk}\\) (truncated to 4 d.p.), and \\(l_{ik}=m_{ik}\\): store the same number in \\(L\\) in the same position (row \\(i\\), column " + (k + 1) + "). The row operation is \\(R_i\\to R_i-m_{ik}R_k\\): subtract \\(m_{ik}\\times\\) the pivot row (add it when \\(m_{ik}\\) is negative), for the columns to the right. The entry under the pivot becomes exactly 0. (Your lecturer's LU sample writes \\(m_{ik}=-a_{ik}/a_{kk}\\) and \\(l_{ik}=-m_{ik}\\): the same \\(L\\), only the sign of \\(m\\) differs.)" + (pivot ? " Check: every \\(|m|\\le1\\)." : ""),
         math: ["\\begin{aligned}" + mlines.join("\\\\") + "\\end{aligned}"].concat(blocks, ["\\text{After stage " + (k + 1) + ":}\\quad " + mat(M, W)]) });
     }
     if (M[n - 1][n - 1] === 0n) return { singular: true, steps: steps };
@@ -271,7 +272,7 @@ var EXAM = (function () {
     var P = perm.map(function (r) { var row = []; for (var c = 0; c < n; c++) row.push(c === r ? 1 : 0); return row; });
     steps.push({ h: "Read off " + (pivot ? "\\(P\\), " : "") + "\\(L\\) and \\(U\\)",
       why: (pivot ? "\\(P\\) is the identity matrix with its rows in the final order of the equations (row " + perm.map(function (r) { return r + 1; }).join(", ") + " of the original system). " : "") +
-        "\\(L\\) has ones on its diagonal and the \\(l\\) values (\\(l_{ik}=-m_{ik}\\)) below it. \\(U\\) is the final upper-triangular working matrix." + (pivot ? " Then \\(PA=LU\\)." : " Then \\(A=LU\\)."),
+        "\\(L\\) has ones on its diagonal and the \\(l\\) values (\\(l_{ik}=m_{ik}\\)) below it. \\(U\\) is the final upper-triangular working matrix." + (pivot ? " Then \\(PA=LU\\)." : " Then \\(A=LU\\)."),
       math: (pivot ? ["P=\\begin{bmatrix}" + P.map(function (r) { return r.join("&"); }).join("\\\\") + "\\end{bmatrix}"] : []).concat(["L=" + lmat(L, n), "U=" + mat(M.map(function (r, i) { return r.map(function (v, j) { return j < i ? 0n : v; }); }), W)]) });
     steps.push({ h: "Forward substitution: solve \\(Lz=" + (pivot ? "Pb" : "b") + "\\)",
       why: (pivot ? "First reorder \\(b\\) with the same interchanges: \\(c=Pb\\) (no arithmetic, just reordering). " : "Here \\(c=b\\). ") +
@@ -289,8 +290,8 @@ var EXAM = (function () {
     var lItems = []; for (i = 1; i < n; i++) for (j = 0; j < i; j++) lItems.push(["l_" + ix(i, j), f4(L[i][j]), L[i][j]]);
     var uItems = []; for (i = 0; i < n; i++) for (j = i; j < n; j++) uItems.push(["u_" + ix(i, j), W[i][j] ? f4(M[i][j]) : g(M[i][j]), M[i][j]]);
     res.answers = [
-      { part: "m values (m = −a/a, in the order they are computed)", items: mItems },
-      { part: "l values (l = −m; entries of L below the diagonal" + (pivot ? ", after all interchanges" : "") + ")", items: lItems },
+      { part: "m values (m = a/a, in the order they are computed)", items: mItems },
+      { part: "l values (l = m; entries of L below the diagonal" + (pivot ? ", after all interchanges" : "") + ")", items: lItems },
       { part: "u values (entries of U)", items: uItems },
       { part: "z from Lz = " + (pivot ? "Pb" : "b"), items: y.map(function (v, i) { return ["z_" + ix(i), f4(v), v]; }) },
       { part: "Unknowns x from Ux = z", items: x.map(function (v, i) { return ["x_" + ix(i), f4(v), v]; }) },

@@ -472,7 +472,7 @@
     var P1 = EXAM.generate("gauss", cur.n, 1000 + cur.no, gpiv), P2 = EXAM.generate("lu", cur.n, 1000 + cur.no, cur.piv), s1 = EXAM.solve(P1), s2 = EXAM.solve(P2);
     MOCKP = { key: key, objs: objs, th: [
       { P: P1, sol: s1, groups: pick(s1, [["m values", 6], ["Unknowns", 6]]),
-        q: "Solve \\(Ax=b\\) by " + (gpiv ? "Gaussian elimination with partial pivoting" : "naive Gaussian elimination (no row interchanges)") + ". Truncate every number you write to 4 d.p. Give the multipliers \\(m=-a_{ik}/a_{kk}\\) in the order you compute them, and the unknowns." },
+        q: "Solve \\(Ax=b\\) by " + (gpiv ? "Gaussian elimination with partial pivoting" : "naive Gaussian elimination (no row interchanges)") + ". Truncate every number you write to 4 d.p. Give the multipliers \\(m=a_{ik}/a_{kk}\\) in the order you compute them, and the unknowns." },
       { P: P2, sol: s2, groups: pick(s2, [["m values", 4], ["l values", 4], ["Unknowns", 4]]),
         q: (cur.piv ? "Using partial pivoting, find \\(PA=LU\\) by elimination" : "Without pivoting, find \\(A=LU\\) (Doolittle) by elimination") +
           ". Give the \\(m\\) values in the order you compute them and the \\(l\\) values (the entries of \\(L\\) below the diagonal" + (cur.piv ? ", after all interchanges" : "") +
@@ -508,7 +508,7 @@
     function opt(v, cur, label) { return '<option value="' + v + '"' + (String(v) === String(cur) ? " selected" : "") + ">" + label + "</option>"; }
     return '<div class="card"><table class="formulas">' +
       "<tr><td><b>Section A</b></td><td>8 objectives taken from the past papers: 2 on linear systems, 2 on LU, 2 on vectors, 1 on matrix basics and 1 on special matrices, in mixed order. No determinants.</td></tr>" +
-      "<tr><td><b>Section B</b></td><td><b>B1</b>: Gaussian elimination, naive or with partial pivoting (you choose below). <b>B2</b>: LU decomposition, giving the m values, l values and unknowns. 12 marks each. Both use your lecturer's notation: \\(m=-a_{ik}/a_{kk}\\), \\(l=-m\\), \\(Lz=b\\), \\(Ux=z\\).</td></tr></table>" +
+      "<tr><td><b>Section B</b></td><td><b>B1</b>: Gaussian elimination, naive or with partial pivoting (you choose below). <b>B2</b>: LU decomposition, giving the m values, l values and unknowns. 12 marks each. Both use \\(m=a_{ik}/a_{kk}\\), \\(l=m\\), \\(Lz=b\\), \\(Ux=z\\).</td></tr></table>" +
       "<p>Work on paper exactly as in the exam (4 d.p., truncate), then type the values each question asks for. Nothing is marked until you submit. Your answers are saved as you type, so leaving this page does not lose them; the clock keeps running while you are away.</p>" +
       '<div class="toolbar exctl">' +
       '<label>Size <select data-mockset="n">' + opt(5, st.n, "5×5 (as in the midsem)") + opt(4, st.n, "4×4") + opt(3, st.n, "3×3 (short practice)") + "</select></label>" +
