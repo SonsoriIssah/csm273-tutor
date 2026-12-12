@@ -66,10 +66,11 @@ guide:[
 <li><b>Store the truncated value, not Ans.</b> Ans and the memories hold all the digits. Store what you WROTE (the truncated number), otherwise your next steps will not match your paper.</li>
 <li><b>Back substitution</b>: type each \(x_i\) as one expression, e.g. <span class="kbd">(2.1034−1.5×0.4285−0.25×1.2)÷3.75</span>, using your written \(x\) values.</li>
 <li><b>EQN mode (3 unknowns)</b> is your check for the last three unknowns (see the 3×3 check above). <b>MATRIX mode (3×3)</b> can check a 3×3 matrix product if a question asks for one.</li></ul>`],
-["The theory guide, the three drills and the mock paper",String.raw`<ul>
+["The theory guide, the drills and the mock paper",String.raw`<ul>
 <li><a href="#/theory"><b>How to solve the theory questions</b></a>: your lecturer's sample questions (naive Gaussian elimination, partial pivoting, LU), his notation, and the full working under the midsem rules.</li>
 <li><a href="#/drill/gauss"><b>Gaussian elimination, naive or with partial pivoting</b></a>: 5×5 (or 3×3 and 4×4 to warm up), full working, timer and answer checker.</li>
 <li><a href="#/drill/lu"><b>LU by elimination: m values, l values and unknowns</b></a>: with or without partial pivoting.</li>
+<li><a href="#/drill/crout"><b>Crout</b></a> (A = LU with 1s on the diagonal of U), <a href="#/drill/cholesky"><b>Cholesky</b></a> (A = HᵀH) and <a href="#/drill/qr"><b>Gram–Schmidt QR</b></a>: the formula methods from the past papers, with the same 4 d.p. truncation rule. Your notes do not list them for the midsem; ask your lecturer if unsure.</li>
 <li><a href="#/drill/angle"><b>Angle between two vectors in radians</b></a>.</li>
 <li><a href="#/mock"><b>Mock midsem</b></a>: a full timed paper in the exam format, with 8 objectives, a Gaussian elimination question (naive or with partial pivoting) and an LU question, marked when you submit.</li></ul>
 <p>Each drill page has the formulas with their derivations, the procedure, a fully worked example, and unlimited practice with new numbers.</p>`]
@@ -164,6 +165,104 @@ Let \(Ux=z\), as your lecturer does. Then solve \(Lz=c\) … (1) with \(c=Pb\) (
 <li>Rounding instead of truncating.</li></ul>`]
  ],
  practice:"Find the multipliers (m values, m = −a_ik/a_kk), L (l values, l = −m), U, then z from Lz = b (or Pb) and x from Ux = z. Truncate every written number to 4 d.p."},
+crout:{name:"Crout's method: A = LU with ones on the diagonal of U",short:"Crout (uᵢᵢ = 1)",n:4,
+ intro:"Factorise A = LU where U has 1s on its diagonal: fill column 1 of L, row 1 of U, column 2 of L, row 2 of U, and so on, each entry from one formula. Then solve Lz = b (dividing by lᵢᵢ) and Ux = z (no division). Every written number is truncated to 4 d.p.",
+ sections:[
+["1. What the question gives and asks",String.raw`<p><b>Given:</b> \(A\) (4×4 in the past papers, with a large diagonal) and \(b\).</p>
+<p><b>Asked:</b> the entries of \(L\) (its diagonal included), the entries of \(U\) above the diagonal, then \(z\) from \(Lz=b\) and \(x\) from \(Ux=z\). The past papers call \(z\) by the letter \(y\): it is the same vector. Past-paper example: <a href="#/w/A-Q14">Crout question A-Q14</a>.</p>
+<p><b>Crout or Doolittle?</b> Both write \(A=LU\). Doolittle puts the 1s on the diagonal of \(L\) (that is the <a href="#/drill/lu">LU drill</a> without pivoting). Crout puts them on the diagonal of \(U\). The method's name tells you which factor has the 1s. Useful link: the diagonal of Crout's \(L\) holds the pivots of Gaussian elimination, the same numbers as Doolittle's \(u_{kk}\).</p>`, true],
+["2. The formulas, and where each one comes from",String.raw`<p>For a 4×4 matrix:</p>
+\[L=\begin{bmatrix}l_{11}&0&0&0\\l_{21}&l_{22}&0&0\\l_{31}&l_{32}&l_{33}&0\\l_{41}&l_{42}&l_{43}&l_{44}\end{bmatrix},\qquad U=\begin{bmatrix}1&u_{12}&u_{13}&u_{14}\\0&1&u_{23}&u_{24}\\0&0&1&u_{34}\\0&0&0&1\end{bmatrix}\]
+<p><b>(a) One entry of \(LU\).</b> Entry \((i,j)\) of \(LU\) is row \(i\) of \(L\) times column \(j\) of \(U\). Row \(i\) of \(L\) is zero after position \(i\), and column \(j\) of \(U\) is zero below position \(j\), so
+\[a_{ij}=\sum_{s=1}^{\min(i,j)}l_{is}\,u_{sj}.\]</p>
+<p><b>(b) Column \(k\) of \(L\)</b> (rows \(i\ge k\)). Here \(\min(i,k)=k\), and the last term is \(l_{ik}u_{kk}=l_{ik}\cdot1\):
+\[a_{ik}=\sum_{s\lt k}l_{is}u_{sk}+l_{ik}\quad\Longrightarrow\quad l_{ik}=a_{ik}-\sum_{s\lt k}l_{is}u_{sk}\qquad\text{(no division)}\]</p>
+<p><b>(c) Row \(k\) of \(U\)</b> (columns \(j\gt k\)). Here the last term is \(l_{kk}u_{kj}\):
+\[a_{kj}=\sum_{s\lt k}l_{ks}u_{sj}+l_{kk}u_{kj}\quad\Longrightarrow\quad u_{kj}=\frac{a_{kj}-\sum_{s\lt k}l_{ks}u_{sj}}{l_{kk}}\]</p>
+<p><b>(d) The order.</b> Column 1 of \(L\), row 1 of \(U\), column 2 of \(L\), row 2 of \(U\), and so on. Each formula only uses earlier columns of \(L\) and earlier rows of \(U\), which are already written. For \(k=1\) the sums are empty: \(l_{i1}=a_{i1}\) (copy column 1 of \(A\)) and \(u_{1j}=a_{1j}\div l_{11}\). If some \(l_{kk}=0\), the method breaks down, just like a zero pivot. The drills always have a large diagonal, so that never happens.</p>
+<p><b>(e) Solving \(Ax=b\).</b> \(A=LU\) gives \(L(Ux)=b\). Let \(Ux=z\). Then:</p><ul>
+<li>\(Lz=b\), from the top. The diagonal of \(L\) is NOT 1, so divide: \(z_1=b_1\div l_{11}\), \(z_i=\big[b_i-\sum_{j\lt i}l_{ij}z_j\big]\div l_{ii}\).</li>
+<li>\(Ux=z\), from the bottom. The diagonal of \(U\) is 1, so there is no division: \(x_n=z_n\), \(x_i=z_i-\sum_{j\gt i}u_{ij}x_j\).</li></ul>`],
+["3. The procedure: exactly what to write",String.raw`<ol>
+<li>Write the patterns of \(L\) and \(U\), so you can see which entries you must find.</li>
+<li><b>Stage \(k=1,2,\dots,n\):</b> column \(k\) of \(L\) from row \(k\) down, then row \(k\) of \(U\) to the right of the diagonal. One calculator expression per entry, truncated.</li>
+<li>Write \(L\) and \(U\) in full. Check one entry: row \(i\) of \(L\) times column \(j\) of \(U\) should give \(a_{ij}\).</li>
+<li>Solve \(Lz=b\) from the top, dividing by \(l_{ii}\).</li>
+<li>Solve \(Ux=z\) from the bottom, with no division (\(x_n=z_n\)).</li>
+<li>Substitute \(x\) into one original equation.</li></ol>`],
+["4. Common mistakes",String.raw`<ul>
+<li>Putting the 1s on the diagonal of \(L\). That is Doolittle.</li>
+<li>Forgetting to divide by \(l_{ii}\) when solving \(Lz=b\).</li>
+<li>Dividing by \(u_{ii}\) when solving \(Ux=z\): it is 1.</li>
+<li>Working out row \(k\) of \(U\) before column \(k\) of \(L\): \(u_{kj}\) needs \(l_{kk}\).</li>
+<li>Pairing the wrong entries in a sum. In \(l_{ik}\), row \(i\) of \(L\) meets column \(k\) of \(U\). In \(u_{kj}\), row \(k\) of \(L\) meets column \(j\) of \(U\).</li>
+<li>Rounding instead of truncating.</li></ul>`]
+ ],
+ practice:"Use Crout's method (uᵢᵢ = 1) to factorise A = LU. Give the l values, the u values, z from Lz = b and x from Ux = z. Truncate every written number to 4 d.p."},
+cholesky:{name:"Cholesky's method: A = HᵀH",short:"Cholesky (A = HᵀH)",n:4,
+ intro:"For a symmetric positive definite A: find the lower-triangular Hᵀ column by column (a square root on the diagonal, a division below it), then solve Hᵀz = b and Hx = z. Every written number is truncated to 4 d.p.",
+ sections:[
+["1. What the question gives and asks",String.raw`<p><b>Given:</b> a <b>symmetric</b> \(A\) (\(a_{ij}=a_{ji}\)) with a large positive diagonal, and \(b\). The past papers use 4×4 matrices and sometimes give the first column of \(H^T\).</p>
+<p><b>Asked:</b> the entries \(h_{ij}\) of \(H^T\) (lower triangular, diagonal included), then \(z\) from \(H^Tz=b\) and \(x\) from \(Hx=z\). The past papers call \(z\) by the letter \(y\). Past-paper examples: <a href="#/w/C-Q10">C-Q10</a>, <a href="#/w/J-Q15">J-Q15</a>, <a href="#/w/HT-Q12">HT-Q12</a>.</p>
+<p><b>When you may use it:</b> \(A\) must be symmetric AND positive definite. In practice that means symmetric with a large positive diagonal. If a number under a square root comes out negative or zero, \(A\) is not positive definite, or you made a slip.</p>`, true],
+["2. The formulas, and where each one comes from",String.raw`<p>For a 4×4 matrix, \(H^T\) is lower triangular:
+\[H^T=\begin{bmatrix}h_{11}&0&0&0\\h_{21}&h_{22}&0&0\\h_{31}&h_{32}&h_{33}&0\\h_{41}&h_{42}&h_{43}&h_{44}\end{bmatrix},\qquad H=(H^T)^T\ \text{(upper triangular)}.\]</p>
+<p><b>(a) One entry of \(H^TH\).</b> Column \(k\) of \(H\) is row \(k\) of \(H^T\). So entry \((i,k)\) of \(H^TH\) is row \(i\) of \(H^T\) times row \(k\) of \(H^T\). For \(i\ge k\), row \(k\) stops at position \(k\):
+\[a_{ik}=\sum_{s=1}^{k}h_{is}\,h_{ks}.\]</p>
+<p><b>(b) The diagonal</b> (\(i=k\)): \(a_{kk}=\sum_{s\lt k}h_{ks}^2+h_{kk}^2\), so
+\[h_{kk}=\sqrt{a_{kk}-\sum_{s\lt k}h_{ks}^2}\qquad\text{(the positive root)}\]</p>
+<p><b>(c) Below the diagonal</b> (\(i\gt k\)): \(a_{ik}=\sum_{s\lt k}h_{is}h_{ks}+h_{ik}h_{kk}\), so
+\[h_{ik}=\frac{a_{ik}-\sum_{s\lt k}h_{is}h_{ks}}{h_{kk}}\]
+Work column by column. For \(k=1\): \(h_{11}=\sqrt{a_{11}}\) and \(h_{i1}=a_{i1}\div h_{11}\).</p>
+<p><b>(d) Why symmetric.</b> \((H^TH)^T=H^TH\), so \(H^TH\) is always symmetric. Only a symmetric \(A\) can equal it. In exchange you find one triangular factor instead of two, which is half the work of LU.</p>
+<p><b>(e) Solving \(Ax=b\).</b> \(H^T(Hx)=b\). Let \(Hx=z\). Then:</p><ul>
+<li>\(H^Tz=b\), from the top: \(z_i=\big[b_i-\sum_{j\lt i}h_{ij}z_j\big]\div h_{ii}\).</li>
+<li>\(Hx=z\), from the bottom. The entry of \(H\) in row \(i\), column \(j\) is \(h_{ji}\) (read DOWN column \(i\) of \(H^T\)): \(x_i=\big[z_i-\sum_{j\gt i}h_{ji}x_j\big]\div h_{ii}\).</li></ul>
+<p><b>(f) Square roots and truncation.</b> Type the whole of \(\sqrt{a_{kk}-(h_{k1}^2+\dots)}\) as one expression, then truncate the result. When the answers are large (hundreds or thousands, as in past paper J-Q15), truncation can move \(x\) in the 1st or 2nd decimal place. That is not a mistake.</p>`],
+["3. The procedure: exactly what to write",String.raw`<ol>
+<li>Check that \(A\) is symmetric. Write the pattern of \(H^T\).</li>
+<li><b>Column \(k=1,2,\dots,n\):</b> first \(h_{kk}\) (square root), then each \(h_{ik}\) below it (division by \(h_{kk}\)). One calculator expression per entry, truncated.</li>
+<li>Write \(H^T\), then \(H\) (the same numbers flipped across the diagonal).</li>
+<li>Solve \(H^Tz=b\) from the top.</li>
+<li>Solve \(Hx=z\) from the bottom, reading down the columns of \(H^T\).</li>
+<li>Substitute \(x\) into one original equation.</li></ol>`],
+["4. Common mistakes",String.raw`<ul>
+<li>Using \(h_{ij}\) instead of \(h_{ji}\) when solving \(Hx=z\). This is the most common Cholesky error.</li>
+<li>Forgetting the square root on the diagonal, or taking it of the wrong number. It is \(a_{kk}\) MINUS the squares to the left of the diagonal in row \(k\).</li>
+<li>Dividing by the wrong diagonal entry: \(h_{ik}\) is divided by \(h_{kk}\), the diagonal entry of the same COLUMN.</li>
+<li>A negative number under a square root means a slip (the drills' matrices are always positive definite).</li>
+<li>Rounding instead of truncating.</li></ul>`]
+ ],
+ practice:"Factorise A = HᵀH by Cholesky's method. Give the entries of Hᵀ, z from Hᵀz = b and x from Hx = z. Truncate every written number to 4 d.p."},
+qr:{name:"Gram–Schmidt QR: A = QR",short:"Gram–Schmidt (QR)",n:3,
+ intro:"Turn the columns of A into orthonormal vectors e₁, e₂, … (Gram–Schmidt). They form Q, and the numbers used along the way form the upper-triangular R. Then solve Rx = Qᵀb. Every written number is truncated to 4 d.p.",
+ sections:[
+["1. What the question gives and asks",String.raw`<p><b>Given:</b> \(A\) (3×3 in the past papers) and \(b\).</p>
+<p><b>Asked:</b> \(Q\) (entry \(q_{ij}\) = component \(i\) of \(e_j\)), \(R\), \(z=Q^Tb\) and \(x\) from \(Rx=z\). The past papers call \(z\) by the letter \(y\). Past-paper examples: <a href="#/w/G-QR">G-QR</a>, <a href="#/w/J-Q20">J-Q20</a>.</p>
+<p><b>You need:</b> the dot product, the length of a vector and unit vectors (the same arithmetic as the <a href="#/drill/angle">angle drill</a>), and back substitution.</p>`, true],
+["2. The formulas, and where each one comes from",String.raw`<p><b>(a) Removing a direction.</b> If \(e\) is a unit vector (\(e\cdot e=1\)), the part of \(a\) along \(e\) is \((e\cdot a)\,e\). What is left, \(a-(e\cdot a)\,e\), is perpendicular to \(e\):
+\[e\cdot\big(a-(e\cdot a)e\big)=e\cdot a-(e\cdot a)(e\cdot e)=0.\]</p>
+<p><b>(b) The process</b> (columns \(a_1,a_2,a_3\) of \(A\)):
+\[\begin{aligned}&u_1=a_1, && r_{11}=\|u_1\|, && e_1=u_1/r_{11}\\ &r_{12}=e_1\cdot a_2,\quad u_2=a_2-r_{12}e_1, && r_{22}=\|u_2\|, && e_2=u_2/r_{22}\\ &r_{13}=e_1\cdot a_3,\ \ r_{23}=e_2\cdot a_3,\quad u_3=a_3-r_{13}e_1-r_{23}e_2, && r_{33}=\|u_3\|, && e_3=u_3/r_{33}\end{aligned}\]
+In general \(r_{ij}=e_i\cdot a_j\) for \(i\lt j\), \(u_j=a_j-\sum_{i\lt j}r_{ij}e_i\), \(r_{jj}=\|u_j\|\) and \(e_j=u_j/r_{jj}\). By (a), each \(u_j\) is perpendicular to every earlier \(e\), and dividing by its length makes \(e_j\) a unit vector.</p>
+<p><b>(c) Why \(A=QR\).</b> Rearrange the definition of \(u_j\): \(a_j=r_{1j}e_1+\dots+r_{j-1,j}e_{j-1}+r_{jj}e_j\). Column \(j\) of \(QR\) is \(Q\) times column \(j\) of \(R\), which is exactly that combination. \(R\) is upper triangular because \(a_j\) uses only \(e_1,\dots,e_j\).</p>
+<p><b>(d) Solving \(Ax=b\).</b> \(QRx=b\). The columns of \(Q\) are orthonormal, so \(Q^TQ=I\). Multiply both sides by \(Q^T\): \(Rx=Q^Tb\). Let \(z=Q^Tb\), so \(z_i=e_i\cdot b\). Then back substitution: \(x_i=\big[z_i-\sum_{j\gt i}r_{ij}x_j\big]\div r_{ii}\).</p>
+<p><b>(e) Truncation.</b> Each \(e\) is truncated to 4 d.p. and then multiplied by entries of \(A\) that can be large (70, 80). So an \(r\) value can differ from the full-precision value in the 3rd decimal place. In past paper J-Q20, \(r_{12}\) is 6.5324 with truncated \(e\)'s against 6.5379 at full precision. Under the 4 d.p. rule that is expected, not a mistake.</p>`],
+["3. The procedure: exactly what to write",String.raw`<ol>
+<li>Write the columns \(a_1,a_2,\dots\) of \(A\) as separate vectors.</li>
+<li><b>Column \(j=1,2,\dots\):</b> the dot products \(r_{ij}=e_i\cdot a_j\); then \(u_j\), one expression per component; then \(r_{jj}=\|u_j\|\); then \(e_j=u_j\div r_{jj}\). Truncate everything you write.</li>
+<li>Check: each \(\|e_j\|^2\approx1\) and each \(e_i\cdot e_j\approx0\).</li>
+<li>Write \(Q=[e_1\ e_2\ e_3]\) (the e's are its COLUMNS) and \(R\).</li>
+<li>\(z_i=e_i\cdot b\), then \(x\) from \(Rx=z\) by back substitution.</li>
+<li>Substitute \(x\) into one original equation.</li></ol>`],
+["4. Common mistakes",String.raw`<ul>
+<li>Using \(u_j\) instead of \(a_j\) in the dot products \(r_{ij}=e_i\cdot a_j\), or \(u_i\) instead of the unit vector \(e_i\).</li>
+<li>Forgetting the square root in the length.</li>
+<li>Writing the e's as ROWS of \(Q\). They are its columns: \(q_{ij}\) is component \(i\) of \(e_j\).</li>
+<li>Computing \(Qb\) instead of \(Q^Tb\). Each \(z_i\) is the dot product of \(e_i\) with \(b\).</li>
+<li>Rounding instead of truncating.</li></ul>`]
+ ],
+ practice:"Use Gram–Schmidt to find A = QR. Give Q (component by component, column by column), R, z = Qᵀb and x from Rx = z. Truncate every written number to 4 d.p."},
 angle:{name:"Angle between two vectors, in radians",short:"Angle between vectors (rad)",
  intro:"θ = cos⁻¹( u·v ÷ (‖u‖‖v‖) ), with the calculator in RAD mode. Truncate every written number to 4 d.p.",
  sections:[

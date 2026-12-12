@@ -64,7 +64,7 @@
   function renderSide() {
     var r = location.hash || "#/";
     function link(href, label, count) { return '<a href="' + href + '"' + (r === href ? ' class="active"' : "") + "><span>" + label + "</span>" + (count !== undefined ? '<span class="count">' + count + "</span>" : "") + "</a>"; }
-    var h = "<h3>Midsem prep</h3>" + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/angle", "Angle between vectors (rad)");
+    var h = "<h3>Midsem prep</h3>" + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/crout", "Crout (A = LU, uᵢᵢ = 1)") + link("#/drill/cholesky", "Cholesky (A = HᵀH)") + link("#/drill/qr", "Gram–Schmidt QR") + link("#/drill/angle", "Angle between vectors (rad)");
     h += "<h3>Study</h3>" + link("#/", "Dashboard") + link("#/path", "Start here: learning path") + link("#/formulas", "Formula sheet") + link("#/glossary", "Glossary") +
       link("#/bookmarks", "Bookmarks", Object.keys(S.bm).length) + link("#/revisit", "Revisit list", Object.keys(S.rv).length) + link("#/progress", "Progress") + link("#/pages", "All 310 pages");
     h += "<h3>Topics (in learning order)</h3>";
@@ -83,7 +83,7 @@
     var last = S.last && BY_ID[S.last];
     var h = "<h1>CSM 273 · Linear and Numerical Algebra</h1><p class=\"muted\">Every question from the 310 past-paper pages (quizzes and mock exams), transcribed, solved, checked and explained step by step for beginners.</p>";
     h += '<div class="card midsem"><b>Midsem prep</b> ' + rulePills() + '<div class="small"><b>Format: 8 objectives + 2 theory questions × 12 marks.</b> Gaussian elimination (naive, or with partial pivoting) on 5×5 systems, LU with m values, l values and unknowns, and angles in radians. The theory-questions page works through your lecturer\'s sample questions in his notation. Every formula is derived, every procedure is written out step by step, and the timed drills check your answers.</div>' +
-      '<div class="toolbar"><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn primary" href="#/theory">Theory questions</a><a class="btn primary" href="#/mock">Mock midsem</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
+      '<div class="toolbar"><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn primary" href="#/theory">Theory questions</a><a class="btn primary" href="#/mock">Mock midsem</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/crout">Crout</a><a class="btn" href="#/drill/cholesky">Cholesky</a><a class="btn" href="#/drill/qr">Gram–Schmidt QR</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
     if (last) h += '<div class="note">Continue where you left off: <a href="' + itemHref(last) + '">' + esc(itemTitle(last, true)) + "</a></div>";
     h += '<div class="grid">' +
       '<div class="card"><div class="stat">' + (nm + nw) + ' <small>distinct questions</small></div><div class="small muted">' + nm + " multiple choice + " + nw + " worked problems, from 310 pages</div></div>" +
@@ -115,8 +115,8 @@
     var ti = topicItems(id), w = ti.filter(function (i) { return i.kind === "work"; }), m = ti.filter(function (i) { return i.kind === "mcq"; });
     var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Topic ' + t.order + "</div><h1>" + esc(t.name) + "</h1><p class=\"muted\">" + t.summary + "</p>";
     if (t.prereq.length) h += '<div class="note"><b>What you need first:</b> ' + t.prereq.map(function (p) { return '<a href="#/topic/' + p + '">' + esc(TOP[p].name) + "</a>"; }).join(", ") + "</div>";
-    var dk = { systems: "gauss", lu: "lu", vectors: "angle" }[id];
-    if (dk) h += '<div class="note"><b>Midsem:</b> practise <a href="#/drill/' + dk + '">' + esc(MIDSEM.drills[dk].name) + "</a> with the midsem rules (4 d.p., truncated" + (dk === "angle" ? ", radians" : ", partial pivoting") + ").</div>";
+    var dks = { systems: ["gauss"], lu: ["lu", "crout", "cholesky"], qr: ["qr"], vectors: ["angle"] }[id];
+    if (dks) h += '<div class="note"><b>Timed drills with the midsem rules</b> (4 d.p., truncated, new numbers each time): ' + dks.map(function (dk) { return '<a href="#/drill/' + dk + '">' + esc(MIDSEM.drills[dk].name) + "</a>"; }).join("; ") + ".</div>";
     h += sec("Lesson: " + esc(t.name), t.body, true);
     if (t.formulas && t.formulas.length) h += sec("Key formulas and rules", formulaTable(t.formulas), true);
     if (t.mistakes && t.mistakes.length) h += sec("Common mistakes", "<ul>" + t.mistakes.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>", false);
@@ -211,6 +211,8 @@
       h += sourceImages(it.pages, false) + navRow(it);
       return h;
     }
+    var dw = P && { doolittle: "lu", plu: "lu", crout: "crout", cholesky: "cholesky", qr: "qr" }[P.type];
+    if (dw) h += '<div class="note"><b>Timed drill:</b> <a href="#/drill/' + dw + '">' + esc(MIDSEM.drills[dw].name) + "</a>, with new numbers each time and every written number truncated to 4 d.p." + (dw === "lu" ? (P.type === "plu" ? " (choose Version: with partial pivoting)" : " (choose Version: without pivoting for Doolittle)") : "") + ".</div>";
     var sol = NM.solve(P);
     h += methodSections(M, P, sol);
     h += sec("Practice: the same kind of question with fresh numbers", '<div id="practice" data-type="' + P.type + '" data-seed="' + (seedOf(pid) % 997) + '"></div>', false);
@@ -266,7 +268,9 @@
   }
 
   // ----- midsem: guide, drills, timer, answer checker (numbers from midsem.js, text from data/midsem-content.js) -----
-  function rulePills() { return ["4 d.p.", "truncate, never round", "partial pivoting", "5×5", "radians"].map(function (p) { return '<span class="pill acc">' + p + "</span>"; }).join(""); }
+  var FORMULA_DRILLS = { crout: 1, cholesky: 1, qr: 1 };
+  function drillSizes(kind) { return kind === "angle" ? [2, 3, 4, 5] : kind === "qr" ? [3, 4] : [3, 4, 5]; }
+  function rulePills(kind) { return (FORMULA_DRILLS[kind] ? ["4 d.p.", "truncate, never round", "square roots truncated too"] : ["4 d.p.", "truncate, never round", "partial pivoting", "5×5", "radians"]).map(function (p) { return '<span class="pill acc">' + p + "</span>"; }).join(""); }
   function viewMidsem() {
     var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Midsem</div><h1>Midsem guide: rules and plan of attack</h1><div>' + rulePills() + "</div>" +
       '<p class="muted">The midsem format as you described it, turned into exact working rules. Every midsem drill on this site follows these rules.</p>';
@@ -302,11 +306,13 @@
     T.after.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
     return h + '<div class="navrow"><a class="btn" href="#/midsem">← Midsem guide</a><a class="btn primary" href="#/drill/gauss">' + esc(MIDSEM.drills.gauss.short) + " →</a></div>";
   }
-  var DRILLS = ["gauss", "lu", "angle"];
+  var DRILLS = ["gauss", "lu", "crout", "cholesky", "qr", "angle"];
   function viewDrill(kind) {
     var D = MIDSEM.drills[kind]; if (!D) return "<h1>Not found</h1>";
-    var st = S.ex[kind] || {}, n = st.n || (kind === "angle" ? 3 : 5), piv = st.piv === undefined ? "1" : st.piv, seed = st.seed || 2;
-    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › ' + esc(D.short) + "</div><h1>" + esc(D.name) + "</h1><div>" + rulePills() + "</div><p>" + esc(D.intro) + "</p>";
+    var st = S.ex[kind] || {}, n = st.n || D.n || (kind === "angle" ? 3 : 5), piv = st.piv === undefined ? "1" : st.piv, seed = st.seed || 2;
+    if (drillSizes(kind).indexOf(n) < 0) n = D.n || 5;
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › ' + esc(D.short) + "</div><h1>" + esc(D.name) + "</h1><div>" + rulePills(kind) + "</div><p>" + esc(D.intro) + "</p>";
+    if (FORMULA_DRILLS[kind]) h += '<div class="note">Your midsem notes list Gaussian elimination and LU by elimination. This method comes from the past papers; it is drilled here with the same rule: every written number truncated to 4 d.p.</div>';
     D.sections.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
     h += sec("5. Worked example: every step written out", exBox(kind, "example", n, piv, 1), true, "s-example");
     h += sec("6. Timed drill: new numbers, check your answers", exBox(kind, "drill", n, piv, seed), true, "s-drill");
@@ -332,7 +338,7 @@
   function renderExam(box, noTypeset) {
     var kind = box.dataset.kind, mode = box.dataset.mode, n = +box.dataset.n, piv = box.dataset.piv === "1", seed = +box.dataset.seed;
     var P = EXAM.generate(kind, n, seed, piv), sol = EXAM.solve(P), D = MIDSEM.drills[kind];
-    var sizes = kind === "angle" ? [2, 3, 4, 5] : [3, 4, 5];
+    var sizes = drillSizes(kind);
     var h = '<div class="toolbar exctl"><label>Size <select data-exsel="n">' + sizes.map(function (s) { return '<option value="' + s + '"' + (s === n ? " selected" : "") + ">" + (kind === "angle" ? s + " components" : s + "×" + s) + "</option>"; }).join("") + "</select></label>" +
       (kind === "lu" ? '<label>Version <select data-exsel="piv"><option value="1"' + (piv ? " selected" : "") + '>with partial pivoting (PA = LU)</option><option value="0"' + (piv ? "" : " selected") + ">without pivoting (A = LU)</option></select></label>" : "") +
       (kind === "gauss" ? '<label>Version <select data-exsel="piv"><option value="1"' + (piv ? " selected" : "") + '>with partial pivoting</option><option value="0"' + (piv ? "" : " selected") + ">naive (no row interchanges)</option></select></label>" : "") +
