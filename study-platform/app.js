@@ -64,7 +64,7 @@
   function renderSide() {
     var r = location.hash || "#/";
     function link(href, label, count) { return '<a href="' + href + '"' + (r === href ? ' class="active"' : "") + "><span>" + label + "</span>" + (count !== undefined ? '<span class="count">' + count + "</span>" : "") + "</a>"; }
-    var h = "<h3>Midsem prep</h3>" + link("#/checklist", "Checklist: one algorithm at a time", ckCurrent() + "/" + MIDSEM.checklist.stages.length) + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/crout", "Crout (A = LU, uᵢᵢ = 1)") + link("#/drill/cholesky", "Cholesky (A = HᵀH)") + link("#/drill/qr", "Gram–Schmidt QR") + link("#/drill/angle", "Angle between vectors (rad)");
+    var h = "<h3>Midsem prep</h3>" + link("#/checklist", "Checklist: one algorithm at a time", ckPassed() + "/" + MIDSEM.checklist.stages.length) + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/crout", "Crout (A = LU, uᵢᵢ = 1)") + link("#/drill/cholesky", "Cholesky (A = HᵀH)") + link("#/drill/qr", "Gram–Schmidt QR") + link("#/drill/angle", "Angle between vectors (rad)");
     h += "<h3>Study</h3>" + link("#/", "Dashboard") + link("#/path", "Start here: learning path") + link("#/formulas", "Formula sheet") + link("#/glossary", "Glossary") +
       link("#/bookmarks", "Bookmarks", Object.keys(S.bm).length) + link("#/revisit", "Revisit list", Object.keys(S.rv).length) + link("#/progress", "Progress") + link("#/pages", "All 310 pages");
     h += "<h3>Topics (in learning order)</h3>";
@@ -326,6 +326,7 @@
   function ckGet(id) { S.ck = S.ck || {}; return S.ck[id] || {}; }
   function ckSet(id, x) { S.ck = S.ck || {}; S.ck[id] = x; save(); }
   function ckCurrent() { var st = MIDSEM.checklist.stages; for (var i = 0; i < st.length; i++) if (!ckGet(st[i].id).passed) return i; return st.length; }
+  function ckPassed() { return MIDSEM.checklist.stages.filter(function (s) { return ckGet(s.id).passed; }).length; }
   function ckPiv(s) { return (s.kind === "gauss" || s.kind === "lu") && !s.piv ? "0" : "1"; }
   function ckLearn(s) {
     return s.learn.map(function (l) {
@@ -334,16 +335,17 @@
     }).join("");
   }
   function viewChecklist() {
-    var C = MIDSEM.checklist, st = C.stages, cur = ckCurrent(), lastQ = "";
+    var C = MIDSEM.checklist, st = C.stages, cur = ckCurrent(), np = ckPassed(), lastQ = "";
     var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › Checklist</div><h1>Midsem checklist: one algorithm at a time</h1><div>' + rulePills() + "</div><p>" + esc(C.intro) + "</p>" +
-      '<div class="card"><b>' + cur + " of " + st.length + " stages passed</b>" + bar(cur, st.length) + "</div>";
+      '<div class="card"><b>' + np + " of " + st.length + " stages passed</b>" + bar(np, st.length) + "</div>";
     h += sec("How each stage works", C.rules, cur === 0 && !ckGet(st[0].id).tries);
     st.forEach(function (s, i) {
       if (s.q !== lastQ) { h += '<h2 class="ckq">' + esc(C.parts[s.q]) + "</h2>"; lastQ = s.q; }
-      var x = ckGet(s.id), state = x.passed ? "done" : i === cur ? "now" : "locked";
+      // A stage is open when it is the first one not passed, when the stage before it is passed, or when you opened it early.
+      var x = ckGet(s.id), state = x.passed ? "done" : (i === cur || x.open || (i > 0 && ckGet(st[i - 1].id).passed)) ? "now" : "locked";
       h += '<div class="card ckstage ' + state + '" id="ck-' + s.id + '"><div class="ckhead"><span class="cknum">' + (x.passed ? "✓" : i + 1) + "</span><b>" + esc(s.title) + "</b>" +
-        (state === "done" ? '<span class="pill ok">passed</span>' : state === "now" ? '<span class="pill acc">your stage</span>' : '<span class="pill">locked</span>') + "</div>";
-      if (state === "locked") h += '<p class="small muted">Pass stage ' + i + " to unlock this one.</p>";
+        (state === "done" ? '<span class="pill ok">passed</span>' : state === "now" ? (i === cur ? '<span class="pill acc">your stage</span>' : '<span class="pill acc">open</span>') : '<span class="pill">locked</span>') + "</div>";
+      if (state === "locked") h += '<p class="small muted">The suggested order is to pass stage ' + i + ' first. To go straight to this one: <button class="btn" data-act="ckopen" data-id="' + s.id + '">Open this stage now</button></p>';
       else {
         h += "<p>" + s.focus + '</p><div class="toolbar">' + ckLearn(s) + "</div>";
         if (state === "done") h += '<p class="small muted">Passed on ' + esc(x.passed) + (x.ms ? " in " + mmss(x.ms) : "") + ", attempt " + (x.tries || 1) + ". For more practice, use the drill page.</p>";
@@ -762,6 +764,8 @@
       var cb = t.closest(".exam"); if (cb.dataset.mode === "test") ckSubmit(cb); else checkExam(cb);
     } else if (a === "cknext") {
       render(t.dataset.to);
+    } else if (a === "ckopen") {
+      var ox = ckGet(t.dataset.id); ox.open = true; ckSet(t.dataset.id, ox); renderSide(); render("ck-" + t.dataset.id);
     } else if (a === "ckreset") {
       if (confirm("Start the checklist again? Your passes on all " + MIDSEM.checklist.stages.length + " stages will be cleared.")) { var mx = S.ckBase || CK_SEED; for (var k in S.ck || {}) mx = Math.max(mx, (S.ck[k].seed || 0) + 1); S.ckBase = mx; S.ck = {}; save(); render(); }   // fresh numbers after a restart
     } else if (a === "newnums") {

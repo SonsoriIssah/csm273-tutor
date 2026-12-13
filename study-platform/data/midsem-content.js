@@ -416,7 +416,8 @@ checklist:{
 <li><b>Then take the test.</b> Work the system on paper with the midsem rules: 4 d.p., truncate every written number, angles in radians. Type every value, then press <b>Submit for marking</b>. The timer is optional; if it is running, your time is saved with the pass.</li>
 <li><b>You pass when no box is wrong.</b> A box is marked correct (green) when your answer is exactly right or within the margin of error: no more than 0.002 from the site's answer (or 0.1% of it, for answers above 2). Your lecturer accepts a margin of error, because truncating at a different moment, or keeping more digits in the calculator, moves the last digits. Red means wrong.</li>
 <li><b>Only your first submission on a set of numbers counts.</b> The full solution opens after you submit, so you can find where you went wrong. To try again, take new numbers.</li>
-<li>Pressing Enter in a box moves to the next box; it never submits.</li></ol>`,
+<li>Pressing Enter in a box moves to the next box; it never submits.</li>
+<li><b>The order is a suggestion.</b> A locked stage has an <b>Open this stage now</b> button if you want to go straight to it. Passing a stage always opens the one after it.</li></ol>`,
  parts:{q1:"Question 1: Gaussian elimination (4×4 or 5×5)",q2:"Question 2: LU decomposition or Gram–Schmidt"},
  stages:[
 {id:"g-n3",q:"q1",kind:"gauss",n:3,piv:false,title:"Naive Gaussian elimination, 3×3 (warm-up)",
