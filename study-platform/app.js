@@ -64,7 +64,7 @@
   function renderSide() {
     var r = location.hash || "#/";
     function link(href, label, count) { return '<a href="' + href + '"' + (r === href ? ' class="active"' : "") + "><span>" + label + "</span>" + (count !== undefined ? '<span class="count">' + count + "</span>" : "") + "</a>"; }
-    var h = "<h3>Midsem prep</h3>" + link("#/checklist", "Checklist: one algorithm at a time", ckPassed() + "/" + MIDSEM.checklist.stages.length) + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/crout", "Crout (A = LU, uᵢᵢ = 1)") + link("#/drill/cholesky", "Cholesky (A = HᵀH)") + link("#/drill/qr", "Gram–Schmidt QR") + link("#/drill/angle", "Angle between vectors (rad)");
+    var h = "<h3>Midsem prep</h3>" + link("#/checklist", "Checklist: one algorithm at a time", ckPassed() + "/" + MIDSEM.checklist.stages.length) + link("#/likely", "8 likely objectives (LU)", S.lk ? S.lk.best + "/" + MIDSEM.likely.items.length : undefined) + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/crout", "Crout (A = LU, uᵢᵢ = 1)") + link("#/drill/cholesky", "Cholesky (A = HᵀH)") + link("#/drill/qr", "Gram–Schmidt QR") + link("#/drill/angle", "Angle between vectors (rad)");
     h += "<h3>Study</h3>" + link("#/", "Dashboard") + link("#/path", "Start here: learning path") + link("#/formulas", "Formula sheet") + link("#/glossary", "Glossary") +
       link("#/bookmarks", "Bookmarks", Object.keys(S.bm).length) + link("#/revisit", "Revisit list", Object.keys(S.rv).length) + link("#/progress", "Progress") + link("#/pages", "All 310 pages");
     h += "<h3>Topics (in learning order)</h3>";
@@ -83,7 +83,7 @@
     var last = S.last && BY_ID[S.last];
     var h = "<h1>CSM 273 · Linear and Numerical Algebra</h1><p class=\"muted\">Every question from the 310 past-paper pages (quizzes and mock exams), transcribed, solved, checked and explained step by step for beginners.</p>";
     h += '<div class="card midsem"><b>Midsem prep</b> ' + rulePills() + '<div class="small"><b>Format: 8 objectives + 2 theory questions × 12 marks.</b> Gaussian elimination (naive, or with partial pivoting) on 5×5 systems, LU with m values, l values and unknowns, and angles in radians. The theory-questions page works through your lecturer\'s sample questions in his notation. Every formula is derived, every procedure is written out step by step, and the timed drills check your answers.</div>' +
-      '<div class="toolbar"><a class="btn primary" href="#/checklist">Checklist (start here)</a><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn primary" href="#/theory">Theory questions</a><a class="btn primary" href="#/mock">Mock midsem</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/crout">Crout</a><a class="btn" href="#/drill/cholesky">Cholesky</a><a class="btn" href="#/drill/qr">Gram–Schmidt QR</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
+      '<div class="toolbar"><a class="btn primary" href="#/checklist">Checklist (start here)</a><a class="btn primary" href="#/likely">8 likely objectives</a><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn primary" href="#/theory">Theory questions</a><a class="btn primary" href="#/mock">Mock midsem</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/crout">Crout</a><a class="btn" href="#/drill/cholesky">Cholesky</a><a class="btn" href="#/drill/qr">Gram–Schmidt QR</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
     if (last) h += '<div class="note">Continue where you left off: <a href="' + itemHref(last) + '">' + esc(itemTitle(last, true)) + "</a></div>";
     h += '<div class="grid">' +
       '<div class="card"><div class="stat">' + (nm + nw) + ' <small>distinct questions</small></div><div class="small muted">' + nm + " multiple choice + " + nw + " worked problems, from 310 pages</div></div>" +
@@ -274,7 +274,8 @@
   function viewMidsem() {
     var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Midsem</div><h1>Midsem guide: rules and plan of attack</h1><div>' + rulePills() + "</div>" +
       '<p class="muted">The midsem format as you described it, turned into exact working rules. Every midsem drill on this site follows these rules.</p>' +
-      '<div class="note"><b>Starting from zero?</b> Follow the <a href="#/checklist">midsem checklist</a>: naive Gaussian elimination first, then partial pivoting, then LU and Gram–Schmidt. Each stage unlocks only when you pass the one before it.</div>';
+      '<div class="note"><b>Starting from zero?</b> Follow the <a href="#/checklist">midsem checklist</a>: naive Gaussian elimination first, then partial pivoting, then LU and Gram–Schmidt. Passing a stage opens the next, and you can open any stage early.</div>' +
+      '<div class="note"><b>Section A.</b> Learn the <a href="#/likely">8 likely objectives on LU</a> (answer sheet and a quiz).</div>';
     MIDSEM.guide.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
     return h;
   }
@@ -333,6 +334,43 @@
       var dk = l[0].match(/^#\/drill\/(\w+)/);
       return '<a class="btn" href="' + l[0] + '"' + (dk ? ' data-ckset="' + dk[1] + "," + s.n + "," + ckPiv(s) + '"' : "") + ">" + esc(l[1]) + "</a>";
     }).join("");
+  }
+  // ---------- 8 likely objectives (LU): answer sheet with a cover, and a quiz that shuffles questions and options ----------
+  var LK = null;
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function lkNew() { var it = MIDSEM.likely.items; LK = { order: shuffle(it.map(function (_, i) { return i; })), opts: it.map(function (x) { return shuffle([x.a].concat(x.o)); }), ans: {}, pick: {}, saved: false }; }
+  function lkPages(x) { return x.pages.length ? "In the past papers: " + x.pages.map(function (p) { return '<a href="#/q/' + p + '">page ' + p + "</a>"; }).join(", ") + "." : "Not in the 310 past-paper pages: it is one of the questions you heard will come."; }
+  function viewLikely() {
+    var L = MIDSEM.likely, lk = S.lk || {};
+    lkNew();
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › Likely objectives</div><h1>8 likely objectives: LU</h1><p>' + esc(L.intro) + "</p>" +
+      (lk.runs ? '<div class="card"><b>Best quiz score: ' + lk.best + " of " + L.items.length + "</b> · last " + lk.last + " of " + L.items.length + " · " + lk.runs + (lk.runs === 1 ? " quiz" : " quizzes") + " taken</div>" : "") +
+      '<div class="card"><h2>Five lines that answer all eight</h2><ul>' + L.hooks.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul><p class="small muted">' + L.note + "</p></div>" +
+      '<h2>The answers</h2><div class="toolbar"><button class="btn" data-act="lkcover">Cover the answers</button><span class="small muted">Covered answers show when you tap them.</span></div><div id="lklist">' +
+      L.items.map(function (x, i) { return '<div class="card"><p><b>' + (i + 1) + ".</b> " + x.q + '</p><div class="lkans" data-act="lkshow"><p class="lka"><b>' + x.a + '</b></p><p class="small">' + x.why + '</p></div><p class="small muted">' + lkPages(x) + "</p></div>"; }).join("") + "</div>" +
+      '<h2 id="lkq">Quiz yourself</h2><p class="small muted">Tap an option. The questions and options are in a new order every time.</p><p class="small" id="lkscore"></p><div id="lkquiz"></div><div id="lkend"></div>';
+    return h;
+  }
+  function lkCard(qi, pos) {
+    var x = MIDSEM.likely.items[qi], done = qi in LK.ans;
+    return "<p><b>" + (pos + 1) + ".</b> " + x.q + '</p><div class="opts">' + LK.opts[qi].map(function (o, oi) {
+      var cls = "opt"; if (done) { if (o === x.a) cls += " right"; else if (LK.pick[qi] === oi) cls += " wrong"; }
+      return '<button class="' + cls + '" data-act="lkopt" data-q="' + qi + '" data-o="' + oi + '"' + (done ? " disabled" : "") + "><b>" + String.fromCharCode(97 + oi) + ".</b><span>" + o + "</span></button>";
+    }).join("") + "</div>" + (done ? '<div class="feedback ' + (LK.ans[qi] ? "ok" : "bad") + '">' + (LK.ans[qi] ? "Right." : "Not this one. The answer is: " + x.a) + '</div><p class="small">' + x.why + "</p>" : "");
+  }
+  function lkScore() {
+    var it = MIDSEM.likely.items, n = Object.keys(LK.ans).length, right = 0, k;
+    for (k in LK.ans) if (LK.ans[k]) right++;
+    $("#lkscore").textContent = n + " of " + it.length + " answered · " + right + " right";
+    var end = $("#lkend"); if (n < it.length) { end.innerHTML = ""; return; }
+    if (!LK.saved) { LK.saved = true; var s = S.lk || { runs: 0, best: 0 }; s.runs++; s.last = right; s.best = Math.max(s.best || 0, right); S.lk = s; save(); renderSide(); }
+    end.innerHTML = '<div class="feedback ' + (right === it.length ? "ok" : "bad") + '">You got ' + right + " of " + it.length + (right === it.length ? ". All eight. Take the quiz again later today to make it stick." : ". Read the reasons under the ones you missed, then take it again.") +
+      '</div><div class="toolbar"><button class="btn primary" data-act="lknew">Take the quiz again (new order)</button></div>';
+  }
+  function renderLk(noTypeset) {
+    var box = $("#lkquiz"); if (!box) return;
+    box.innerHTML = LK.order.map(function (qi, pos) { return '<div class="card" id="lkc-' + qi + '" data-pos="' + pos + '">' + lkCard(qi, pos) + "</div>"; }).join("");
+    lkScore(); if (!noTypeset) typeset(box);
   }
   function viewChecklist() {
     var C = MIDSEM.checklist, st = C.stages, cur = ckCurrent(), np = ckPassed(), lastQ = "";
@@ -643,6 +681,7 @@
       if (hit) res.push({ href: itemHref(it), label: itemTitle(it, true), sub: TOP[it.t].short + " · " + pagesText(it.pages) });
     });
     TOPICS.forEach(function (t) { if (nq && CORE.norm(t.name + " " + t.short).indexOf(nq) >= 0) res.unshift({ href: "#/topic/" + t.id, label: "Topic: " + t.name, sub: "lesson, formulas and all its questions" }); });
+    if (nq.length >= 3 && CORE.norm("8 likely objectives lu upper lower triangular partial pivoting doolittle forward back substitution pa=lu ly=b quiz").indexOf(nq) >= 0) res.unshift({ href: "#/likely", label: "8 likely objectives: LU", sub: MIDSEM.likely.intro });
     if (nq.length >= 3 && CORE.norm("midsem checklist stages start from zero one algorithm at a time").indexOf(nq) >= 0) res.unshift({ href: "#/checklist", label: "Midsem checklist: one algorithm at a time", sub: MIDSEM.checklist.intro });
     DRILLS.forEach(function (k) { var D = MIDSEM.drills[k]; if (nq.length >= 3 && CORE.norm(D.name + " " + D.short + " " + D.intro + " midsem drill").indexOf(nq) >= 0) res.unshift({ href: "#/drill/" + k, label: "Midsem drill: " + D.name, sub: D.intro }); });
     if (nq.length >= 3 && CORE.norm("theory questions how to solve lecturer samples naive gaussian elimination partial pivoting lu decomposition").indexOf(nq) >= 0) res.unshift({ href: "#/theory", label: "Theory questions: how to solve them", sub: "Your lecturer's sample questions, his notation, and the full working under the midsem rules" });
@@ -674,6 +713,7 @@
       else if (v === "mock") html = viewMock();
       else if (v === "theory") html = viewTheory();
       else if (v === "checklist") html = viewChecklist();
+      else if (v === "likely") html = viewLikely();
       else html = "<h1>Not found</h1>";
     } catch (err) { html = '<div class="flag">Something went wrong while building this page: ' + esc(err.message) + "</div>"; console.error(err); }
     if (html === null) return;
@@ -681,6 +721,7 @@
     var main = $("#main"); main.innerHTML = html; window.scrollTo(0, 0);
     var pr = $("#practice"); if (pr && pr.closest("details").open) renderPractice(pr);
     main.querySelectorAll(".exam").forEach(function (bx) { try { renderExam(bx, true); } catch (err) { bx.innerHTML = '<div class="flag">Could not build this exercise: ' + esc(err.message) + "</div>"; console.error(err); } });
+    if ($("#lkquiz")) renderLk(true);
     var mk = $("#mock"); if (mk) { try { renderMock(mk, true); } catch (err) { mk.innerHTML = '<div class="flag">Could not build the mock paper: ' + esc(err.message) + "</div>"; console.error(err); } }
     var gq = $("#gq"); if (gq) gq.addEventListener("input", function () { var k = gq.value.toLowerCase(); document.querySelectorAll("#gl>div").forEach(function (d) { d.hidden = k && d.dataset.k.indexOf(k) < 0 && d.textContent.toLowerCase().indexOf(k) < 0; }); });
     renderSide(); document.body.classList.remove("menu"); var tp = typeset(main);
@@ -764,6 +805,18 @@
       var cb = t.closest(".exam"); if (cb.dataset.mode === "test") ckSubmit(cb); else checkExam(cb);
     } else if (a === "cknext") {
       render(t.dataset.to);
+    } else if (a === "lkopt") {
+      var lq = +t.dataset.q, lo = +t.dataset.o, lx = MIDSEM.likely.items[lq];
+      if (!LK || lq in LK.ans) return;
+      LK.pick[lq] = lo; LK.ans[lq] = LK.opts[lq][lo] === lx.a;
+      var lc = $("#lkc-" + lq); lc.innerHTML = lkCard(lq, +lc.dataset.pos); typeset(lc); lkScore();
+    } else if (a === "lknew") {
+      lkNew(); renderLk(); $("#lkq").scrollIntoView({ block: "start" });
+    } else if (a === "lkcover") {
+      var ll = $("#lklist"), on = ll.classList.toggle("covered"); t.textContent = on ? "Show all the answers" : "Cover the answers";
+      ll.querySelectorAll(".lkans.shown").forEach(function (e) { e.classList.remove("shown"); });
+    } else if (a === "lkshow") {
+      if ($("#lklist").classList.contains("covered")) t.classList.toggle("shown");
     } else if (a === "ckopen") {
       var ox = ckGet(t.dataset.id); ox.open = true; ckSet(t.dataset.id, ox); renderSide(); render("ck-" + t.dataset.id);
     } else if (a === "ckreset") {

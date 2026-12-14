@@ -134,3 +134,7 @@ h2.ckq{margin-top:1.8rem}
 .ckstage.done .cknum{background:var(--ok-soft);color:var(--ok)}
 .ckstage.locked .cknum{background:var(--line);color:var(--muted,inherit)}
 .ckstage,h2.thq{scroll-margin-top:72px}
+/* 8 likely objectives: covered answers blur until tapped */
+#lklist.covered .lkans{filter:blur(7px);cursor:pointer;user-select:none;transition:filter .15s}
+#lklist.covered .lkans.shown{filter:none}
+.lkans .lka{margin:6px 0}

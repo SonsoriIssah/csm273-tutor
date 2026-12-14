@@ -447,5 +447,42 @@ checklist:{
 {id:"qr3",q:"q2",kind:"qr",n:3,piv:false,title:"Gram–Schmidt QR, 3×3",
  focus:String.raw`A different idea: turn the columns of \(A\) into orthonormal vectors \(e_1,e_2,e_3\) (the columns of \(Q\)), keeping the numbers you use on the way (\(R\)). Then \(z=Q^Tb\) and \(Rx=z\). The drill page also has 4×4 for extra practice.`,
  learn:[["#/drill/qr","Lesson: Gram–Schmidt QR"]]}
+ ]},
+// ---------- 8 objectives the student heard are very likely to come (added 2026-12-14) ----------
+// Each item: q (question), a (the answer), o (wrong options for the quiz; "None" as in the real papers), why, pages (past-paper pages with the same question).
+likely:{
+ intro:"You heard these eight are very likely to come. Learn the answers and the one-line reason for each, then quiz yourself until you get 8 of 8 without hesitating. The quiz shuffles the questions and the options every time, as Moodle does.",
+ hooks:[
+  String.raw`<b>L = Lower, U = Upper.</b> \(L\) has zeros above its diagonal; \(U\) has zeros below it.`,
+  String.raw`<b>L first, then U, as in the name.</b> \(Ax=b\) becomes \(L(Ux)=b\). Solve \(Ly=b\) first, then \(Ux=y\).`,
+  String.raw`<b>Lower goes forward, Upper goes back.</b> \(Ly=b\): start at the top row (one unknown) and go down = forward substitution. \(Ux=y\): start at the bottom row and go up = back substitution.`,
+  String.raw`<b>DooLittle: the 1s go in L. CroUt: the 1s go in U.</b> The name tells you which matrix has ones on its diagonal.`,
+  String.raw`<b>Pivoting picks the biggest pivot.</b> Swap rows so you never divide by zero or by a tiny number. The swaps are recorded in \(P\): \(PA=LU\).`],
+ note:String.raw`Your lecturer writes the middle vector as \(z\) (\(Lz=b\), \(Ux=z\)); the objective questions call it \(y\). It is the same vector.`,
+ items:[
+  {id:"U",q:String.raw`In LU decomposition, \(U\) is:`,a:"An upper triangular matrix",
+   o:["A lower triangular matrix","A unit (identity) matrix","A diagonal matrix","None"],
+   why:String.raw`\(U\) is what is left of \(A\) after elimination: every entry below the diagonal has been made 0. U = Upper.`,pages:[]},
+  {id:"piv",q:"What is the purpose of partial pivoting?",a:"To avoid dividing by small or zero pivots",
+   o:["To make the matrix symmetric","To reduce the number of arithmetic operations","To make every diagonal entry equal to 1","None"],
+   why:String.raw`Before each stage you swap rows so that the entry with the largest absolute value in the column becomes the pivot. Then you never divide by 0, every multiplier has \(|m|\le1\), and round-off errors stay small.`,pages:[]},
+  {id:"first",q:String.raw`When \(Ax=b\) is solved with \(A=LU\), which system is solved first?`,a:String.raw`\(Ly=b\)`,
+   o:[String.raw`\(Ux=y\)`,String.raw`\(Ux=b\)`,String.raw`\(Ax=y\)`,"None"],
+   why:String.raw`\(Ax=b\) is \(L(Ux)=b\). Call \(Ux=y\): you must know \(y\) before you can find \(x\), so \(Ly=b\) comes first (forward substitution), then \(Ux=y\) (back substitution). In the papers the option reads “Solve the lower triangular system \(Ly=b\) using forward substitution”.`,pages:[119,292]},
+  {id:"doo",q:"Doolittle’s method produces:",a:"A lower triangular matrix L with ones on its diagonal (unit lower triangular) and an upper triangular matrix U",
+   o:["A lower triangular matrix L and an upper triangular matrix U with ones on its diagonal","An upper triangular matrix L and a lower triangular matrix U","An identity matrix for U and a general lower triangular L","None"],
+   why:String.raw`DooLittle puts the 1s in \(L\); \(U\) is a general upper triangular matrix. The first wrong option is Crout’s method (CroUt puts the 1s in \(U\)). The same question is on three past-paper pages, and pages 1 and 274 ask which matrix has the ones: \(L\).`,pages:[19,77,152,1,274]},
+  {id:"L",q:String.raw`In LU decomposition, \(L\) is:`,a:"A lower triangular matrix",
+   o:["An upper triangular matrix","A diagonal matrix","An orthogonal matrix","None"],
+   why:String.raw`\(L\) holds the multipliers below its diagonal (with 1s on the diagonal in Doolittle); every entry above the diagonal is 0. L = Lower.`,pages:[]},
+  {id:"back",q:String.raw`How is \(Ux=y\) solved?`,a:"By back substitution",
+   o:["By forward substitution","By Gauss–Seidel iteration","By Cramer’s rule","None"],
+   why:String.raw`\(U\) is upper triangular, so its last row has only one unknown, \(x_n\). Solve that first and work upwards: bottom to top is back substitution. Watch for the trap on page 269: it asks which system back substitution solves and does not list \(Ux=y\), so the answer there is None.`,pages:[42,262,269]},
+  {id:"PA",q:"With partial pivoting, LU decomposition becomes:",a:String.raw`\(PA=LU\)`,
+   o:[String.raw`\(A=LU\)`,String.raw`\(LA=U\)`,String.raw`\(A=UL\)`,"None"],
+   why:String.raw`\(P\) is the permutation matrix that records the row swaps: swap the rows of \(A\) first, then factor. Some computation questions write \(A=PLU\) or \(PLy=b\); that is the same factorisation with \(P\) moved to the other side.`,pages:[133]},
+  {id:"fwd",q:String.raw`How is \(Ly=b\) solved?`,a:"By forward substitution",
+   o:["By back substitution","By Jacobi iteration","By Cramer’s rule","None"],
+   why:String.raw`\(L\) is lower triangular, so its first row has only one unknown, \(y_1\). Solve that first and work downwards: top to bottom is forward substitution. Pages 27 and 190 ask it the other way round (“Forward substitution is used to solve: the lower triangular system \(Ly=b\)”).`,pages:[27,190]}
  ]}
 };
