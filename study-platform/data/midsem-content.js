@@ -96,7 +96,7 @@ Column \(k\) itself becomes exactly 0. That was the point of (b), so write 0 wit
 <p><b>(e) Back substitution.</b> At the end the matrix is upper triangular. The last row says \(a_{nn}x_n=b_n\), and row \(i\) says \(a_{ii}x_i+\sum_{j\gt i}a_{ij}x_j=b_i\). Solve each for its diagonal unknown:
 \[x_n=\frac{b_n}{a_{nn}},\qquad x_i=\frac{b_i-\sum_{j=i+1}^{n}a_{ij}x_j}{a_{ii}}\quad(i=n-1,\dots,1)\]
 Here \(a_{ij}\) and \(b_i\) are the FINAL values in the reduced matrix, not the original ones.</p>
-<p><b>(f) Not on the midsem: the determinant.</b> Your lecturer said determinants will not come, so skip this part in the exam. It is here only because the same working gives it for free. Replacement (ERO 3) does not change \(\det\), each interchange flips its sign, and a triangular determinant is the product of its diagonal. Therefore
+<p><b>(f) The determinant, for free.</b> Your lecturer said determinants would not come on the midsem, so you could skip this part there. They are on the end-of-semester exam (see the <a href="#/drill/det">determinant drill</a>), and the same working gives the determinant for free. Replacement (ERO 3) does not change \(\det\), each interchange flips its sign, and a triangular determinant is the product of its diagonal. Therefore
 \[\det A=(-1)^{\text{number of interchanges}}\times a_{11}a_{22}\cdots a_{nn}\ \text{(final pivots)}\]</p>`],
 ["3. The procedure: exactly what to write",String.raw`<ol>
 <li>Write \([A\,|\,b]\).</li>

@@ -638,6 +638,8 @@ var EXAM = (function () {
   // Measured over 27,000 values: this accepts working done in full precision, rounded or to 6 figures almost
   // every time, while a lost sign, a wrong m or a wrong digit in the first 2 decimals is still caught.
   function margin(v) { var r = abs(v) / 1000n; return r > 20n ? r : 20n; }
-  return { margin: margin, U: U, f4: f4, g: g, formula: formula, rootLine: rootLine, isqrtChop: isqrtChop, colv: colv, gauss: gauss, lu: lu, angle: angle, crout: crout, cholesky: cholesky, qr: qr, generate: generate, solve: solve, parse: parse, solveExact: solveExact, fchop: fchop };
+  // shared helpers for final.js (end-of-semester methods)
+  var _h = { S: S, F: F, fsub: fsub, fmul: fmul, fdiv: fdiv, fchop: fchop, mat: mat, bmS: bmS, al: al, ix: ix, par: par, chunked: chunked, abs: abs, num: num, checkAx: checkAx, rng: rng, ri: ri, detExact: detExact };
+  return { _h: _h, margin: margin, U: U, f4: f4, g: g, formula: formula, rootLine: rootLine, isqrtChop: isqrtChop, colv: colv, gauss: gauss, lu: lu, angle: angle, crout: crout, cholesky: cholesky, qr: qr, generate: generate, solve: solve, parse: parse, solveExact: solveExact, fchop: fchop };
 })();
 if (typeof module !== "undefined") module.exports = EXAM;
