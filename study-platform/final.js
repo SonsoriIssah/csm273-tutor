@@ -469,6 +469,6 @@ var FINAL = (function () {
     return r;
   }
   return { KINDS: KINDS, SIZES: SIZES, DEFN: DEFN, generate: generate, solve: solve, given: given, question: question,
-    det: det, inverse: inverse, cramer: cramer, pinv: pinv, iter: iter, eigen: eigen, detI: detI };
+    det: det, inverse: inverse, cramer: cramer, pinv: pinv, iter: iter, eigen: eigen, detI: detI, charFactor: charFactor };
 })();
 if (typeof module !== "undefined") module.exports = FINAL;

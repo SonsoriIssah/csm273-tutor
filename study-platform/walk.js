@@ -425,12 +425,14 @@ var WALK = (function () {
   // The numbers to choose from: the lecturer's samples, then systems from the past papers.
   function sources(kind) {
     var D = KINDS[kind], out = [];
+    if (D.sourceList) return D.sourceList();
     D.samples.forEach(function (id) { var X = (MIDSEM.theory.samples || []).filter(function (s) { return s.id === id; })[0]; if (X) out.push({ id: id, title: X.title }); });
     (D.past || []).forEach(function (e) { var PP = pastProblem(e.g); if (PP) out.push({ id: "pp-" + e.g, title: "Past paper: " + setLabel(e.g) + " (page " + e.p + ", " + PP.A.length + "×" + PP.A.length + ")" }); });
     return out;
   }
   // Problems: a lecturer's sample, a past-paper system, or random numbers from the same generator as the drills.
   function problem(kind, set) {
+    if (KINDS[kind].makeProblem) return KINDS[kind].makeProblem(set);
     if (set.src && set.src.indexOf("pp-") === 0) {
       var pid = set.src.slice(3), e = (KINDS[kind].past || []).filter(function (x) { return x.g === pid; })[0], PP = pastProblem(pid);
       if (e && PP) return { kind: kind, A: PP.A, b: PP.b, sample: { q: KINDS[kind].ask({}), href: "#/w/" + pid,
@@ -441,6 +443,6 @@ var WALK = (function () {
     }
     return EXAM.generate(kind, set.n, set.seed, set.piv);
   }
-  return { KINDS: KINDS, sources: sources, problem: problem, gauss: gauss, lu: lu, crout: crout, cholesky: cholesky, qr: qr };
+  return { KINDS: KINDS, sources: sources, problem: problem, setLabel: setLabel, gauss: gauss, lu: lu, crout: crout, cholesky: cholesky, qr: qr };
 })();
 if (typeof module !== "undefined") module.exports = WALK;

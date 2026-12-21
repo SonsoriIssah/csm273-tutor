@@ -64,7 +64,7 @@
   function renderSide() {
     var r = location.hash || "#/";
     function link(href, label, count) { return '<a href="' + href + '"' + (r === href ? ' class="active"' : "") + "><span>" + label + "</span>" + (count !== undefined ? '<span class="count">' + count + "</span>" : "") + "</a>"; }
-    var h = "<h3>End-of-semester prep</h3>" + link("#/fchecklist", "Checklist: one method at a time", ckPassed(ENDSEM.checklist) + "/" + ENDSEM.checklist.stages.length) + link("#/final", "End-of-sem guide: rules and plan") + link("#/fmock", "Mock end-of-sem paper") +
+    var h = "<h3>End-of-semester prep</h3>" + link("#/fchecklist", "Checklist: one method at a time", ckPassed(ENDSEM.checklist) + "/" + ENDSEM.checklist.stages.length) + link("#/final", "End-of-sem guide: rules and plan") + link("#/fmock", "Mock end-of-sem paper") + link("#/build/det", "Build it step by step") +
       FINAL_DRILLS.map(function (k) { return link("#/drill/" + k, ENDSEM.drills[k].short); }).join("");
     h += "<h3>Midsem prep</h3>" + link("#/checklist", "Checklist: one algorithm at a time", ckPassed() + "/" + MIDSEM.checklist.stages.length) + link("#/likely", "8 likely objectives (LU)", S.lk ? S.lk.best + "/" + MIDSEM.likely.items.length : undefined) + link("#/build/gauss", "Build it step by step") + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/crout", "Crout (A = LU, uᵢᵢ = 1)") + link("#/drill/cholesky", "Cholesky (A = HᵀH)") + link("#/drill/qr", "Gram–Schmidt QR") + link("#/drill/angle", "Angle between vectors (rad)");
     h += "<h3>Study</h3>" + link("#/", "Dashboard") + link("#/path", "Start here: learning path") + link("#/formulas", "Formula sheet") + link("#/glossary", "Glossary") +
@@ -85,7 +85,7 @@
     var last = S.last && BY_ID[S.last];
     var h = "<h1>CSM 273 · Linear and Numerical Algebra</h1><p class=\"muted\">Every question from the 310 past-paper pages (quizzes and mock exams), transcribed, solved, checked and explained step by step for beginners.</p>";
     h += '<div class="card midsem"><b>End-of-semester prep</b> ' + rulePills("end") + '<div class="small"><b>Whole course; the format is not announced yet</b>, so these pages prepare you for both objective questions and written computations. New since the midsem: determinants (cofactors, properties, Cramer\'s rule, the adjoint inverse, the pseudoinverse), iterative methods (Jacobi, Gauss–Seidel, SOR) and eigenvalues (2×2, 3×3 and the past papers\' 4×4 question). The same rules as the midsem: 4 d.p., truncated.</div>' +
-      '<div class="toolbar"><a class="btn primary" href="#/fchecklist">Checklist (start here)</a><a class="btn primary" href="#/final">End-of-sem guide</a><a class="btn primary" href="#/fmock">Mock end-of-sem paper</a>' + FINAL_DRILLS.map(function (k) { return '<a class="btn" href="#/drill/' + k + '">' + esc(ENDSEM.drills[k].short) + "</a>"; }).join("") + "</div></div>";
+      '<div class="toolbar"><a class="btn primary" href="#/fchecklist">Checklist (start here)</a><a class="btn primary" href="#/final">End-of-sem guide</a><a class="btn primary" href="#/fmock">Mock end-of-sem paper</a><a class="btn primary" href="#/build/det">Build it step by step</a>' + FINAL_DRILLS.map(function (k) { return '<a class="btn" href="#/drill/' + k + '">' + esc(ENDSEM.drills[k].short) + "</a>"; }).join("") + "</div></div>";
     h += '<div class="card midsem"><b>Midsem prep</b> ' + rulePills() + '<div class="small"><b>Format: 8 objectives + 2 theory questions × 12 marks.</b> Gaussian elimination (naive, or with partial pivoting) on 5×5 systems, LU with m values, l values and unknowns, and angles in radians. The theory-questions page works through your lecturer\'s sample questions in his notation. Every formula is derived, every procedure is written out step by step, and the timed drills check your answers.</div>' +
       '<div class="toolbar"><a class="btn primary" href="#/checklist">Checklist (start here)</a><a class="btn primary" href="#/likely">8 likely objectives</a><a class="btn primary" href="#/build/gauss">Build it step by step</a><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn primary" href="#/theory">Theory questions</a><a class="btn primary" href="#/mock">Mock midsem</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/crout">Crout</a><a class="btn" href="#/drill/cholesky">Cholesky</a><a class="btn" href="#/drill/qr">Gram–Schmidt QR</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
     if (last) h += '<div class="note">Continue where you left off: <a href="' + itemHref(last) + '">' + esc(itemTitle(last, true)) + "</a></div>";
@@ -393,13 +393,17 @@
   var WK = { pos: {}, cur: null };
   function wkSet(kind) {
     S.wk = S.wk || {}; var D = WALK.KINDS[kind];
-    var first = WALK.sources(kind)[0], dn = MIDSEM.drills[kind] && MIDSEM.drills[kind].n;
-    return S.wk[kind] || (S.wk[kind] = { src: first ? first.id : "rand", n: D.sizes.indexOf(dn) >= 0 ? dn : 3, piv: kind === "gauss", seed: 1 });
+    var first = WALK.sources(kind)[0], dn = drillText(kind) && drillText(kind).n;
+    return S.wk[kind] || (S.wk[kind] = { src: first ? first.id : "rand", n: D.sizes.indexOf(dn) >= 0 ? dn : D.sizes[0], piv: kind === "gauss" || kind === "pinv", seed: 1 });
   }
+  var WK_TABS = [["Midsem", [["gauss", "Gaussian"], ["lu", "LU"], ["crout", "Crout"], ["cholesky", "Cholesky"], ["qr", "Gram–Schmidt"]]],
+    ["End of semester", [["det", "Determinant"], ["cramer", "Cramer"], ["inverse", "Inverse"], ["pinv", "Pseudoinverse"], ["jacobi", "Jacobi"], ["gs", "Gauss–Seidel"], ["sor", "SOR"], ["eig2", "Eigen 2×2"], ["eig3", "Eigen 3×3"], ["eig4", "Eigen 4×4"]]]];
   function wkTabs(kind) {
-    return '<div class="wktabs">' + [["gauss", "Gaussian"], ["lu", "LU"], ["crout", "Crout"], ["cholesky", "Cholesky"], ["qr", "Gram–Schmidt"]].map(function (a) {
-      return WALK.KINDS[a[0]] ? '<a class="btn' + (a[0] === kind ? " primary" : "") + '" href="#/build/' + a[0] + '">' + a[1] + "</a>" : '<span class="btn wksoon" title="Being built">' + a[1] + " (coming)</span>";
-    }).join("") + "</div>";
+    return WK_TABS.map(function (grp) {
+      return '<div class="wktabs"><span class="wkgrp">' + grp[0] + "</span>" + grp[1].map(function (a) {
+        return WALK.KINDS[a[0]] ? '<a class="btn' + (a[0] === kind ? " primary" : "") + '" href="#/build/' + a[0] + '">' + a[1] + "</a>" : '<span class="btn wksoon" title="Being built">' + a[1] + " (coming)</span>";
+      }).join("") + "</div>";
+    }).join("");
   }
   function wkQuestion(kind, P) {
     return esc(P.sample ? P.sample.q : WALK.KINDS[kind].ask(P));
@@ -412,14 +416,14 @@
     var P = WALK.problem(kind, set), res = D.build(P), sig = [set.src, set.n, set.piv, set.seed].join("|");
     WK.cur = { kind: kind, res: res, P: P };
     if (!WK.pos[kind] || WK.pos[kind].sig !== sig) WK.pos[kind] = { k: 0, rev: false, sig: sig };
-    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/theory">Theory questions</a> › Build it step by step</div><h1>Build it step by step: ' + esc(D.name) + "</h1>" + wkTabs(kind) +
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › ' + (D.final ? '<a href="#/final">End of semester</a>' : '<a href="#/theory">Theory questions</a>') + " › Build it step by step</div><h1>Build it step by step: " + esc(D.name) + "</h1>" + wkTabs(kind) +
       '<p>Each step asks you to <b>think first</b>: work it out on paper, then press <b>Show this step</b>. The piece it adds appears in the working, highlighted, and <b>Next step →</b> moves on. The arrow keys work too (→ show or next, ← back).</p>' +
       '<div class="toolbar wkctl"><label>Numbers <select data-wk="src">' + samples.map(function (X) { return '<option value="' + X.id + '"' + (set.src === X.id ? " selected" : "") + ">" + esc(X.title) + "</option>"; }).join("") +
       '<option value="rand"' + (set.src === "rand" ? " selected" : "") + ">Random numbers</option></select></label>" +
-      (set.src === "rand" ? '<label>Size <select data-wk="n">' + D.sizes.map(function (s) { return '<option value="' + s + '"' + (set.n === s ? " selected" : "") + ">" + s + "×" + s + "</option>"; }).join("") + "</select></label>" +
-        (D.pivot ? '<label>Version <select data-wk="piv"><option value="1"' + (set.piv ? " selected" : "") + '>with partial pivoting</option><option value="0"' + (set.piv ? "" : " selected") + ">naive (no swaps)</option></select></label>" : "") +
+      (set.src === "rand" ? (D.sizes.length > 1 ? '<label>Size <select data-wk="n">' + D.sizes.map(function (s) { return '<option value="' + s + '"' + (set.n === s ? " selected" : "") + ">" + sizeLabel(kind, s, set.piv) + "</option>"; }).join("") + "</select></label>" : "") +
+        (D.pivot || D.versions ? '<label>Version <select data-wk="piv">' + (D.versions || [["1", "with partial pivoting"], ["0", "naive (no swaps)"]]).map(function (o) { return '<option value="' + o[0] + '"' + ((o[0] === "1") === !!set.piv ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" : "") +
         '<button class="btn" data-act="wknew">New numbers</button><span class="small muted">set #' + set.seed + "</span>" : "") + "</div>" +
-      '<div class="card">' + (P.sample ? '<p class="small muted">' + esc(P.sample.source) + (P.sample.href ? ' <a href="' + P.sample.href + '">Open the original question</a>' : "") + "</p>" : "") + "<p><b>" + wkQuestion(kind, P) + "</b></p>\\[" + sysTex(P.A, P.b) + "\\]</div>";
+      '<div class="card">' + (P.sample ? '<p class="small muted">' + esc(P.sample.source) + (P.sample.href ? ' <a href="' + P.sample.href + '">Open the original question</a>' : "") + "</p>" : "") + "<p><b>" + wkQuestion(kind, P) + "</b></p>" + (D.given ? D.given(P) : "\\[" + sysTex(P.A, P.b) + "\\]") + "</div>";
     if (res.error) return h + '<div class="flag">' + esc(res.error) + " Take new numbers.</div>";
     return h + '<div id="wk"></div>';
   }
@@ -459,7 +463,7 @@
       (!pos.rev ? '<button class="btn primary" data-act="wkshow">Show this step</button>' : !last ? '<button class="btn primary" data-act="wknext">Next step →</button>' : "") +
       (!(last && pos.rev) ? '<button class="btn" data-act="wkall">Show the finished working</button>' : "") +
       (pos.k > 0 || pos.rev ? '<button class="btn" data-act="wkrestart">Start over</button>' : "") + "</div>" +
-      (last && pos.rev ? '<div class="feedback ok">Done. Cover the working and do the whole question again on paper from the system above: if you can, you have it. Then practise with new numbers in the <a href="#/drill/' + kind + '">' + esc(MIDSEM.drills[kind].name) + " drill</a>.</div>" : "") + "</div>";
+      (last && pos.rev ? '<div class="feedback ok">Done. Cover the working and do the whole question again on paper from the system above: if you can, you have it. Then practise with new numbers in the <a href="#/drill/' + kind + '">' + esc(drillText(kind).name) + " drill</a>.</div>" : "") + "</div>";
     box.querySelectorAll(".wkrow").forEach(function (r) {      // a swapped row slides to its new place
       var o = old[r.dataset.key]; if (o === undefined) return; var dy = o - r.getBoundingClientRect().top; if (Math.abs(dy) < 1) return;
       r.style.transition = "none"; r.style.transform = "translateY(" + dy + "px)"; r.getBoundingClientRect(); r.style.transition = "transform .45s ease"; r.style.transform = "";
@@ -901,6 +905,7 @@
     });
     TOPICS.forEach(function (t) { if (nq && CORE.norm(t.name + " " + t.short).indexOf(nq) >= 0) res.unshift({ href: "#/topic/" + t.id, label: "Topic: " + t.name, sub: "lesson, formulas and all its questions" }); });
     if (nq.length >= 3 && CORE.norm("build it step by step walkthrough gaussian elimination lu decomposition crout cholesky gram schmidt qr think first").indexOf(nq) >= 0) res.unshift({ href: "#/build/gauss", label: "Build it step by step: Gaussian, LU, Crout, Cholesky, Gram–Schmidt", sub: "one piece of the working per step" });
+    if (nq.length >= 3 && CORE.norm("build it step by step walkthrough determinant cofactor cramer inverse adjoint pseudoinverse jacobi gauss seidel sor eigenvalues eigenvectors think first end of semester").indexOf(nq) >= 0) res.unshift({ href: "#/build/det", label: "Build it step by step: determinant, Cramer, inverse, pseudoinverse, Jacobi, Gauss–Seidel, SOR, eigen", sub: "end of semester; one piece of the working per step" });
     if (nq.length >= 3 && CORE.norm("8 likely objectives lu upper lower triangular partial pivoting doolittle forward back substitution pa=lu ly=b quiz").indexOf(nq) >= 0) res.unshift({ href: "#/likely", label: "8 likely objectives: LU", sub: MIDSEM.likely.intro });
     if (nq.length >= 3 && CORE.norm("midsem checklist stages start from zero one algorithm at a time").indexOf(nq) >= 0) res.unshift({ href: "#/checklist", label: "Midsem checklist: one algorithm at a time", sub: MIDSEM.checklist.intro });
     FINAL_DRILLS.forEach(function (k) { var D = ENDSEM.drills[k]; if (nq.length >= 3 && CORE.norm(D.name + " " + D.short + " " + D.intro + " end of semester final exam drill").indexOf(nq) >= 0) res.unshift({ href: "#/drill/" + k, label: "End-of-sem drill: " + D.name, sub: D.intro }); });

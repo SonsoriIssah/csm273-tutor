@@ -141,6 +141,8 @@ h2.ckq{margin-top:1.8rem}
 /* Build it step by step: one piece of the working per step; pieces added in the current step are highlighted */
 .wktabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
 .wksoon{opacity:.55;cursor:default}
+.wkgrp{align-self:center;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:7.5em}
+.wkc.del{opacity:.35;text-decoration:line-through}
 .wkctl label{display:inline-flex;gap:6px;align-items:center;max-width:100%}
 .wkctl select{max-width:100%;min-width:0}
 .wkdots{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:12px 0;padding:0}
@@ -173,4 +175,4 @@ h2.ckq{margin-top:1.8rem}
 .wkkey{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--warn-soft);box-shadow:inset 0 0 0 2px var(--warn);vertical-align:-1px;margin-right:6px}
 .wkstep h3{margin:2px 0 8px}
 @media (prefers-reduced-motion:reduce){.wkc.new,.wki.new{animation:none}}
-@media (max-width:560px){.wkc{min-width:4.3em;font-size:.8rem;padding:0 4px}.wkmat{padding:0 7px}}
+@media (max-width:560px){.wkc{min-width:4.3em;font-size:.8rem;padding:0 4px}.wkmat{padding:0 7px}.wki{white-space:normal}}
