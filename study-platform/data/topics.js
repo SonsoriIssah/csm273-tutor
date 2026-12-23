@@ -43,15 +43,16 @@ In words: (row \(i\) of \(A\)) · (column \(j\) of \(B\)), the dot product from 
  formulas:[["Symmetric",String.raw`\(A^T=A\)`],["Skew-symmetric",String.raw`\(A^T=-A\)`],["Orthogonal",String.raw`\(Q^TQ=I\Rightarrow Q^{-1}=Q^T\)`],["Permutation",String.raw`\(P^{-1}=P^T\)`]],
  mistakes:["Saying a diagonal matrix needs equal diagonal entries. That is a SCALAR matrix.","Calling a matrix orthogonal when its columns are only perpendicular but not unit length."]},
 
-{id:"systems",order:4,name:"Linear systems and Gaussian elimination",short:"Linear systems",prereq:["basics"],drills:["gauss"],
- summary:"Writing a system as Ax = b, the augmented matrix, row operations, pivots, and when solutions exist.",
+{id:"systems",order:4,name:"Linear systems: Gaussian and Gauss–Jordan elimination",short:"Linear systems",prereq:["basics"],drills:["gauss","gj"],
+ summary:"Writing a system as Ax = b, the augmented matrix, row operations, pivots, Gaussian and Gauss–Jordan elimination, and when solutions exist.",
  body:String.raw`<p>A system of linear equations can be written \(Ax=b\): \(A\) is the <b>coefficient matrix</b>, \(x\) the unknowns, and \(b\) the constants. The <b>augmented matrix</b> \([A\,|\,b]\) appends \(b\) as an extra column.</p>
 <h3>Elementary row operations</h3><p>These do not change the solution set: (1) swap two rows; (2) multiply a row by a <b>non-zero</b> scalar; (3) add a multiple of one row to another. (Multiplying a row by 0 is NOT allowed.) Two matrices are <b>row-equivalent</b> if one can be turned into the other by these operations.</p>
-<h3>Gaussian elimination</h3><p>Use row operations to reach <b>row-echelon form</b> (upper triangular), then <b>back-substitute</b> from the last equation upwards. The leading entry used to eliminate below it is the <b>pivot</b>, and it must be <b>non-zero</b>. Elimination fails (or becomes inaccurate) if a pivot is zero (or tiny). The cure is <b>pivoting</b>: swap rows to bring a larger entry into the pivot position. <b>Gauss–Jordan</b> continues until the matrix is the identity (reduced row-echelon form, zeros above AND below each pivot, pivots = 1), so no back substitution is needed.</p>
+<h3>Gaussian elimination</h3><p>Use row operations to reach <b>row-echelon form</b> (upper triangular), then <b>back-substitute</b> from the last equation upwards. The leading entry used to eliminate below it is the <b>pivot</b>, and it must be <b>non-zero</b>. Elimination fails (or becomes inaccurate) if a pivot is zero (or tiny). The cure is <b>pivoting</b>: swap rows to bring a larger entry into the pivot position.</p>
+<h3>Gauss–Jordan elimination</h3><p><b>Gauss–Jordan</b> goes on after the matrix is upper triangular: it also clears the entries <b>above</b> each pivot, starting from the last column. The result is a <b>diagonal</b> system \([D\,|\,z]\), so \(x_i=z_i/d_i\) and no back substitution is needed. Dividing each row by its pivot turns \(D\) into the identity: the <b>reduced row-echelon form</b>. The same operations on \([A\,|\,I]\) give \([I\,|\,A^{-1}]\), and then \(x=A^{-1}b\).</p>
 <h3>How many solutions?</h3><p class="small muted">\(\det A\) is the determinant, taught in topic 6. Until then, read “\(\det A\neq0\)” as “elimination finds a non-zero pivot at every stage, so \(A\) has an inverse”.</p><ul><li>Square \(A\) with \(\det A\neq0\) (invertible): exactly one (unique) solution.</li><li>Otherwise there is either no solution (<b>inconsistent</b>) or infinitely many (<b>consistent and dependent</b>).</li>
 <li>Homogeneous \(Ax=0\) always has the <b>trivial solution</b> \(x=0\). It has non-trivial solutions exactly when \(\det A=0\).</li><li>More equations than unknowns: <b>overdetermined</b>. Fewer: underdetermined.</li></ul>
 <p>Gaussian elimination redoes all the work for every new \(b\). LU decomposition stores the elimination once and reuses it.</p>`,
- formulas:[["Augmented matrix",String.raw`\([A\mid b]\)`],["Unique solution",String.raw`\(\det A\neq0\)`],["Homogeneous",String.raw`\(Ax=0\): non-trivial solution \(\iff\det A=0\)`],["Multiplier",String.raw`\(m_{ik}=a_{ik}/a_{kk},\ R_i\leftarrow R_i-m_{ik}R_k\) (the sign used on this site). Your lecturer's LU sample: \(m_{ik}=-a_{ik}/a_{kk},\ R_i\to R_i+m_{ik}R_k\), see <a href="#/theory">theory questions</a>`]],
+ formulas:[["Augmented matrix",String.raw`\([A\mid b]\)`],["Gauss–Jordan",String.raw`\([A\mid b]\to[D\mid z],\ x_i=z_i/d_i\)`,"D diagonal"],["Inverse by Gauss–Jordan",String.raw`\([A\mid I]\to[I\mid A^{-1}],\ x=A^{-1}b\)`],["Unique solution",String.raw`\(\det A\neq0\)`],["Homogeneous",String.raw`\(Ax=0\): non-trivial solution \(\iff\det A=0\)`],["Multiplier",String.raw`\(m_{ik}=a_{ik}/a_{kk},\ R_i\leftarrow R_i-m_{ik}R_k\) (the sign used on this site). Your lecturer's LU sample: \(m_{ik}=-a_{ik}/a_{kk},\ R_i\to R_i+m_{ik}R_k\), see <a href="#/theory">theory questions</a>`]],
  mistakes:["Multiplying a row by zero (not a valid row operation).","Forgetting to apply a row operation to the b column as well.","Saying a pivot must be 1: that is only required in reduced row-echelon form."]},
 
 {id:"lu",order:5,name:"Decomposition 1: LU by elimination, Doolittle, Crout and PLU",short:"LU decomposition",prereq:["special","systems"],drills:["lu","crout"],
@@ -85,19 +86,19 @@ In words: (row \(i\) of \(A\)) · (column \(j\) of \(B\)), the dot product from 
   ["Invertible",String.raw`\(A^{-1}\text{ exists}\iff\det A\neq0\)`]],
  mistakes:["Forgetting to transpose the cofactor matrix to get the adjoint.","Forgetting the sign factor \\((-1)^{i+j}\\) in a cofactor.","Thinking a row swap leaves the determinant unchanged (it flips the sign).","Thinking \\(\\det(kA)=k\\det A\\); it is \\(k^n\\det A\\) for an \\(n\\times n\\) matrix."]},
 
-{id:"qr",order:7,name:"Decomposition 2: Cholesky, Gram–Schmidt QR and SVD",short:"Cholesky and QR",prereq:["vectors","special","lu"],drills:["cholesky","qr"],
- summary:"Cholesky A = HᵀH for symmetric positive definite A; QR by Gram–Schmidt, with orthonormal columns in Q and upper-triangular R; the SVD.",
+{id:"qr",order:7,name:"Decomposition 2: Cholesky, Gram–Schmidt QR and SVD",short:"Cholesky, QR and SVD",prereq:["vectors","special","lu"],drills:["cholesky","qr","svd"],
+ summary:"Cholesky A = HᵀH for symmetric positive definite A; QR by Gram–Schmidt, with orthonormal columns in Q and upper-triangular R; the SVD A = UΣVᵀ, which exists for every matrix.",
  body:String.raw`<h3>Cholesky: the symmetric version of LU</h3><p>When \(A\) is <b>symmetric positive definite</b>, one triangular matrix is enough: \(A=H^TH\) (also written \(LL^T\) or \(R^TR\)), with about half the work of LU. The diagonal entries are square roots. Then solve \(H^Ty=b\) forwards and \(Hx=y\) backwards.</p>
 <h3>QR decomposition</h3><p><b>QR decomposition</b> writes \(A=QR\): \(Q\) is <b>orthogonal</b> (orthonormal columns, \(Q^TQ=I\)) and \(R\) is <b>upper triangular</b>. To solve \(Ax=b\): \(QRx=b\Rightarrow Rx=Q^Tb\), then back-substitute.</p>
 <h3>Gram–Schmidt (how Q and R are built)</h3><p>Gram–Schmidt turns a set of linearly independent vectors (the columns of \(A\)) into an <b>orthonormal</b> set spanning the same space. Take each column, subtract its projections onto the unit vectors already built, then normalise:
 \[u_j=a_j-\sum_{i\lt j}(e_i\cdot a_j)\,e_i,\qquad e_j=\frac{u_j}{\|u_j\|}\]
 The dot products \(r_{ij}=e_i\cdot a_j\) and the lengths \(r_{jj}=\|u_j\|\) are exactly the entries of \(R\). That is the relation between Gram–Schmidt and QR. The process needs the columns to be <b>linearly independent</b>; otherwise some \(u_j=0\) and you cannot divide by its length.</p>
 <h3>Why QR?</h3><p>Orthogonal matrices do not magnify rounding errors, so QR is more stable than LU for <b>ill-conditioned</b> systems and is the standard tool for <b>least squares</b> (overdetermined systems). (The <a href="#/topic/det">pseudoinverse</a> of topic 6 solves the same least-squares problem.)</p>
-<h3>SVD (singular value decomposition)</h3><p>Every matrix, square or not, has one. The <b>SVD</b> is \(A=U\Sigma V^T\) (\(U\) is \(m\times m\) orthogonal, \(\Sigma\) is \(m\times n\) diagonal with singular values \(\ge0\), \(V\) is \(n\times n\) orthogonal).</p>`,
+<h3>SVD (singular value decomposition)</h3><p>Every matrix, square or not, has one. The <b>SVD</b> is \(A=U\Sigma V^T\) (\(U\) is \(m\times m\) orthogonal, \(\Sigma\) is \(m\times n\) diagonal with singular values \(\ge0\), \(V\) is \(n\times n\) orthogonal). The singular values are the square roots of the eigenvalues of \(A^TA\), largest first. The columns of \(V\) are the unit eigenvectors of \(A^TA\), and the columns of \(U\) are \(u_i=Av_i/\sigma_i\). The number of nonzero singular values is the <b>rank</b> of \(A\). Your notes leave the SVD as a reading exercise, so its form and uses come first; the drill shows the computation for 2×2 and 3×2 matrices.</p>`,
  formulas:[["Cholesky",String.raw`\(h_{kk}=\sqrt{a_{kk}-\sum_{s\lt k}h_{ks}^2},\quad h_{ik}=\dfrac{a_{ik}-\sum_{s\lt k}h_{is}h_{ks}}{h_{kk}}\)`,"A = HᵀH, entries h_ij of the lower factor Hᵀ"],
   ["QR solve",String.raw`\(Rx=Q^Tb\)`],["Gram–Schmidt",String.raw`\(r_{ij}=e_i\cdot a_j,\ u_j=a_j-\sum_{i\lt j}r_{ij}e_i,\ r_{jj}=\|u_j\|,\ e_j=u_j/r_{jj}\)`],
-  ["SVD",String.raw`\(A=U\Sigma V^T\)`]],
- mistakes:["In Cholesky, writing h_kk = √a_kk for k > 1 without subtracting the squares already found.","Saying Q is triangular or R is orthogonal (it is the other way round).","Solving Qx = b or Rx = b: the correct system is Rx = Qᵀb.","Dotting with the unnormalised u instead of the unit vector e."]},
+  ["SVD",String.raw`\(A=U\Sigma V^T,\ \sigma_i=\sqrt{\lambda_i(A^TA)},\ u_i=Av_i/\sigma_i\)`,"v_i: unit eigenvectors of AᵀA"]],
+ mistakes:["In Cholesky, writing h_kk = √a_kk for k > 1 without subtracting the squares already found.","Saying Q is triangular or R is orthogonal (it is the other way round).","Solving Qx = b or Rx = b: the correct system is Rx = Qᵀb.","Dotting with the unnormalised u instead of the unit vector e.","Taking the eigenvalues of A as its singular values: they are the square roots of the eigenvalues of AᵀA."]},
 
 {id:"iter",order:8,name:"Iterative methods: Jacobi, Gauss–Seidel and SOR",short:"Iterative methods",prereq:["systems"],drills:["jacobi","gs","sor"],
  summary:"Start from a guess and improve it repeatedly; diagonal dominance guarantees convergence.",
@@ -147,7 +148,7 @@ var GLOSSARY = [
 ["Eigenvector","A non-zero \\(v\\) with \\(Av=\\lambda v\\). \\(A\\) only scales it.","eigen"],
 ["Elementary row operations","Swap two rows; multiply a row by a non-zero scalar; add a multiple of one row to another.","systems"],
 ["Forward substitution","Solving a lower-triangular system from the first equation down.","lu"],
-["Gauss–Jordan elimination","Elimination continued to reduced row-echelon form (identity), so no back substitution is needed.","systems"],
+["Gauss–Jordan elimination","Elimination continued until the matrix is diagonal (and, with each row divided by its pivot, the identity: reduced row-echelon form), so no back substitution is needed.","systems"],
 ["Gauss–Seidel method","An iterative method that uses each newly computed component immediately.","iter"],
 ["Gaussian elimination","Row operations to reach upper-triangular form, followed by back substitution.","systems"],
 ["Gram–Schmidt process","Turns independent vectors into an orthonormal set spanning the same space.","qr"],
@@ -179,6 +180,7 @@ var GLOSSARY = [
 ["Row-equivalent","Obtainable from each other by elementary row operations.","systems"],
 ["Scalar","A single number (magnitude only).","vectors"],
 ["Singular matrix","A square matrix with \\(\\det A=0\\). It has no inverse.","det"],
+["Singular values","The numbers \\(\\sigma_1\\ge\\sigma_2\\ge\\dots\\ge0\\) on the diagonal of \\(\\Sigma\\) in the SVD: the square roots of the eigenvalues of \\(A^TA\\).","qr"],
 ["Skew-symmetric","\\(A^T=-A\\). Its diagonal is zero.","special"],
 ["SOR","Successive over-relaxation: Gauss–Seidel with relaxation factor \\(\\omega\\).","iter"],
 ["Spectral radius","The largest absolute value of the eigenvalues. An iteration converges iff the spectral radius of its iteration matrix is less than 1.","iter"],

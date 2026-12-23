@@ -24,7 +24,11 @@
       var o = S.ck && S.ck[m[0]], n = S.ck && S.ck[m[1]]; if (!o) return;
       if (!n || (o.passed && !n.passed)) S.ck[m[1]] = o; delete S.ck[m[0]]; ch = true;
     });
-    if (S.fmCur && S.fmCur.v !== 2) { S.fmPrev = S.fmCur; if (S.fmCur.state === "run") S.fmLost = S.fmCur.no; S.fmCur = null; S.fmNo = Math.max(S.fmNo || 1, S.fmPrev.no + 1); ch = true; }
+    // S.fmCur.pv is the version of the paper's question pools (FM_COMP). Papers from before the change have a scope; papers of version 2
+    // were saved without pv, and for a few hours a reload set them aside by mistake: they go on, and one set aside that way comes back.
+    if (!S.fmCur && S.fmLost && S.fmPrev && S.fmPrev.state === "run" && !("scope" in S.fmPrev)) { S.fmCur = S.fmPrev; delete S.fmPrev; delete S.fmLost; ch = true; }
+    if (S.fmCur && !S.fmCur.pv && !("scope" in S.fmCur)) { S.fmCur.pv = 2; ch = true; }
+    if (S.fmCur && !S.fmCur.pv) { S.fmPrev = S.fmCur; if (S.fmCur.state === "run") S.fmLost = S.fmCur.no; S.fmCur = null; S.fmNo = Math.max(S.fmNo || 1, S.fmPrev.no + 1); ch = true; }
     if (ch) save();
   })();
   // The exam drills in the order the course was taught, and the topic each belongs to (data/topics.js).
@@ -302,7 +306,7 @@
   function engine(kind) { return isFinal(kind) ? FINAL : EXAM; }
   function drillText(kind) { return MIDSEM.drills[kind] || (typeof ENDSEM !== "undefined" && ENDSEM.drills[kind]); }
   function drillSizes(kind) { return isFinal(kind) ? FINAL.SIZES[kind] : kind === "angle" ? [2, 3, 4, 5] : kind === "qr" ? [3, 4] : [3, 4, 5]; }
-  function sizeLabel(kind, s, piv) { return kind === "angle" ? s + " components" : kind === "pinv" ? (piv ? s + "×2 (tall)" : "2×" + s + " (wide)") : s + "×" + s; }
+  function sizeLabel(kind, s, piv) { return kind === "angle" ? s + " components" : kind === "svd" ? s + "×2" : kind === "pinv" ? (piv ? s + "×2 (tall)" : "2×" + s + " (wide)") : s + "×" + s; }
   function rulePills(kind) {
     var p = kind === "all" ? ["4 d.p.", "truncate, never round", "whole numbers stay exact", "angles in radians"] : isFinal(kind) ? ["4 d.p.", "truncate, never round", "whole numbers stay exact", "divide once, at the end"] :
       FORMULA_DRILLS[kind] ? ["4 d.p.", "truncate, never round", "square roots truncated too"] : kind === "angle" ? ["4 d.p.", "truncate, never round", "radians"] : ["4 d.p.", "truncate, never round", "with or without partial pivoting", "up to 5×5"];
@@ -370,7 +374,7 @@
   function ckSet(id, x) { S.ck = S.ck || {}; S.ck[id] = x; save(); }
   function ckCurrent() { var st = ENDSEM.checklist.stages; for (var i = 0; i < st.length; i++) if (!ckGet(st[i].id).passed) return i; return st.length; }
   function ckPassed() { return ENDSEM.checklist.stages.filter(function (s) { return ckGet(s.id).passed; }).length; }
-  function ckPiv(s) { return ((s.kind === "gauss" || s.kind === "lu") && !s.piv) || (s.kind === "pinv" && s.piv === false) ? "0" : "1"; }
+  function ckPiv(s) { return ((s.kind === "gauss" || s.kind === "lu") && !s.piv) || ((s.kind === "pinv" || s.kind === "gj") && s.piv === false) ? "0" : "1"; }
   function ckLearn(s) {
     return s.learn.map(function (l) {
       var dk = l[0].match(/^#\/drill\/(\w+)/);
@@ -419,9 +423,9 @@
   function wkSet(kind) {
     S.wk = S.wk || {}; var D = WALK.KINDS[kind];
     var first = WALK.sources(kind)[0], dn = drillText(kind) && drillText(kind).n;
-    return S.wk[kind] || (S.wk[kind] = { src: first ? first.id : "rand", n: D.sizes.indexOf(dn) >= 0 ? dn : D.sizes[0], piv: kind === "gauss" || kind === "pinv", seed: 1 });
+    return S.wk[kind] || (S.wk[kind] = { src: first ? first.id : "rand", n: D.sizes.indexOf(dn) >= 0 ? dn : D.sizes[0], piv: kind === "gauss" || kind === "pinv" || kind === "gj", seed: 1 });
   }
-  var WK_NAMES = { gauss: "Gaussian", lu: "LU", crout: "Crout", det: "Determinant", cramer: "Cramer", inverse: "Inverse", pinv: "Pseudoinverse", cholesky: "Cholesky", qr: "Gram–Schmidt", jacobi: "Jacobi", gs: "Gauss–Seidel", sor: "SOR", eig2: "Eigen 2×2", eig3: "Eigen 3×3", eig4: "Eigen 4×4" };
+  var WK_NAMES = { gauss: "Gaussian", gj: "Gauss–Jordan", svd: "SVD", lu: "LU", crout: "Crout", det: "Determinant", cramer: "Cramer", inverse: "Inverse", pinv: "Pseudoinverse", cholesky: "Cholesky", qr: "Gram–Schmidt", jacobi: "Jacobi", gs: "Gauss–Seidel", sor: "SOR", eig2: "Eigen 2×2", eig3: "Eigen 3×3", eig4: "Eigen 4×4" };
   function wkTabs(kind) {
     return '<div class="wktabs">' + TOPICS.map(function (t) {
       var ks = t.drills.filter(function (k) { return WALK.KINDS[k]; }); if (!ks.length) return "";
@@ -559,7 +563,7 @@
   }
   function exBox(kind, mode, n, piv, seed) { return '<div class="exam" data-kind="' + kind + '" data-mode="' + mode + '" data-n="' + n + '" data-piv="' + piv + '" data-seed="' + seed + '"></div>'; }
   function mmss(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
-  function bestKey(bx) { var k = bx.dataset.kind, p = bx.dataset.piv === "1"; return k + bx.dataset.n + (k === "lu" ? (p ? "p" : "n") : k === "gauss" && !p ? "n" : k === "pinv" ? (p ? "t" : "w") : ""); }
+  function bestKey(bx) { var k = bx.dataset.kind, p = bx.dataset.piv === "1"; return k + bx.dataset.n + (k === "lu" ? (p ? "p" : "n") : k === "gauss" && !p ? "n" : k === "pinv" ? (p ? "t" : "w") : k === "gj" ? (p ? "s" : "i") : ""); }
   function exAnswers(sol) {
     return '<div class="answers">' + sol.answers.map(function (a) {
       return "<p><b>" + esc(a.part) + '</b></p><div class="exgrid">' + a.items.map(function (x) { return '<div class="excell"><span>\\(' + x[0] + "\\)</span><b>" + esc(x[1]) + "</b></div>"; }).join("") + "</div>";
@@ -567,6 +571,22 @@
   }
   // Whole-number answers (determinants, cofactors, eigenvalues) cannot drift through truncation: they are marked exactly.
   function itemMargin(it) { return it[3] === 1 ? 0n : EXAM.margin(it[2]); }
+  // "exact", "near" (within the margin) or "bad". typed(label) gives the number typed for another item, or null.
+  // Gauss–Jordan: d_i and z_i are one row of [D | z], and any nonzero multiple of that row is right, so the two are marked together.
+  function mark(it, got, typed) {
+    var d = got > it[2] ? got - it[2] : it[2] - got, pr = it[4];
+    if (d === 0n) return "exact";
+    if (pr) {
+      var mate = typed(pr.mate), D = pr.role === "d" ? got : mate, Z = pr.role === "d" ? mate : got;
+      if (mate !== null && D !== 0n) {
+        var off = Z * pr.d - D * pr.z, dd = pr.d < 0n ? -pr.d : pr.d; if (off < 0n) off = -off;      // z ÷ d must equal ours
+        if (off === 0n) return "exact";
+        if ((D % 10000n || Z % 10000n) && off <= EXAM.margin(Z) * dd) return "near";                  // the row was divided, so decimals were truncated
+      }
+    }
+    return d <= itemMargin(it) ? "near" : "bad";
+  }
+  function ours(it) { return it[1] + (it[4] ? ", or the same multiple of dᵢ and zᵢ" : ""); }
   function inputGroups(sol) { return sol.answers.filter(function (a) { return !a.ref && a.items.some(function (x) { return x[2] !== null; }); }); }
   function exInputs(sol) {
     return '<div class="exin">' + inputGroups(sol).map(function (a, gi) {
@@ -582,6 +602,7 @@
     var h = mode === "test" ? '<div class="toolbar exctl"><span class="small muted">Test numbers: set #' + seed + '</span><button class="btn" data-act="exnew">Different numbers</button></div>' : '<div class="toolbar exctl"><label>Size <select data-exsel="n">' + sizes.map(function (s) { return '<option value="' + s + '"' + (s === n ? " selected" : "") + ">" + sizeLabel(kind, s, piv) + "</option>"; }).join("") + "</select></label>" +
       (kind === "lu" ? '<label>Version <select data-exsel="piv"><option value="1"' + (piv ? " selected" : "") + '>with partial pivoting (PA = LU)</option><option value="0"' + (piv ? "" : " selected") + ">without pivoting (A = LU)</option></select></label>" : "") +
       (kind === "pinv" ? '<label>Version <select data-exsel="piv"><option value="1"' + (piv ? " selected" : "") + '>tall: least squares</option><option value="0"' + (piv ? "" : " selected") + ">wide: minimum norm</option></select></label>" : "") +
+      (kind === "gj" ? '<label>Version <select data-exsel="piv"><option value="1"' + (piv ? " selected" : "") + '>solve with [A | b]</option><option value="0"' + (piv ? "" : " selected") + ">inverse with [A | I]</option></select></label>" : "") +
       (kind === "gauss" ? '<label>Version <select data-exsel="piv"><option value="1"' + (piv ? " selected" : "") + '>with partial pivoting</option><option value="0"' + (piv ? "" : " selected") + ">naive (no row interchanges)</option></select></label>" : "") +
       '<button class="btn" data-act="exnew">' + (mode === "drill" ? "New numbers" : "Another example") + '</button><span class="small muted">set #' + seed + "</span></div>";
     var given = fin ? FINAL.given(P) : kind === "angle" ? "\\[u=\\left(" + P.u.join(",\\ ") + "\\right),\\qquad v=\\left(" + P.v.join(",\\ ") + "\\right)\\]" : "\\[A=" + NM.bm(P.A) + "\\]\\[b=" + NM.colv(P.b) + "\\]";
@@ -619,10 +640,10 @@
       var it = groups[+inp.dataset.g].items[+inp.dataset.i], got = EXAM.parse(inp.value);
       if (it[2] === null) { tot--; return; }
       if (got === null) { cell.classList.add("bad"); exp.textContent = "not a number (use a decimal point)"; return; }
-      var d = got > it[2] ? got - it[2] : it[2] - got;
-      if (d === 0n) { ok++; cell.classList.add("ok"); }
-      else if (d <= itemMargin(it)) { ok++; wm++; cell.classList.add("ok"); exp.textContent = "correct, within the margin (ours: " + it[1] + ")"; }
-      else { cell.classList.add("bad"); exp.textContent = "expected " + it[1]; }
+      var mk = mark(it, got, function (lab) { var v = null; bx.querySelectorAll(".exin input").forEach(function (o) { if (groups[+o.dataset.g].items[+o.dataset.i][0] === lab) v = EXAM.parse(o.value); }); return v; });
+      if (mk === "exact") { ok++; cell.classList.add("ok"); if (got !== it[2]) exp.textContent = "correct: a multiple of our row"; }
+      else if (mk === "near") { ok++; wm++; cell.classList.add("ok"); exp.textContent = "correct, within the margin (ours: " + it[1] + ")"; }
+      else { cell.classList.add("bad"); exp.textContent = "expected " + ours(it); }
     });
     if (TIMER && TIMER.box === bx) stopTimer(true);
     var fbx = bx.querySelector(".exfb"); fbx.innerHTML = tot ? '<div class="feedback ' + (ok === tot ? "ok" : "bad") + '">' + ok + " of " + tot + " correct" + (wm ? " (" + wm + " within the margin of error)" : "") + ".</div>" + (ok < tot ? '<div class="small">Open “Show the full solution” and compare the step where your value first differs.</div>' : "") : '<div class="feedback bad">Type at least one answer first.</div>';
@@ -636,6 +657,9 @@
   function mrng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function half(x) { return String(Math.round(x * 2) / 2); }
   function objRight(e, l) { return !!l && (l === e.a || CORE.sameOpt(e.o[l.charCodeAt(0) - 97], e.o[e.a.charCodeAt(0) - 97])); }
+  function mockTyped(cur, Q, t) {      // the number typed in question t of the paper for the item with this label
+    return function (lab) { var v = null; Q.groups.forEach(function (gr, gi) { gr.items.forEach(function (it, ii) { var s = cur.v[t + "-" + gi + "-" + ii]; if (it[0] === lab && s) v = EXAM.parse(s); }); }); return v; };
+  }
   function mockMark(cur, paper) {
     var r = { obj: 0, objN: paper.objs.length, q: [] };
     paper.objs.forEach(function (e, i) { if (objRight(e, cur.o[i])) r.obj++; });
@@ -644,7 +668,7 @@
         var ex = 0, near = 0;
         gr.items.forEach(function (it, ii) {
           var s = cur.v[t + "-" + gi + "-" + ii], got = s ? EXAM.parse(s) : null; if (got === null) return;
-          var d = got > it[2] ? got - it[2] : it[2] - got; if (d === 0n) ex++; else if (d <= itemMargin(it)) near++;
+          var mk = mark(it, got, mockTyped(cur, Q, t)); if (mk === "exact") ex++; else if (mk === "near") near++;
         });
         var sc = gr.w * (ex + near) / gr.items.length; tot += sc;
         return { label: gr.label, ex: ex, near: near, n: gr.items.length, w: gr.w, sc: sc };
@@ -654,7 +678,7 @@
     return r;
   }
   function partsText(q) { return q.parts.map(function (p) { return p.label + ": " + (p.ex + p.near) + " of " + p.n + " correct" + (p.near ? " (" + p.near + " within the margin)" : ""); }).join("; "); }
-  // State: S.fmSet (settings), S.fmNo (next paper number), S.fmCur (paper in progress or just marked; v: 2 = these pools),
+  // State: S.fmSet (settings), S.fmNo (next paper number), S.fmCur (paper in progress or just marked; pv = version of the pools, see FM_COMP; o and v = the chosen options and typed values),
   // S.fms (history). S.mocks is the history of the Gaussian + LU papers taken before the two mocks became one.
   // Short = 8 objectives + 2 computations; long = 19 objectives + 6 computations (the past papers' shape). Both cover the
   // whole course: long has one computation from every topic that has computations.
@@ -663,11 +687,20 @@
     short: [["vectors", 1], ["special", 1], ["systems", 1], ["lu", 1], ["det", 1], ["qr", 1], ["iter", 1], ["eigen", 1]],
     long: [["vectors", 2], ["basics", 1], ["special", 1], ["systems", 2], ["lu", 3], ["det", 3], ["qr", 2], ["iter", 2], ["eigen", 3]] };
   // Each computation slot lists the questions it may draw; one is picked per paper. Repeats in a list make it more likely.
-  var FM_COMP = {
+  // The pools belong to the paper's version (S.fmCur.pv): 3 added Gauss–Jordan and the SVD, and takes the questions of a slot in turn
+  // (fmPick), so papers in a row differ and none is left out for long. Version 2 drew them at random; it stays as it was, so a paper
+  // started before that keeps its questions. The SVD comes up less often: the notes leave it as a reading exercise.
+  function fmPick(slot, t, no) { var n = slot.length; return slot[(no - 1 + t * Math.floor((no - 1) / n)) % n]; }      // every n papers show the whole slot; the pairing with the other slots then shifts
+  var FM_COMP = { 3: {
+    short: [["gauss5p", "lu4p", "gj3", "cholesky4", "gauss5n", "qr3", "crout4"], ["eig4", "inverse3", "jacobi4", "det4", "eig4", "gs4", "cramer3"]],
+    long: [["gauss5p", "gj3", "gauss5n", "gauss5p", "gji3", "gauss5n"], ["lu4p", "lu4n", "crout4"], ["inverse3", "det4", "pinvt", "cramer3", "pinvw"], ["cholesky4", "qr3", "svd2", "cholesky4", "qr3"], ["gs4", "jacobi4", "sor3", "gs4", "jacobi4"], ["eig4", "eig2", "eig4", "eig3"]] }, 2: {
     short: [["gauss5p", "gauss5n", "lu4p", "crout4", "cholesky4", "qr3"], ["inverse3", "cramer3", "det4", "jacobi4", "gs4", "eig4", "eig4"]],
-    long: [["gauss5p", "gauss5n"], ["lu4p", "lu4n", "crout4"], ["inverse3", "cramer3", "det4", "pinvt", "pinvw"], ["cholesky4", "qr3"], ["jacobi4", "gs4", "jacobi4", "gs4", "sor3"], ["eig4", "eig4", "eig3", "eig2"]] };
+    long: [["gauss5p", "gauss5n"], ["lu4p", "lu4n", "crout4"], ["inverse3", "cramer3", "det4", "pinvt", "pinvw"], ["cholesky4", "qr3"], ["jacobi4", "gs4", "jacobi4", "gs4", "sor3"], ["eig4", "eig4", "eig3", "eig2"]] } };
   // kind, size, version, marked parts: [answer-part prefix, marks, label]; 12 marks per question
   var FM_Q = {
+    gj3: ["gj", 3, true, [["Diagonal", 3, "D"], ["Last column", 3, "z"], ["Unknowns", 6]]],
+    gji3: ["gj", 3, false, [["Entries of A⁻¹", 6, "A⁻¹"], ["Unknowns", 6]]],
+    svd2: ["svd", 2, true, [["AᵀA", 2], ["Eigenvalues", 2], ["Singular values", 2, "σ"], ["Columns of V", 3, "V"], ["Columns of U", 3, "U"]]],
     gauss5p: ["gauss", 5, true, [["m values", 6], ["Unknowns", 6]]],
     gauss5n: ["gauss", 5, false, [["m values", 6], ["Unknowns", 6]]],
     jacobi4: ["jacobi", 4, true, [["Iteration 1", 4], ["Iteration 2", 4], ["Iteration 3", 4]]],
@@ -705,11 +738,11 @@
     });
   }
   function fmPaper(cur) {
-    var key = cur.no + ":" + cur.fmt;
+    var key = cur.no + ":" + cur.fmt + ":" + cur.pv;
     if (MOCKP && MOCKP.key === key) return MOCKP;
     var R = mrng(cur.no * 7919 + 101), objs = objDraw(FM_OBJ[cur.fmt], R);
-    var th = FM_COMP[cur.fmt].map(function (slot, t) {
-      var spec = FM_Q[slot[Math.floor(R() * slot.length)]], kind = spec[0], E = engine(kind), fin = isFinal(kind);
+    var th = FM_COMP[cur.pv === 2 ? 2 : 3][cur.fmt].map(function (slot, t) {
+      var spec = FM_Q[cur.pv === 2 ? slot[Math.floor(R() * slot.length)] : fmPick(slot, t, cur.no)], kind = spec[0], E = engine(kind), fin = isFinal(kind);
       var P = E.generate(kind, spec[1], 2000 + cur.no * 7 + t, spec[2]), sol = E.solve(P);
       var q = fin ? FINAL.question(P) : kind === "gauss" ? "Solve \\(Ax=b\\) by " + (spec[2] ? "Gaussian elimination with partial pivoting" : "naive Gaussian elimination (no row interchanges)") + ". Truncate every number you write to 4 d.p. Give the multipliers \\(m=a_{ik}/a_{kk}\\) in the order you compute them, and the unknowns." : kind === "lu" ? (spec[2] ? "Using partial pivoting, find \\(PA=LU\\) by elimination" : "Without pivoting, find \\(A=LU\\) (Doolittle) by elimination") +
         ". Give the \\(m\\) values in the order you compute them and the \\(l\\) values (the entries of \\(L\\) below the diagonal" + (spec[2] ? ", after all interchanges" : "") + "). Then solve \\(Ax=b\\) using \\(L\\) and \\(U\\). Truncate every number you write to 4 d.p." : esc(MIDSEM.drills[kind].practice);
@@ -733,7 +766,7 @@
     var st = fmSettings(), no = S.fmNo || 1;
     function opt(v, cur, label) { return '<option value="' + v + '"' + (String(v) === String(cur) ? " selected" : "") + ">" + label + "</option>"; }
     return (S.fmLost ? '<div class="note">Paper #' + S.fmLost + " was still open when the mock papers were changed to cover the whole course, so it could not be continued. Start a new one below; your earlier results are kept.</div>" : "") + '<div class="card"><table class="formulas">' +
-      "<tr><td><b>Short paper</b></td><td>8 objectives from the past papers and 2 computations of 12 marks: one from topics 4, 5 and 7 (Gaussian elimination, LU, Crout, Cholesky or QR) and one from topics 6, 8 and 9 (a determinant, inverse or Cramer question, Jacobi or Gauss–Seidel, or the 4×4 eigen question).</td></tr>" +
+      "<tr><td><b>Short paper</b></td><td>8 objectives from the past papers and 2 computations of 12 marks: one from topics 4, 5 and 7 (Gaussian elimination, Gauss–Jordan, LU, Crout, Cholesky or QR) and one from topics 6, 8 and 9 (a determinant, inverse or Cramer question, Jacobi or Gauss–Seidel, or the 4×4 eigen question).</td></tr>" +
       "<tr><td><b>Long paper</b></td><td>The past papers' shape: 19 objectives and 6 computations of 12 marks, one from each of topics 4 to 9, in the order you were taught.</td></tr></table>" +
       "<p>Work on paper with the exam rules (4 d.p., truncate), then type the values each question asks for. Nothing is marked until you submit. Your answers are saved as you type, so leaving this page does not lose them; the clock keeps running while you are away.</p>" +
       '<div class="toolbar exctl"><label>Format <select data-mockset="fmt">' + opt("short", st.fmt, "short: 8 objectives + 2 computations") + opt("long", st.fmt, "long: 19 objectives + 6 computations") + "</select></label>" +
@@ -778,12 +811,12 @@
         h += "<p><b>" + esc(gr.part) + '</b> <span class="small muted">(' + gr.w + " marks" + (done ? "; you scored " + half(res.q[t].parts[gi].sc) : "") + ')</span></p><div class="exgrid">' + gr.items.map(function (it, ii) {
           var key = t + "-" + gi + "-" + ii, s = cur.v[key] || "", cls = "excell", exp = "";
           if (done) {
-            var got = s ? EXAM.parse(s) : null, d = got === null ? null : (got > it[2] ? got - it[2] : it[2] - got);
+            var got = s ? EXAM.parse(s) : null, mk = got === null ? null : mark(it, got, mockTyped(cur, Q, t));
             if (!s) { cls += " bad"; exp = "blank; answer " + it[1]; }
-            else if (d === null) { cls += " bad"; exp = "not a number; answer " + it[1]; }
-            else if (d === 0n) cls += " ok";
-            else if (d <= itemMargin(it)) { cls += " ok"; exp = "correct, within the margin (ours: " + it[1] + ")"; }
-            else { cls += " bad"; exp = "answer " + it[1]; }
+            else if (mk === null) { cls += " bad"; exp = "not a number; answer " + it[1]; }
+            else if (mk === "exact") { cls += " ok"; if (got !== it[2]) exp = "correct: a multiple of our row"; }
+            else if (mk === "near") { cls += " ok"; exp = "correct, within the margin (ours: " + it[1] + ")"; }
+            else { cls += " bad"; exp = "answer " + ours(it); }
           }
           return '<label class="' + cls + '"><span>\\(' + it[0] + '\\)</span><input inputmode="decimal" autocomplete="off" spellcheck="false" data-mk="' + key + '" value="' + esc(s) + '"' + (done ? " disabled" : "") + '><small class="exp">' + esc(exp) + "</small></label>";
         }).join("") + "</div>";
@@ -967,7 +1000,7 @@
       var hid = t.closest(".body").querySelector(".step.hidden"); if (hid) { hid.classList.remove("hidden"); hid.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
       if (!t.closest(".body").querySelector(".step.hidden")) t.hidden = true;
     } else if (a === "mockstart") {
-      var fs0 = fmSettings(); S.fmCur = { v: 2, no: S.fmNo || 1, fmt: fs0.fmt, limit: fs0.limit, t0: Date.now(), o: {}, v: {}, state: "run" }; delete S.fmLost;
+      var fs0 = fmSettings(); S.fmCur = { pv: 3, no: S.fmNo || 1, fmt: fs0.fmt, limit: fs0.limit, t0: Date.now(), o: {}, v: {}, state: "run" }; delete S.fmLost;
       save();
       renderMock($("#mock")); mockScroll();
     } else if (a === "mockopt") {

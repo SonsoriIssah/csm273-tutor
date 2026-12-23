@@ -22,8 +22,8 @@ guide:[
 <tr><td>−0.00003</td><td>0.0000</td><td>Too small to show at 4 d.p.</td></tr></table></li>
 <li><b>When to truncate: every number you WRITE.</b> Compute each new number as ONE calculator expression made of numbers already on your paper, then truncate the result before writing it. Example: \(a_{32}\leftarrow 4-(0.4285)(3)\): type <span class="kbd">4−0.4285×3=</span>, the display shows 2.7145, so you write 2.7145. Later steps then use 2.7145. Never use a longer value kept in Ans or a memory: that is not what is on your paper.</li>
 <li><b>Angles in radians</b> (topic 1). Put the calculator in RAD mode before the exam starts, and check for the small R on the display. An angle between vectors, \(\theta=\cos^{-1}(\cdot)\), then lies between 0 and \(\pi\approx3.1415\).</li>
-<li><b>Whole numbers stay exact</b> (topics 6 and 9). Determinants, minors, cofactors and adjoints of whole-number matrices are whole numbers: write them in full.</li>
-<li><b>Divide once, at the end.</b> When an answer is a quotient of whole numbers (Cramer's \(|A_i|/|A|\), an entry of \(\text{adj}A/|A|\)), work out the whole numbers first and divide once. Multiplying truncated decimals together moves the last digit.</li>
+<li><b>Whole numbers stay exact</b> (topics 4, 6, 7 and 9). Determinants, minors, cofactors and adjoints of whole-number matrices are whole numbers: write them in full. So are the rows of a Gauss–Jordan reduction with whole-number multiples, and \(A^TA\) in the SVD.</li>
+<li><b>Divide once, at the end.</b> When an answer is a quotient of whole numbers (Cramer's \(|A_i|/|A|\), an entry of \(\text{adj}A/|A|\), Gauss–Jordan's \(z_i/d_i\)), work out the whole numbers first and divide once. Multiplying truncated decimals together moves the last digit.</li>
 <li><b>Notation for elimination and LU</b> (topics 4 and 5): \(m_{ik}=a_{ik}/a_{kk}\), the row operation \(R_i\to R_i-m_{ik}R_k\), in LU \(l_{ik}=m_{ik}\), and \(Lz=b,\ Ux=z\). Your lecturer's LU sample writes \(m\) with the opposite sign (\(m_{ik}=-a_{ik}/a_{kk}\), \(l_{ik}=-m_{ik}\)); the rows, \(L\), \(U\) and \(x\) are the same either way. See <a href="#/theory">his worked samples</a>.</li>
 <li><b>Huge or tiny values do not mean you are wrong.</b> Entries of a reduced matrix and final answers can be large (e.g. 1234.5678) or small (e.g. 0.0003). Do not restart because a number “looks strange”. Use the quick checks in section 7 instead.</li>
 </ol>
@@ -35,9 +35,10 @@ guide:[
 <p>The computations in the past papers and in your lecturer's samples come back with new numbers but the same shape:</p>
 <table class="formulas">
 <tr><td><b>Gaussian elimination</b> (topic 4)</td><td>Your lecturer's samples: naive, or with partial pivoting. Your notes ask for systems up to 5×5. Drill: <a href="#/drill/gauss">Gaussian elimination</a>.</td></tr>
+<tr><td><b>Gauss–Jordan</b> (topic 4)</td><td>In your notes: a worked 3×3 example, the inverse from \([A\,|\,I]\), and an exercise with a 3×3 and a 4×4 system. In the past papers: one objective question. Drill: <a href="#/drill/gj">Gauss–Jordan</a>.</td></tr>
 <tr><td><b>LU, PLU and Crout</b> (topic 5)</td><td>Doolittle and Crout on 4×4 systems, PLU (partial pivoting) on 3×3. You give the entries of \(L\) and \(U\), the middle vector, then \(x\). Drills: <a href="#/drill/lu">LU</a>, <a href="#/drill/crout">Crout</a>.</td></tr>
 <tr><td><b>Determinants and inverses</b> (topic 6)</td><td>In the objective questions (properties, small determinants, singular matrices) and in your notes' exercises: 3×3 and 4×4 determinants, cofactors, inverses, Cramer's rule. Drills: <a href="#/drill/det">determinant</a>, <a href="#/drill/cramer">Cramer</a>, <a href="#/drill/inverse">inverse</a>, <a href="#/drill/pinv">pseudoinverse</a>.</td></tr>
-<tr><td><b>Cholesky and QR</b> (topic 7)</td><td>Cholesky on a 4×4 symmetric matrix, Gram–Schmidt QR on a 3×3 system. Drills: <a href="#/drill/cholesky">Cholesky</a>, <a href="#/drill/qr">Gram–Schmidt QR</a>.</td></tr>
+<tr><td><b>Cholesky, QR and SVD</b> (topic 7)</td><td>Cholesky on a 4×4 symmetric matrix, Gram–Schmidt QR on a 3×3 system. The SVD is a reading exercise in your notes and one objective question in the past papers. Drills: <a href="#/drill/cholesky">Cholesky</a>, <a href="#/drill/qr">Gram–Schmidt QR</a>, <a href="#/drill/svd">SVD</a>.</td></tr>
 <tr><td><b>Jacobi or Gauss–Seidel</b> (topic 8)</td><td>Always 4×4 with the same off-diagonal entries and \(b=(5000,-3000,4000,2000)\): only the diagonal changes. Gauss–Seidel starts from \(x^{(0)}=0\), Jacobi from \(x^{(0)}=(1,2,3,4)\). Three iterations. Drills: <a href="#/drill/jacobi">Jacobi</a>, <a href="#/drill/gs">Gauss–Seidel</a>.</td></tr>
 <tr><td><b>4×4 eigenvalues</b> (topic 9)</td><td>A matrix whose column 1 is zero below \(a_{11}\) and whose row 4 is zero before \(a_{44}\). Eigenvalues in ascending order, then each eigenvector with one component fixed at 10. Drill: <a href="#/drill/eig4">the 4×4 eigen question</a>.</td></tr></table>
 <p>The <a href="#/mock">mock paper</a> can be set to a short paper (8 objectives and 2 computations) or a long one like the past papers (19 objectives and 6 computations).</p>`],
@@ -45,10 +46,10 @@ guide:[
 <li><b>Vectors</b>: length, dot product, the angle in radians, orthonormal sets, independence.</li>
 <li><b>Matrix basics</b>: the product, the transpose, the trace.</li>
 <li><b>Special matrices</b>: triangular, symmetric, orthogonal, permutation.</li>
-<li><b>Gaussian elimination</b>: naive first, then with partial pivoting, up to 5×5.</li>
+<li><b>Gaussian elimination</b>: naive first, then with partial pivoting, up to 5×5. Then <b>Gauss–Jordan</b>: solve a 3×3, and find an inverse.</li>
 <li><b>LU</b>: A = LU, then PA = LU with pivoting, then Crout. Learn the <a href="#/likely">8 key objectives on LU</a>.</li>
 <li><b>Determinants</b>: 3×3, then 4×4, and the properties. Then Cramer's rule, the adjoint inverse and the pseudoinverse.</li>
-<li><b>Cholesky and Gram–Schmidt QR</b>.</li>
+<li><b>Cholesky and Gram–Schmidt QR</b>, then the <b>SVD</b> (its form first; the computation is extra).</li>
 <li><b>Iterative methods</b>: Jacobi, then Gauss–Seidel (4×4, the past-paper template), then SOR.</li>
 <li><b>Eigenvalues and eigenvectors</b>: 2×2 with diagonalisation and powers, 3×3, then the past papers' 4×4 question.</li></ol>
 <p>Then take <b>mock papers</b> under time, at least one a week in the last weeks.</p>
@@ -56,7 +57,7 @@ guide:[
 ["5. The idea behind topics 4 to 6: elementary row operations (EROs)",String.raw`<p>There are three EROs. Gaussian elimination and LU use only the first and the third.</p>
 <table class="formulas">
 <tr><td><b>1. Interchange</b></td><td>\(R_i\leftrightarrow R_j\)</td><td>Used for pivoting. Changes the sign of \(\det A\).</td></tr>
-<tr><td><b>2. Scale</b></td><td>\(R_i\leftarrow kR_i,\ k\neq0\)</td><td>Not needed for Gaussian elimination. Multiplies \(\det A\) by \(k\).</td></tr>
+<tr><td><b>2. Scale</b></td><td>\(R_i\leftarrow kR_i,\ k\neq0\)</td><td>Not needed for Gaussian elimination; Gauss–Jordan uses it. Multiplies \(\det A\) by \(k\).</td></tr>
 <tr><td><b>3. Replacement</b></td><td>\(R_i\to R_i-m_{ik}R_k\), with \(m_{ik}=\frac{a_{ik}}{a_{kk}}\)</td><td>Creates the zeros. Your lecturer writes the ratio itself: \(R_i\to R_i-\frac{a_{ik}}{a_{kk}}R_k\). Does not change \(\det A\).</td></tr></table>
 <p>Each ERO can be undone, so it never changes the solution of the system. That is why the triangular system you end with has the same \(x\) as the original one. Always apply an ERO to the <b>whole row</b>, including the \(b\) entry. Changing only part of an equation changes its meaning.</p>
 <p><b>How to write it in the exam:</b> <span class="kbd">R2 → R2 − (0.4285)R1</span> (here \(m_{21}=0.4285\)) or <span class="kbd">R1 ↔ R3</span>, written next to the matrix it produces, as your lecturer does.</p>`],
@@ -76,6 +77,8 @@ guide:[
 <li><b>Gaussian elimination and LU with pivoting: \(|m|\le1\) for every multiplier.</b> Partial pivoting guarantees it. If you get \(|m|>1\), you picked the wrong pivot.</li>
 <li><b>Write the zeros, do not compute them.</b> The entries under each pivot are exactly 0 by the choice of \(m\). Copy the pivot row unchanged: once a row has been a pivot row, it never changes again.</li>
 <li><b>The 3×3 calculator check.</b> After stage 2 of a 5×5 system, rows 3–5 contain only \(x_3,x_4,x_5\). They form a 3×3 system that your calculator CAN solve (EQN mode, 3 unknowns). Its answers should match your \(x_3,x_4,x_5\) to the last digit or two.</li>
+<li><b>Gauss–Jordan:</b> after every operation, the column you worked on must show the new 0, and the zeros made earlier must still be there. If one has gone, you used the wrong row.</li>
+<li><b>SVD:</b> \(\lambda_1+\lambda_2\) is the sum of the squares of all the entries of \(A\), \(v_1\cdot v_2=0\) and \(u_1\cdot u_2=0\).</li>
 <li><b>LU:</b> row \(i\) of \(L\) times column \(j\) of \(U\) should give entry \((i,j)\) of \(PA\) (or of \(A\) without pivoting), up to truncation.</li>
 <li><b>Determinant and inverse:</b> if your calculator has a matrix mode, use it to check \(|A|\) and \(A^{-1}\) after you have worked them out by hand. The exam asks for the working.</li>
 <li><b>Iterations:</b> store each new value in a memory as soon as you write it (Gauss–Seidel uses it straight away).</li>
@@ -91,6 +94,71 @@ guide:[
 <li><b>EQN mode (3 unknowns)</b> is your check for the last three unknowns (see the 3×3 check above). <b>MATRIX mode (3×3)</b> can check a 3×3 matrix product if a question asks for one.</li></ul>`]
 ],
 drills:{
+gj:{name:"Gauss–Jordan elimination: solve a system, or find the inverse",short:"Gauss–Jordan",n:3,
+ intro:"Carry elimination on until the matrix is diagonal: zeros below and above every pivot. Each row then has one unknown, so there is no back substitution. The same work on [A | I] gives the inverse.",
+ sections:[
+["1. What the question gives and asks",String.raw`<p><b>Given:</b> a system \(Ax=b\). <b>Asked:</b> the unknowns (version “solve”), or \(A^{-1}\) and then the unknowns (version “inverse”).</p>
+<p>Your lecturer's example, worked in the <a href="#/build/gj">step-by-step page</a>: \(x_1+x_2+x_3=1,\ 4x_1+3x_2-x_3=6,\ 3x_1+5x_2+3x_3=4\). It ends at \(D=\text{diag}(10,-2,-10)\), \(z=(10,-1,5)\), so \(x=(1,\ 0.5,\ -0.5)\). An objective question asks how the method differs from Gaussian elimination: <a href="#/q/79">page 79</a>.</p>`, true],
+["2. The formulas, and where they come from",String.raw`<p><b>(a) The aim.</b> \([A\,|\,b]\to[D\,|\,z]\) with \(D\) diagonal. Row operations never change the solution, so \(Dx=z\) has the same \(x\), and row \(i\) of it says \(d_ix_i=z_i\):
+\[x_i=\frac{z_i}{d_i}\]</p>
+<p><b>(b) Clearing one entry.</b> The pivot is \(p\) and the entry to remove, in the same column, is \(a\). Combine the two rows so that this column gives 0. With whole numbers:
+\[R_i\to\frac{|p|}{g}R_i\mp\frac{|a|}{g}R_k\]
+where \(g\) is the largest number that divides both \(a\) and \(p\). Use \(-\) when \(a\) and \(p\) have the same sign, \(+\) when they differ. Example from your notes: pivot \(-10\), entry \(-5\): \(R_2\to2R_2-R_3\), because \(2(-5)-(-10)=0\). Pivot \(-10\), entry \(1\): \(R_1\to10R_1+R_3\).</p>
+<p><b>(c) Why whole numbers.</b> Whole numbers stay exact, so nothing is truncated until the last division. You could also use \(R_i\to R_i-\frac{a}{p}R_k\) as in Gaussian elimination: \(D\) and \(z\) then look different, but each \(z_i\div d_i\) is the same. The drill accepts any correct multiple of a row: it marks \(d_i\) and \(z_i\) together.</p>
+<p><b>(d) The inverse.</b> Put \(I\) next to \(A\) and do the same operations on the whole row. They turn \(A\) into \(I\), so together they are \(A^{-1}\), and they turn \(I\) into \(A^{-1}\):
+\[[A\,|\,I]\to[D\,|\,K]\to[I\,|\,A^{-1}]\]
+\[(A^{-1})_{ij}=\frac{k_{ij}}{d_i}\]
+Then \(x=A^{-1}b\). It is the same inverse as the <a href="#/drill/inverse">adjoint method</a> of topic 6.</p>
+<p><b>(e) Compared with Gaussian elimination.</b> Gaussian elimination stops at an upper triangular matrix and substitutes back. Gauss–Jordan goes on to a diagonal matrix, or to \(I\) if you divide each row by its pivot (the <b>reduced row-echelon form</b>). It is more arithmetic, but it gives the inverse too.</p>`],
+["3. The procedure: exactly what to write",String.raw`<ol>
+<li>Write \([A\,|\,b]\), or \([A\,|\,I]\) for the inverse.</li>
+<li><b>Downwards:</b> column 1, then column 2 (and column 3 for 4×4): make every entry below the pivot 0. Write each operation next to the matrix, for example \(NR_2=R_2-4R_1\) as your lecturer does (NR means new row).</li>
+<li><b>Upwards:</b> start from the LAST column and clear the entries above its pivot; then the column before it, and so on. In this order the zeros you have made stay 0.</li>
+<li>If a pivot is 0, interchange its row with one below it.</li>
+<li>Solve: \(x_i=z_i\div d_i\). Inverse: divide every entry of the right half by the \(d_i\) of its row, then \(x_i=(\text{row }i\text{ of the right half})\cdot b\div d_i\).</li>
+<li>Check: substitute \(x\) into the original equations.</li></ol>
+<div class="note"><b>A slip in the slides.</b> In your lecturer's Iteration 4 the operation is printed as \(R_1-5R_2\), but the numbers under it come from \(R_1+5R_2\): \(10+5(-2)=0\) and \(15+5(-1)=10\). The final answer on the slide is right.</div>`],
+["4. Common mistakes",String.raw`<ul>
+<li>Forgetting the numbers after the bar: the operation is on the whole row.</li>
+<li>Multiplying only one of the two rows. In \(R_2\to2R_2-R_3\) every number of \(R_2\) is doubled, also the ones that are not being cleared.</li>
+<li>Stopping when the matrix is upper triangular. That is Gaussian elimination; here the entries above the diagonal must become 0 too.</li>
+<li>Clearing upwards from the first column: later steps fill the zeros in again. Start from the last column.</li>
+<li>Interchanging rows of \(A\) before writing \([A\,|\,I]\): you would find the inverse of a different matrix. Interchange the rows of the whole \([A\,|\,I]\).</li></ul>`]
+ ],
+ practice:"Reduce to a diagonal matrix, then divide."},
+svd:{name:"Singular value decomposition (A = UΣVᵀ)",short:"SVD",n:2,
+ intro:"Every matrix is a product of an orthogonal matrix, a diagonal one and another orthogonal one. Work from AᵀA: its eigenvalues give the singular values, its eigenvectors give V, and multiplying A by them gives U.",
+ sections:[
+["1. What the question gives and asks",String.raw`<p><b>Given:</b> a matrix \(A\), here 2×2 or 3×2. <b>Asked:</b> \(U\), \(\Sigma\) and \(V\) with \(A=U\Sigma V^T\).</p>
+<p>Your notes leave the SVD as a <b>reading exercise</b>: they give the form \(A=U\Sigma V^T\), what each matrix is, and when it is useful, but no worked example. The past papers ask only for the form (<a href="#/q/107">page 107</a>). So learn section 2 (a) and (e) first; the computation here is the standard textbook method, in case one is set. It uses the 2×2 eigenvalue method, which topic 9 teaches in full: <a href="#/drill/eig2">eigen 2×2</a>.</p>`, true],
+["2. The formulas, and where they come from",String.raw`<p><b>(a) The three pieces</b>, for an \(m\times n\) matrix \(A\):</p>
+<table class="formulas"><tr><td>\(U\)</td><td>\(m\times m\), orthogonal. Its columns \(u_i\) are the <b>left singular vectors</b>.</td></tr>
+<tr><td>\(\Sigma\)</td><td>\(m\times n\), diagonal. The <b>singular values</b> \(\sigma_1\ge\sigma_2\ge\dots\ge0\).</td></tr>
+<tr><td>\(V\)</td><td>\(n\times n\), orthogonal. Its columns \(v_i\) are the <b>right singular vectors</b>.</td></tr></table>
+<p><b>(b) Why \(A^TA\).</b> \(A^TA=(U\Sigma V^T)^T(U\Sigma V^T)=V\Sigma^T(U^TU)\Sigma V^T=V(\Sigma^T\Sigma)V^T\), because \(U^TU=I\). This is the diagonalisation of the symmetric matrix \(A^TA\): its eigenvectors are the \(v_i\), and its eigenvalues are
+\[\lambda_i=\sigma_i^2,\qquad\text{so}\qquad\sigma_i=\sqrt{\lambda_i}.\]</p>
+<p><b>(c) The columns of \(U\).</b> Multiply \(A=U\Sigma V^T\) by \(V\) on the right: \(AV=U\Sigma\), so
+\[Av_i=\sigma_iu_i,\qquad u_i=\frac{Av_i}{\sigma_i}.\]
+With \(w_i\) the whole-number eigenvector before you divide by its length, \(u_i=Aw_i\div\|Aw_i\|\) is the same vector without truncation on the way.</p>
+<p><b>(d) A 3×2 matrix.</b> \(U\) has a third column with no singular value. It is a unit vector perpendicular to \(u_1\) and \(u_2\): \(u_3=u_1\times u_2\).</p>
+<p><b>(e) What it is for</b> (your notes). It works for <b>any</b> matrix, square or not. It is robust for ill-conditioned and least-squares problems and for <b>rank-deficient</b> matrices: the rank is the number of nonzero \(\sigma_i\). It is the generalisation of the eigenvalue decomposition to matrices that are not square. The <a href="#/drill/pinv">pseudoinverse</a> comes from it too: \(A^+=V\Sigma^+U^T\), with each nonzero \(\sigma_i\) replaced by \(1/\sigma_i\).</p>`],
+["3. The procedure: exactly what to write",String.raw`<ol>
+<li>\(A^TA\): dot the columns of \(A\) with each other. It is 2×2 and symmetric.</li>
+<li>\(\lambda^2-(\text{trace})\lambda+\det=0\). Write the eigenvalues with the <b>largest first</b>.</li>
+<li>\(\sigma_i=\sqrt{\lambda_i}\), truncated. Put them on the diagonal of \(\Sigma\), which has the shape of \(A\).</li>
+<li>For each \(\lambda_i\): row 1 of \((A^TA-\lambda_iI)w=0\) gives \(w_i\) in whole numbers. Take its first component positive. \(v_i=w_i\div\|w_i\|\).</li>
+<li>\(u_i=Aw_i\div\|Aw_i\|\). For a 3×2 matrix also \(u_3=u_1\times u_2\).</li>
+<li>Write \(A=U\Sigma V^T\) with the \(v_i\) in the <b>rows</b> of \(V^T\), and multiply back to check.</li></ol>
+<p><b>A wide matrix</b> (2×3): do the SVD of \(A^T\), which is tall. If \(A^T=U\Sigma V^T\) then \(A=V\Sigma^TU^T\): the two orthogonal matrices change places.</p>
+<p><b>Signs.</b> \(v_i\) and \(u_i\) may both be multiplied by \(-1\), and the product stays the same. The drill fixes the sign by asking for a positive first component in each \(v_i\). A book may show the other sign.</p>`],
+["4. Common mistakes",String.raw`<ul>
+<li>Using the eigenvalues of \(A\). The singular values come from \(A^TA\), and you take the <b>square root</b>.</li>
+<li>Putting the smaller singular value first. The order is largest first, and the columns of \(U\) and \(V\) follow it.</li>
+<li>Leaving the eigenvectors at whole numbers: \(U\) and \(V\) are orthogonal, so every column has length 1.</li>
+<li>Choosing the sign of \(u_i\) yourself. It comes from \(Av_i\).</li>
+<li>Writing \(V\) where \(V^T\) belongs.</li></ul>`]
+ ],
+ practice:"Find U, Σ and V."},
 det:{name:"Determinants by cofactor expansion",short:"Determinant (cofactors)",n:3,
  intro:"Expand along row 1: each entry times its cofactor, added up. A cofactor is a smaller determinant (the minor) with a chessboard sign. For a 4×4, every minor is a 3×3 that you expand the same way.",
  sections:[
@@ -358,6 +426,12 @@ checklist:{
 {id:"g-p5",q:"systems",kind:"gauss",n:5,piv:true,title:"Gaussian elimination with partial pivoting, 5×5",
  focus:String.raw`The largest size, with pivoting: up to 4 interchanges. After a swap, the m values are computed from the NEW pivot row.`,
  learn:[["#/drill/gauss","Lesson: Gaussian elimination"]]},
+{id:"gj3",q:"systems",kind:"gj",n:3,piv:true,title:"Gauss–Jordan, 3×3: solve by reducing to a diagonal matrix",
+ focus:String.raw`Clear below the pivots, then above them, starting from the last column. Use whole-number multiples such as \(R_2\to2R_2-R_3\), so nothing is truncated until \(x_i=z_i\div d_i\). Any correct multiple of a row is accepted.`,
+ learn:[["#/drill/gj","Lesson: Gauss–Jordan"],["#/build/gj","Lecturer's example, step by step"]]},
+{id:"gji3",q:"systems",kind:"gj",n:3,piv:false,title:"Inverse by Gauss–Jordan on [A | I], 3×3, then x = A⁻¹b",
+ focus:String.raw`The same operations on rows of six numbers. When the left half is diagonal, divide each row by its \(d_i\): the right half is \(A^{-1}\). Then \(x=A^{-1}b\).`,
+ learn:[["#/drill/gj","Lesson: Gauss–Jordan"]]},
 {id:"lu-n3",q:"lu",kind:"lu",n:3,piv:false,title:"LU decomposition without pivoting (A = LU), 3×3",
  focus:String.raw`The same elimination, on \(A\) alone. Keep every m and write the same number, \(l_{ik}=m_{ik}\), into \(L\) (1s on its diagonal). \(U\) is the final matrix. Then \(Lz=b\) from the top (no division) and \(Ux=z\) from the bottom. Your lecturer's sample 3.`,
  learn:[["#/drill/lu","Lesson: LU decomposition"],["#/theory/th-s3","Lecturer's sample 3"]]},
@@ -394,6 +468,9 @@ checklist:{
 {id:"qr3",q:"qr",kind:"qr",n:3,piv:false,title:"Gram–Schmidt QR, 3×3",
  focus:String.raw`A different idea: turn the columns of \(A\) into orthonormal vectors \(e_1,e_2,e_3\) (the columns of \(Q\)), keeping the numbers you use on the way (\(R\)). Then \(z=Q^Tb\) and \(Rx=z\). The drill page also has 4×4 for extra practice.`,
  learn:[["#/drill/qr","Lesson: Gram–Schmidt QR"]]},
+{id:"svd2",q:"qr",kind:"svd",n:2,title:"SVD of a 2×2 matrix (A = UΣVᵀ)",
+ focus:String.raw`\(A^TA\), its eigenvalues with the largest first, \(\sigma_i=\sqrt{\lambda_i}\), then \(v_i\) (length 1, first component positive) and \(u_i=Av_i/\sigma_i\). Your notes leave this as reading, so it is the one stage you can leave for last. The drill page also has 3×2.`,
+ learn:[["#/drill/svd","Lesson: SVD"],["#/build/svd","Standard example, step by step"]]},
 {id:"e-j3",q:"iter",kind:"jacobi",n:3,title:"Jacobi, 3×3 (warm-up)",
  focus:String.raw`Every new value uses only the previous iteration's values. Three iterations.`,
  learn:[["#/drill/jacobi","Lesson: Jacobi"]]},

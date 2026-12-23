@@ -1,4 +1,4 @@
-/* walk-final.js: "Build it step by step" for the end-of-semester methods: determinant, Cramer's rule, the adjoint
+/* walk-final.js: "Build it step by step" for the end-of-semester methods: Gauss–Jordan, the SVD, determinant, Cramer's rule, the adjoint
    inverse, the pseudoinverse, Jacobi, Gauss–Seidel, SOR and eigenvalues (2×2, 3×3, 4×4). Same page and format as
    walk.js: each step is { t, q, say, snap }, and the page highlights whatever is new in the snap.
    The numbers are not worked out again here: each walkthrough takes them, and each step's working, from final.js,
@@ -27,10 +27,10 @@
   function big(M) { return M.map(function (r) { return r.map(function (v) { return BigInt(v); }); }); }
   function mulB(A, B) { return A.map(function (r) { return B[0].map(function (_, j) { return r.reduce(function (s, a, k) { return s + a * B[k][j]; }, 0n); }); }); }
   function gathered(lines) { return "\\[\\begin{gathered}" + lines.join("\\\\ ") + "\\end{gathered}\\]"; }
-  function rows3(items) { var out = []; for (var i = 0; i < items.length; i += 3) out.push(items.slice(i, i + 3).join(",\\ ")); return out; }
+  function rows3(items, n) { n = n || 3; var out = []; for (var i = 0; i < items.length; i += n) out.push(items.slice(i, i + n).join(",\\ ")); return out; }
   // The last step: every answer, in the order the question lists them.
   function answersSay(r, extra) {
-    var lines = []; r.answers.forEach(function (p) { lines = lines.concat(rows3(p.items.map(function (x) { return x[0] + "=" + x[1]; }))); });
+    var lines = []; r.answers.forEach(function (p) { lines = lines.concat(rows3(p.items.map(function (x) { return x[0] + "=" + x[1]; }), p.items[0][0].length > 10 ? 2 : 3)); });      // long labels: two on a line, so a phone shows them whole
     return "In the order the question lists them. Decimals to 4 d.p., truncated; whole numbers (determinants, cofactors, eigenvalues) exactly." + (extra || "") + gathered(lines);
   }
   function walker(snap) { var frames = []; return { frames: frames, add: function (t, q, say) { frames.push({ t: t, q: q, say: say, snap: snap() }); } }; }
@@ -294,9 +294,100 @@
     return { frames: W.frames, res: r };
   }
 
+  // ---------- Gauss–Jordan: [A | b] → [D | z], or [A | I] → [I | A⁻¹] ----------
+  function gj(P) {
+    var r = FINAL.gj(P.A, P.b, P.pivot !== false, true);
+    if (r.singular) return { error: "A is singular: there is no nonzero pivot left, so Gauss–Jordan cannot finish." };
+    var n = r.n, solve = r.solve, st = r.steps, M = r.start, cur = null, inv = 0, xs = [], q, i;
+    var W = walker(function () {
+      var out = [mat("M", solve ? "[A | b], reduced to [D | z]" : "[A | I], reduced to a diagonal left half", M, function (i, j, v) { return lit(v, cur && cur[0] === i && cur[1] === j ? "piv" : ""); }, { bar: n })];
+      if (!solve) out.push(bList(P.b), mat("inv", "A<sup>−1</sup> (row i of the right half ÷ d<sub>i</sub>)", r.inv, function (i, j, v) { return i < inv ? lit(f4(v)) : ph("a", i, j); }));
+      out.push(list("x", solve ? "Unknowns x<sub>i</sub> = z<sub>i</sub> ÷ d<sub>i</sub>" : "Unknowns x = A<sup>−1</sup>b", xs));
+      return out;
+    });
+    W.add("Write \\([A\\,|\\," + (solve ? "b" : "I") + "]\\)", solve ? "What goes in the last column, and what form are you aiming for on the left?" : "What do you write to the right of the bar, and what will stand there at the end?", st[0].why);
+    r.stages.forEach(function (s, si) {
+      var K = s.k + 1, turn = s.dir === "above" && r.stages[si - 1].dir === "below";
+      cur = [s.k, s.k];
+      if (s.swap !== null && s.swap !== undefined) {
+        M = s.before;
+        W.add("Interchange rows " + K + " and " + (s.swap + 1), "The pivot position in column " + K + " holds 0. What do you do?", "Swap in a row from below that has a nonzero entry in column " + K + ": \\(R_{" + K + "}\\leftrightarrow R_{" + (s.swap + 1) + "}\\), the whole row.");
+      }
+      s.ops.forEach(function (o, oi) {
+        var h = o.p === 1n ? "\\(" + o.pv + "\\) divides \\(" + o.a + "\\) exactly, so row " + (o.i + 1) + " needs no multiplying. " : "The smallest whole multiples that match are \\(" + o.p + "\\times" + par(o.a) + "\\) and \\(" + abs(o.q) + "\\times" + par(o.pv) + "\\). ";
+        M = o.after;
+        W.add("Clear the entry in row " + (o.i + 1) + ", column " + K,
+          (turn && !oi ? "The matrix is upper triangular. Gaussian elimination stops here; you go on upwards, starting from the last column. " : "") + "The pivot (boxed) is \\(" + o.pv + "\\) and the entry to remove is \\(" + o.a + "\\). Which whole-number combination of \\(R_{" + (o.i + 1) + "}\\) and \\(R_{" + K + "}\\) makes it 0, and what is the new row?",
+          h + (si || oi ? "" : "Keep the multiple of the row you are changing positive, and do the same thing to every number in the row, past the bar too.") + dm(o.lines));
+      });
+    });
+    cur = null; q = 1 + r.stages.length;
+    if (solve) {
+      for (i = 0; i < n; i++) {
+        xs.push(it("x" + i, "x" + sub(i), f4(r.x[i])));
+        W.add("The unknown \\(x_{" + (i + 1) + "}\\)", "Row " + (i + 1) + " now has one unknown: \\(" + r.d[i] + "\\,x_{" + (i + 1) + "}=" + r.num[i] + "\\). What is it, truncated to 4 d.p.?",
+          dm("x_{" + (i + 1) + "}=\\dfrac{" + r.num[i] + "}{" + r.d[i] + "}=" + f4(r.x[i])) + (i ? "" : "No back substitution: the zeros above the diagonal have already done that work."));
+      }
+    } else {
+      for (i = 0; i < n; i++) {
+        inv = i + 1;
+        W.add("Row " + (i + 1) + " of \\(A^{-1}\\)", "Divide row " + (i + 1) + " by its diagonal entry, \\(" + r.d[i] + "\\). What does the right half become (4 d.p., truncated)?",
+          dm(al(r.Z[i].map(function (z, j) { return "{}(A^{-1})_{" + (i + 1) + (j + 1) + "}&=\\tfrac{" + z + "}{" + r.d[i] + "}=" + f4(r.inv[i][j]); }))) + (i ? "" : "The left half of the row becomes a row of the identity matrix."));
+      }
+      for (i = 0; i < n; i++) {
+        xs.push(it("x" + i, "x" + sub(i), f4(r.x[i])));
+        W.add("The unknown \\(x_{" + (i + 1) + "}\\)", "Row " + (i + 1) + " of the right half times \\(b\\), in whole numbers, then divide by \\(" + r.d[i] + "\\) once. What is \\(x_{" + (i + 1) + "}\\)?",
+          dm(al(["x_{" + (i + 1) + "}&=\\big[" + r.Z[i].map(function (z, j) { return (j ? "+" : "") + par(z) + par(P.b[j]); }).join("") + "\\big]\\div" + par(r.d[i]), "&=" + r.num[i] + "\\div" + par(r.d[i]) + "=" + f4(r.x[i])])));
+      }
+      q++;
+    }
+    W.add("Check: substitute back", "Put the unknowns back into the original equations. Does \\(Ax\\) give \\(b\\)?", st[q + 1].why + dm(st[q + 1].math[0]));
+    W.add("Write the answers", "Which values does the question ask for?", answersSay(r, solve ? " If you used other multiples, your \\(d_i\\) and \\(z_i\\) differ from these by the same factor, and your \\(x\\) is the same." : ""));
+    return { frames: W.frames, res: r };
+  }
+
+  // ---------- singular value decomposition A = UΣVᵀ (m×2) ----------
+  function svd(P) {
+    var r = FINAL.svd(P.A, true);
+    if (r.bad) return { error: "The eigenvalues of AᵀA are not two different positive whole numbers, so this one is not suited to hand working here." };
+    var m = r.m, st = r.steps, gs = 0, lams = [], sigs = [], ws = [], ps = [], nv = 0, nu = 0, fin = false, q;
+    var W = walker(function () {
+      var out = [mat("A", "A", P.A, null, { given: true })];
+      if (gs) out.push(mat("G", "A<sup>T</sup>A", r.G, function (i, j, v) { return i + j < gs ? lit(v) : ph("g", i, j); }));
+      if (lams.length) out.push(list("l", "Eigenvalues of A<sup>T</sup>A (largest first)", lams));
+      if (sigs.length) out.push(mat("S", "Σ", r.Sm.map(function (z) { return z; })));
+      if (ws.length) out.push(list("w", "Directions w (whole numbers)", ws), mat("V", "V (columns v" + sub(0) + ", v" + sub(1) + ")", r.Vm, function (i, j, v) { return j < nv ? lit(f4(v)) : ph("v", i, j); }));
+      if (ps.length) out.push(list("p", "Aw (whole numbers)", ps), mat("U", "U (columns u" + sub(0) + ", u" + sub(1) + (m === 3 ? ", u" + sub(2) : "") + ")", r.Um, function (i, j, v) { return j < nu ? lit(f4(v)) : ph("u", i, j); }));
+      if (fin) out.push(mat("VT", "V<sup>T</sup>", r.v, function (i, j, v) { return lit(f4(v)); }));
+      return out;
+    });
+    W.add("Plan: work from \\(A^TA\\)", "\\(A\\) is " + m + "×2. What sizes are \\(U\\), \\(\\Sigma\\) and \\(V\\), and which matrix do you start from?", "\\(U\\) is " + m + "×" + m + ", \\(\\Sigma\\) is " + m + "×2 and \\(V\\) is 2×2. " + st[0].why);
+    gs = 3; W.add("Multiply \\(A^TA\\)", "Dot the columns of \\(A\\) with each other. What is \\(A^TA\\)?", st[1].why + dm(st[1].math[0]));
+    lams = r.lam.map(function (l, q) { return it("l" + q, "λ" + sub(q), l); });
+    W.add("The eigenvalues of \\(A^TA\\)", "Trace \\(" + r.tr + "\\), determinant \\(" + r.det + "\\). What are the two eigenvalues, largest first?", st[2].why + dm(st[2].math[0]) + dm(st[2].math[1]) + dm(st[2].math[2]));
+    sigs = [1]; W.add("The singular values and \\(\\Sigma\\)", "\\(\\sigma_i=\\sqrt{\\lambda_i}\\), truncated. What are they, and what shape is \\(\\Sigma\\)?", st[3].why + dm(st[3].math[0]));
+    for (q = 0; q < 2; q++) {
+      nv = q + 1; ws.push(it("w" + q, "w" + sub(q), "(" + r.w[q].join(", ") + ")"));
+      W.add("The column \\(v_{" + (q + 1) + "}\\)", "Solve \\((A^TA-" + r.lam[q] + "I)w=0\\) in whole numbers, first component positive. Then divide by the length. What is \\(v_{" + (q + 1) + "}\\)?", dm(st[4].math[q]) + (q ? "Check: \\(w_1\\cdot w_2=0\\). The eigenvectors of a symmetric matrix are perpendicular." : ""));
+    }
+    for (q = 0; q < 2; q++) {
+      nu = q + 1; ps.push(it("p" + q, "Aw" + sub(q), "(" + r.p[q].join(", ") + ")"));
+      W.add("The column \\(u_{" + (q + 1) + "}\\)", "Multiply \\(A\\) by \\(w_{" + (q + 1) + "}\\), then divide by the length of the result. What is \\(u_{" + (q + 1) + "}\\)?", (q ? "" : st[5].why) + dm(st[5].math[q]));
+    }
+    if (m === 3) { nu = 3; ps.push(it("p2", "Aw" + sub(0) + " × Aw" + sub(1) + ", cancelled", "(" + r.p[2].join(", ") + ")")); W.add("The third column \\(u_3\\)", "\\(U\\) needs a third unit vector, perpendicular to \\(u_1\\) and \\(u_2\\). How do you get one?", st[6].why + dm(st[6].math[0])); }
+    fin = true; var lt = st[st.length - 1];
+    W.add("Write \\(A=U\\Sigma V^T\\) and check", "Do the \\(v\\)'s go in the rows or the columns of \\(V^T\\)? Multiply back: do you get \\(A\\)?", lt.why + dm(lt.math[3]));
+    W.add("Write the answers", "Which values does the question ask for?", answersSay(r));
+    return { frames: W.frames, res: r };
+  }
+
   // ---------- the numbers to choose from: your notes' worked examples, the past papers, or random ----------
   var SOR_SYS = { A: [[20, 1, -2], [3, 20, -1], [2, -3, 20]], b: [17, -18, 25] };
+  var LEC = { A: [[1, 1, 1], [4, 3, -1], [3, 5, 3]], b: [1, 6, 4] };
   var NOTES = {
+    gj: [{ title: "Your lecturer's example: solve by [A | b]", A: LEC.A, b: LEC.b }, { title: "Your lecturer's example: inverse by [A | I]", A: LEC.A, b: LEC.b, piv: false },
+      { title: "Your notes' exercise (3×3)", A: [[10, 4, -2], [3, 12, -1], [1, 4, 7]], b: [20, 28, 2] }, { title: "Your notes' exercise (4×4)", A: [[2, 1, 1, 1], [4, 0, 2, 1], [3, 2, 2, 0], [1, 3, 2, 6]], b: [2, 3, -1, 2] }],
+    svd: [{ title: "Standard example (2×2, σ = √45 and √5)", A: [[3, 0], [4, 5]] }, { title: "Standard example (3×2, σ = √3 and 1)", A: [[1, 0], [0, 1], [1, 1]] }],
     det: [{ title: "Your notes' example (|A| = −23)", A: [[1, 2, -1], [0, 4, 1], [3, 5, -9]] }, { title: "Your notes' example (|A| = 5)", A: [[5, -3, 2], [1, 0, 2], [2, -1, 3]] }],
     cramer: [{ title: "Your notes' example: 2x + 3y = 2, −5x + 7y = 3", A: [[2, 3], [-5, 7]], b: [2, 3] }],
     inverse: [{ title: "Your notes' example (|A| = −3)", A: [[1, 2, 3], [4, 5, 6], [8, 8, 9]], b: [6, 15, 24] }],
@@ -307,7 +398,7 @@
     eig2: [{ title: "Your notes' example: [[4, 1], [0, 2]] and A⁵", A: [[4, 1], [0, 2]], k: 5 }, { title: "Your notes' example: [[2, 1], [1, 2]] (A³ added for practice)", A: [[2, 1], [1, 2]], k: 3 }],
     eig3: [{ title: "Your notes' example (λ = −1, 2, 4)", A: [[4, 8, 3], [0, -1, 0], [0, -2, 2]] }]
   };
-  var NOTE_SRC = { jacobi: " Your notes round, so a last digit there can differ by 1 from the truncated numbers here.", sor: " Your notes round, so a last digit there can differ by 1 from the truncated numbers here." };
+  var NOTE_SRC = { svd: " Your notes leave the SVD as a reading exercise, so this is the standard textbook method.", jacobi: " Your notes round, so a last digit there can differ by 1 from the truncated numbers here.", sor: " Your notes round, so a last digit there can differ by 1 from the truncated numbers here." };
   var PAST = { eig4: ["A-Q22", "B-eig1", "C-Q5", "E-Q24", "G-eig", "H-eig", "K-Q23"], gs: ["A-Q11", "E-GS", "G-GS"], jacobi: ["H-Q11", "J-Q8", "K-Q19"] };
   function firstPage(pid) { var ps = (typeof CATALOGUE !== "undefined" ? CATALOGUE : []).filter(function (c) { return c.g === pid; }).map(function (c) { return c.p; }); return ps.length ? Math.min.apply(null, ps) : null; }
   function pastOK(kind, pid) { var PP = typeof PROBLEMS !== "undefined" && PROBLEMS[pid]; return !!PP && (kind === "eig4" ? PP.type === "eigen" : PP.type === kind); }
@@ -320,7 +411,7 @@
     var src = set.src || "rand", P;
     if (src.indexOf("nt-") === 0) {
       var X = (NOTES[kind] || [])[+src.slice(3) - 1];
-      if (X) { P = { kind: kind, n: X.A.length, A: X.A, b: X.b, x0: X.x0, K: X.K, omega: X.omega, k: X.k };
+      if (X) { P = { kind: kind, n: X.A.length, A: X.A, b: X.b, x0: X.x0, K: X.K, omega: X.omega, k: X.k, pivot: X.piv !== false };
         P.sample = { q: FINAL.question(P), source: X.title.replace(/ \(.*\)$|: .*$/, "") + ", worked here with the exam rules (4 d.p., truncated)." + (NOTE_SRC[kind] || "") }; return P; }
     } else if (src.indexOf("pp-") === 0 && pastOK(kind, src.slice(3))) {
       var pid = src.slice(3), PP = PROBLEMS[pid];
@@ -332,13 +423,13 @@
   }
 
   // ---------- register the methods ----------
-  var BUILD = { det: det, cramer: cramer, inverse: inverse, pinv: pinv, jacobi: iter, gs: iter, sor: iter, eig2: eigen, eig3: eigen, eig4: eigen };
-  var NAMES = { det: "Determinant by cofactor expansion", cramer: "Cramer's rule", inverse: "Inverse by the adjoint, then x = A⁻¹b", pinv: "Pseudoinverse A⁺",
+  var BUILD = { gj: gj, svd: svd, det: det, cramer: cramer, inverse: inverse, pinv: pinv, jacobi: iter, gs: iter, sor: iter, eig2: eigen, eig3: eigen, eig4: eigen };
+  var NAMES = { gj: "Gauss–Jordan elimination", svd: "Singular value decomposition (A = UΣVᵀ)", det: "Determinant by cofactor expansion", cramer: "Cramer's rule", inverse: "Inverse by the adjoint, then x = A⁻¹b", pinv: "Pseudoinverse A⁺",
     jacobi: "Jacobi (Gauss–Jacobi) iteration", gs: "Gauss–Seidel iteration", sor: "SOR (successive over-relaxation)", eig2: "Eigenvalues and eigenvectors (2×2) and Aᵏ",
     eig3: "Eigenvalues and eigenvectors (3×3)", eig4: "Eigenvalues and eigenvectors (the past papers' 4×4)" };
   Object.keys(BUILD).forEach(function (kind) {
     WALK.KINDS[kind] = { name: NAMES[kind], final: true, build: BUILD[kind], samples: [], sizes: FINAL.SIZES[kind],
-      versions: kind === "pinv" ? [["1", "tall (least squares)"], ["0", "wide (minimum norm)"]] : null,
+      versions: kind === "pinv" ? [["1", "tall (least squares)"], ["0", "wide (minimum norm)"]] : kind === "gj" ? [["1", "solve with [A | b]"], ["0", "inverse with [A | I]"]] : null,
       ask: function (P) { return FINAL.question(P); }, given: function (P) { return FINAL.given(P); },
       sourceList: function () { return sourceList(kind); }, makeProblem: function (set) { return makeProblem(kind, set); } };
   });
