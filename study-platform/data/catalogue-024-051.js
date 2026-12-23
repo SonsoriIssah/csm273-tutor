@@ -49,7 +49,7 @@ what are the values of \(p,q,r,s,t,u,v,w,x,y,z_1,z_2\)?<br>Note: Choose an appro
  o:["None","That the method will be faster but not necessarily converge","That the exact solution can be found in one step","That the matrix becomes symmetric about its main diagonal","That the iterative method will converge to the true solution"],a:"e"},
 {p:44,q:"",m:1,k:"mcq",t:"vectors",s:String.raw`A vector can be viewed as:`,
  o:["A single scalar value without any directional component","None","A matrix that has exactly one row or exactly one column","A matrix where all non-diagonal elements are zero","A special type of matrix that is always square in shape"],a:"c"},
-{p:45,q:"",m:1,k:"mcq",t:"lu",s:String.raw`Cholesky decomposition applies to:`,
+{p:45,q:"",m:1,k:"mcq",t:"qr",s:String.raw`Cholesky decomposition applies to:`,
  o:["Only diagonal matrices with positive entries","None","Singular matrices whose determinant is zero","Symmetric positive definite matrices","Any square matrix regardless of its properties"],a:"d"},
 {p:46,q:"",m:1,k:"mcq",t:"vectors",s:String.raw`Which of the following best distinguishes a point from a vector?`,
  o:["A point has a directional component while a vector does not possess any direction","None","A vector has no magnitude associated with it whereas a point always has a magnitude","A point specifies a fixed location while a vector represents a displacement in position","A point has multiple components in space but a vector has only a single component"],a:"d"},

@@ -1,4 +1,4 @@
-/* midsem.js: exam-mode arithmetic and step-by-step solvers for the CSM 273 midsem.
+/* midsem.js: exam-mode arithmetic and step-by-step solvers for CSM 273 (first written for the midsem).
    Exam rules: answers to 4 decimal places, no fractions; a number with more than 4 decimal places is TRUNCATED
    (chopped); Gaussian elimination with partial pivoting on 5×5 systems; LU with the multipliers (m), the entries
    of L (l) and the unknowns; angles in radians.
@@ -184,7 +184,7 @@ var EXAM = (function () {
       { part: "m values (m = a/a, in the order they are computed)", items: mults.map(function (e) { return ["m_" + ix(e.i, e.k), f4(e.m), e.m]; }) },
       { part: "Unknowns (truncated working)", items: x.map(function (v, i) { return ["x_" + ix(i), f4(v), v]; }) },
       { part: "Exact solution, truncated (for comparison only)", items: res.xExactChop.map(function (v, i) { return ["x_" + ix(i), f4(v), v]; }), ref: true },
-      { part: "Determinant (not on the midsem; reference only)", items: [["\\det A\\ \\text{from pivots}", f4(res.detWork), res.detWork], ["\\det A\\ \\text{exact}", fstr(res.det), null]], ref: true }];
+      { part: "Determinant (for free; not marked here)", items: [["\\det A\\ \\text{from pivots}", f4(res.detWork), res.detWork], ["\\det A\\ \\text{exact}", fstr(res.det), null]], ref: true }];
     return res;
   }
 

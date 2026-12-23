@@ -15,7 +15,7 @@ CAT([
  o:["Inconsistent because it has no solution at all","Consistent and independent because there is a unique solution","Consistent and dependent because the solutions are non-unique","Homogeneous only if all constant terms are zero","None"],a:"c"},
 {p:89,q:"14",m:1,k:"mcq",t:"vectors",s:String.raw`A vector is best described as:`,
  o:["A point in a coordinate system that has a specific direction associated with it","A physical quantity that possesses only magnitude but not any specific direction in space","None","A scalar value that has been arbitrarily assigned a directional component","A quantity that requires both a magnitude and a direction for its complete description"],a:"e"},
-{p:90,q:"12",m:0,k:"part",t:"lu",g:"HT-Q12",s:String.raw`Again, solve for \(x\) in \(Hx=y\) by backward substitution and provide the answers in their respective spaces below: \(x_1,x_2,x_3,x_4\).`,
+{p:90,q:"12",m:0,k:"part",t:"qr",g:"HT-Q12",s:String.raw`Again, solve for \(x\) in \(Hx=y\) by backward substitution and provide the answers in their respective spaces below: \(x_1,x_2,x_3,x_4\).`,
  n:"Final part of a Cholesky question (\\(A=H^TH\\)). It was photographed in the same session (timestamp 10.05.19) as the “HT question” pages 309–310, which show the matrix. So this is most likely part 3 of that Question 12."},
 {p:99,q:"1",m:12,k:"calc",t:"lu",g:"E-Q1",s:String.raw`The following system of equations
 \[\begin{aligned}188x_1+2x_2-2x_3+4x_4&=-545\\4x_1+90x_2+8x_3-4x_4&=-565\\6x_1+x_2+101x_3-5x_4&=-753\\3x_1+4x_2-7x_3+196x_4&=-482\end{aligned}\]
@@ -82,7 +82,7 @@ can also be expressed as \(Ax=b\). Also, the matrix \(A\) can be decomposed as \
 {p:122,q:"21",m:1,k:"mcq",t:"eigen",s:String.raw`Eigenvectors are obtained by:`,
  o:["Solving the homogeneous system [blank]","Performing standard matrix multiplication","Finding the determinant of the matrix A","None",String.raw`Solving the equation \(Av=0\) for v`],a:"a",
  n:"The formula in option (a) did not render. It is \\((A-\\lambda I)v=0\\). Same question as page 41."},
-{p:123,q:"22",m:1,k:"mcq",t:"qr",s:String.raw`For a non-singular square matrix \(A\), the pseudo-inverse \(A^+\) equals:`,
+{p:123,q:"22",m:1,k:"mcq",t:"det",s:String.raw`For a non-singular square matrix \(A\), the pseudo-inverse \(A^+\) equals:`,
  o:[String.raw`\(A^2\)`,String.raw`\(A^{-1}\)`,"None",String.raw`\(A^T\)`,String.raw`\(A^TA\)`],a:"b"},
 {p:124,q:"23",m:1,k:"mcq",t:"det",s:String.raw`Which statement correctly describes a determinant?`,
  o:["None","It exists for all matrices","It is a vector quantity","It is equal to the trace of the matrix","It is always zero"],a:"a"},

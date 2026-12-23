@@ -20,6 +20,8 @@ header.top input{flex:1;min-width:0;max-width:520px;padding:8px 12px;border:1px 
 nav.side{width:var(--side);flex:none;border-right:1px solid var(--line);background:var(--panel);padding:12px 10px 40px;position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto}
 nav.side h3{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 8px 6px}
 nav.side a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;color:var(--ink)}
+nav.side a.sub{padding:4px 8px 4px 22px;font-size:.86rem;color:var(--muted)}
+nav.side a.sub.active{color:var(--accent)}
 nav.side a:hover{background:var(--accent-soft);text-decoration:none}
 nav.side a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
 nav.side .count{font-size:.75rem;color:var(--muted);white-space:nowrap}
@@ -83,8 +85,8 @@ dl.gloss dt{font-weight:700;margin-top:12px}dl.gloss dd{margin:2px 0 0 0}
 .pagegrid a.dup{opacity:.55}
 .kbd{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 mjx-container[display=true]{margin:.4em 0!important}
-/* midsem drills */
-.card.midsem{border-left:4px solid var(--accent)}
+/* exam drills */
+.card.prep{border-left:4px solid var(--accent)}
 .exam{border-top:1px dashed var(--line);padding-top:6px}
 .exctl label{display:inline-flex;gap:6px;align-items:center;font-size:.9rem}
 .exctl select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
@@ -123,7 +125,7 @@ h2.thq{scroll-margin-top:72px;margin-top:2rem;border-top:1px solid var(--line);p
 /* wide display maths (matrices next to row operations) scroll sideways on their own on narrow screens */
 .body mjx-container[display=true],.card mjx-container[display=true]{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
 @media (max-width:600px){table.formulas.stack tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}table.formulas.stack td{display:block;border:0;padding:2px 0}}
-/* midsem checklist */
+/* exam checklist */
 h2.ckq{margin-top:1.8rem}
 .ckstage{border-left:4px solid var(--line)}
 .ckstage.now{border-left-color:var(--accent)}
@@ -141,7 +143,8 @@ h2.ckq{margin-top:1.8rem}
 /* Build it step by step: one piece of the working per step; pieces added in the current step are highlighted */
 .wktabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
 .wksoon{opacity:.55;cursor:default}
-.wkgrp{align-self:center;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:7.5em}
+.wkfirst{display:inline-flex;gap:6px}
+.wkgrp{align-self:center;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-left:6px}
 .wkc.del{opacity:.35;text-decoration:line-through}
 .wkctl label{display:inline-flex;gap:6px;align-items:center;max-width:100%}
 .wkctl select{max-width:100%;min-width:0}

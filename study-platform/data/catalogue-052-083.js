@@ -20,14 +20,14 @@ what are the values of \(p,q,r,s,t,u,v,w,x,y,z_1,z_2\)?<br>Note: Choose an appro
  o:["An identity system where the matrix equals the identity","An inconsistent system that has no solution","A homogeneous system of linear equations in the variable v","A non-linear system of equations in the variable v","None"],a:"c",n:"Same question as page 7, with the options in a different order."},
 {p:60,q:"7",m:1,k:"mcq",t:"qr",s:String.raw`What is the structure of QR decomposition?`,
  o:["Q is triangular","R is identity always","Q is singular","R is orthogonal","None"],a:"e",n:"Same question as pages 3 and 35."},
-{p:63,q:"10",m:12,k:"calc",t:"lu",g:"C-Q10",s:String.raw`The following system of equations:
+{p:63,q:"10",m:12,k:"calc",t:"qr",g:"C-Q10",s:String.raw`The following system of equations:
 \[A=\begin{bmatrix}78&4&-2&-7\\4&33&1&8\\-2&1&99&-5\\-7&8&-5&11\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\\x_4\end{bmatrix}=\begin{bmatrix}4942\\2146\\1177\\2543\end{bmatrix}\]
 can also be expressed as \(Ax=b\). Also, the matrix \(A\) can be decomposed as \(A=H^TH\) where
 \[H^T=\begin{bmatrix}8.8318&0&0&0\\0.4529&h_{22}&0&0\\-0.2265&h_{32}&h_{33}&0\\-0.7926&h_{42}&h_{43}&h_{44}\end{bmatrix}\]`,
  n:"Part 1 of 4 (Cholesky decomposition)."},
-{p:61,q:"10",m:0,k:"part",t:"lu",g:"C-Q10",s:String.raw`Answer boxes: \(h_{22},h_{32},h_{33},h_{42},h_{43},h_{44}\).`,n:"Part 2 of 4."},
-{p:62,q:"10",m:0,k:"part",t:"lu",g:"C-Q10",s:String.raw`Given that \(y=[y_1\ y_2\ y_3\ y_4]^T\), solve for \(y\) in \(H^Ty=b\) by forward substitution and provide the answers in their respective spaces below: \(y_1,y_2,y_3,y_4\).`,n:"Part 3 of 4."},
-{p:67,q:"10",m:0,k:"part",t:"lu",g:"C-Q10",s:String.raw`Again, solve for \(x\) in \(Hx=y\) by backward substitution and provide the answers in their respective spaces below: \(x_1,x_2,x_3,x_4\).`,n:"Part 4 of 4."},
+{p:61,q:"10",m:0,k:"part",t:"qr",g:"C-Q10",s:String.raw`Answer boxes: \(h_{22},h_{32},h_{33},h_{42},h_{43},h_{44}\).`,n:"Part 2 of 4."},
+{p:62,q:"10",m:0,k:"part",t:"qr",g:"C-Q10",s:String.raw`Given that \(y=[y_1\ y_2\ y_3\ y_4]^T\), solve for \(y\) in \(H^Ty=b\) by forward substitution and provide the answers in their respective spaces below: \(y_1,y_2,y_3,y_4\).`,n:"Part 3 of 4."},
+{p:67,q:"10",m:0,k:"part",t:"qr",g:"C-Q10",s:String.raw`Again, solve for \(x\) in \(Hx=y\) by backward substitution and provide the answers in their respective spaces below: \(x_1,x_2,x_3,x_4\).`,n:"Part 4 of 4."},
 {p:64,q:"11",m:1,k:"mcq",t:"det",s:String.raw`The determinant of a triangular matrix is:`,
  o:["The product of the elements on the main diagonal","The sum of all the elements on the main diagonal","Always equal to zero regardless of the entries","None","The product of all the elements in any single row"],a:"a"},
 {p:65,q:"12",m:1,k:"mcq",t:"systems",s:String.raw`Which of the following is NOT an elementary row operation?`,

@@ -16,6 +16,23 @@
     return d;
   })();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  // The midsem and end-of-semester sections became one (2026-12-23). Two review stages were the same tests as earlier
+  // stages, so a pass on either counts; a mock paper started before the change cannot be rebuilt and is set aside.
+  (function () {
+    var ch = false;
+    [["e-lu4", "lu-p4"], ["e-qr3", "qr3"]].forEach(function (m) {
+      var o = S.ck && S.ck[m[0]], n = S.ck && S.ck[m[1]]; if (!o) return;
+      if (!n || (o.passed && !n.passed)) S.ck[m[1]] = o; delete S.ck[m[0]]; ch = true;
+    });
+    if (S.fmCur && S.fmCur.v !== 2) { S.fmPrev = S.fmCur; if (S.fmCur.state === "run") S.fmLost = S.fmCur.no; S.fmCur = null; S.fmNo = Math.max(S.fmNo || 1, S.fmPrev.no + 1); ch = true; }
+    if (ch) save();
+  })();
+  // The exam drills in the order the course was taught, and the topic each belongs to (data/topics.js).
+  var DRILLS = [], DRILL_TOPIC = {};
+  TOPICS.forEach(function (t) { t.drills.forEach(function (k) { DRILLS.push(k); DRILL_TOPIC[k] = t; }); });
+  // Other pages that belong to one topic.
+  var TOPIC_PAGES = { systems: [["#/theory/th-s1", "Lecturer's samples (Gaussian)"]], lu: [["#/theory/th-s3", "Lecturer's samples (LU)"], ["#/likely", "8 key objectives (LU)"]] };
+  function topicCrumb(t) { return '<a href="#/topic/' + t.id + '">' + t.order + ". " + esc(t.short) + "</a>"; }
 
   // ---------- helpers ----------
   function $(s, r) { return (r || document).querySelector(s); }
@@ -63,17 +80,17 @@
   // ---------- sidebar ----------
   function renderSide() {
     var r = location.hash || "#/";
-    function link(href, label, count) { return '<a href="' + href + '"' + (r === href ? ' class="active"' : "") + "><span>" + label + "</span>" + (count !== undefined ? '<span class="count">' + count + "</span>" : "") + "</a>"; }
+    function link(href, label, count, sub) { var c = [r === href ? "active" : "", sub ? "sub" : ""].filter(Boolean).join(" "); return '<a href="' + href + '"' + (c ? ' class="' + c + '"' : "") + "><span>" + label + "</span>" + (count !== undefined ? '<span class="count">' + count + "</span>" : "") + "</a>"; }
     var h = "<h3>Study</h3>" + link("#/", "Dashboard") + link("#/path", "Start here: learning path") + link("#/formulas", "Formula sheet") + link("#/glossary", "Glossary") +
       link("#/bookmarks", "Bookmarks", Object.keys(S.bm).length) + link("#/revisit", "Revisit list", Object.keys(S.rv).length) + link("#/progress", "Progress") + link("#/pages", "All 310 pages");
-    h += "<h3>Topics (in learning order)</h3>";
+    h += "<h3>Exam prep: the whole course</h3>" + link("#/checklist", "Checklist: one method at a time", ckPassed() + "/" + ENDSEM.checklist.stages.length) + link("#/guide", "Exam guide: rules and plan") + link("#/mock", "Mock paper") + link("#/build/gauss", "Build it step by step");
+    h += "<h3>Topics, in the order you were taught</h3>";
     TOPICS.forEach(function (t) {
       var ti = topicItems(t.id), d = ti.filter(function (it) { return S.done[it.id]; }).length;
-      h += link("#/topic/" + t.id, t.order + ". " + esc(t.name), d + "/" + ti.length);
+      h += link("#/topic/" + t.id, "<b>" + t.order + ". " + esc(t.short) + "</b>", d + "/" + ti.length);
+      t.drills.forEach(function (k) { h += link("#/drill/" + k, "Drill: " + esc(drillText(k).short), undefined, true); });
+      (TOPIC_PAGES[t.id] || []).forEach(function (x) { h += link(x[0], esc(x[1]), x[0] === "#/likely" && S.lk ? S.lk.best + "/" + MIDSEM.likely.items.length : undefined, true); });
     });
-    h += "<h3>End-of-semester prep</h3>" + link("#/fchecklist", "Checklist: one method at a time", ckPassed(ENDSEM.checklist) + "/" + ENDSEM.checklist.stages.length) + link("#/final", "End-of-sem guide: rules and plan") + link("#/fmock", "Mock end-of-sem paper") + link("#/build/det", "Build it step by step") +
-      FINAL_DRILLS.map(function (k) { return link("#/drill/" + k, ENDSEM.drills[k].short); }).join("");
-    h += "<h3>Midsem prep</h3>" + link("#/checklist", "Checklist: one algorithm at a time", ckPassed() + "/" + MIDSEM.checklist.stages.length) + link("#/likely", "8 likely objectives (LU)", S.lk ? S.lk.best + "/" + MIDSEM.likely.items.length : undefined) + link("#/build/gauss", "Build it step by step") + link("#/midsem", "Midsem guide: rules and plan") + link("#/theory", "Theory questions: how to solve them") + link("#/mock", "Mock midsem (timed paper)") + link("#/drill/gauss", "Gaussian elimination (5×5)") + link("#/drill/lu", "LU: m, l and unknowns") + link("#/drill/crout", "Crout (A = LU, uᵢᵢ = 1)") + link("#/drill/cholesky", "Cholesky (A = HᵀH)") + link("#/drill/qr", "Gram–Schmidt QR") + link("#/drill/angle", "Angle between vectors (rad)");
     $("#side").innerHTML = h;
   }
 
@@ -86,33 +103,35 @@
     var h = "<h1>CSM 273 · Linear and Numerical Algebra</h1><p class=\"muted\">Every question from the 310 past-paper pages (quizzes and mock exams), transcribed, solved, checked and explained step by step for beginners.</p>";
     var ti0 = TOPICS.map(function (t) { var x = topicItems(t.id); return { t: t, n: x.length, d: x.filter(function (it) { return S.done[it.id]; }).length }; });
     var nx0 = ti0.filter(function (x) { return x.d < x.n; })[0];
-    h += '<div class="card midsem"><b>' + (done ? "Carry on" : "Start here") + "</b>" + (nx0 ? '<div style="font-size:1.15rem;margin:4px 0">Topic ' + nx0.t.order + " of " + TOPICS.length + ": " + esc(nx0.t.name) + '</div><div class="small muted">' + nx0.t.summary + "</div>" + bar(nx0.d, nx0.n) + '<div class="small muted">' + nx0.d + " / " + nx0.n + ' questions understood. The next topic comes up here when you have ticked them all.</div><div class="toolbar"><a class="btn primary" href="#/topic/' + nx0.t.id + '">Open the lesson</a><a class="btn" href="#/path">See all ' + TOPICS.length + " topics in order</a></div>" : '<div class="small">You have understood every topic. Use the exam prep below.</div>') + "</div>";
+    h += '<div class="card prep"><b>' + (done ? "Carry on" : "Start here") + "</b>" + (nx0 ? '<div style="font-size:1.15rem;margin:4px 0">Topic ' + nx0.t.order + " of " + TOPICS.length + ": " + esc(nx0.t.name) + '</div><div class="small muted">' + nx0.t.summary + "</div>" + bar(nx0.d, nx0.n) + '<div class="small muted">' + nx0.d + " / " + nx0.n + ' questions understood. The next topic comes up here when you have ticked them all.</div><div class="toolbar"><a class="btn primary" href="#/topic/' + nx0.t.id + '">Open the lesson</a><a class="btn" href="#/path">See all ' + TOPICS.length + " topics in order</a></div>" : '<div class="small">You have understood every topic. Use the exam prep below.</div>') + "</div>";
+    h += '<div class="card prep"><b>Exam prep: the whole course</b> ' + rulePills("all") + '<div class="small"><b>The end-of-semester exam covers everything you were taught, from vectors to eigenvalues.</b> The format is not announced yet, so prepare for objective questions and for written computations. The checklist, the guide and the mock paper all follow the order of your notes.</div>' + bar(ckPassed(), ENDSEM.checklist.stages.length) + '<div class="small muted">' + ckPassed() + " / " + ENDSEM.checklist.stages.length + ' checklist stages passed</div><div class="toolbar"><a class="btn primary" href="#/checklist">Checklist</a><a class="btn" href="#/guide">Exam guide</a><a class="btn" href="#/mock">Mock paper</a><a class="btn" href="#/build/gauss">Build it step by step</a></div></div>';
     if (last) h += '<div class="note">Continue where you left off: <a href="' + itemHref(last) + '">' + esc(itemTitle(last, true)) + "</a></div>";
     h += '<div class="grid">' +
       '<div class="card"><div class="stat">' + (nm + nw) + ' <small>distinct questions</small></div><div class="small muted">' + nm + " multiple choice + " + nw + " worked problems, from 310 pages</div></div>" +
       '<div class="card"><div class="stat">' + done + " <small>/ " + (nm + nw) + ' understood</small></div>' + bar(done, nm + nw) + '<div class="small muted">Tick “Mark as understood” on each question</div></div>' +
       '<div class="card"><div class="stat">' + (nw - 1) + " <small>/ " + nw + ' worked lessons</small></div><div class="small muted">1 problem cannot be solved: its system is not visible in the photos</div></div>' +
       '<div class="card"><div class="stat">' + lessonsM + " <small>/ " + nm + ' MCQ lessons</small></div>' + bar(lessonsM, nm) + '<div class="small muted">Every MCQ already shows its verified answer; full lessons are added in batches</div></div></div>';
-    h += "<h2>Topics</h2>";
+    h += "<h2>Topics, in the order you were taught</h2>";
     TOPICS.forEach(function (t) {
       var ti = topicItems(t.id), d = ti.filter(function (it) { return S.done[it.id]; }).length, w = ti.filter(function (i) { return i.kind === "work"; }).length;
-      h += '<div class="card"><a href="#/topic/' + t.id + '"><b>' + t.order + ". " + esc(t.name) + "</b></a> " + (w ? '<span class="pill acc">' + w + " worked</span>" : "") + '<span class="pill">' + (ti.length - w) + " MCQ</span><div class=\"small muted\">" + t.summary + "</div>" + bar(d, ti.length) + '<div class="small muted">' + d + " / " + ti.length + " understood</div></div>";
+      h += '<div class="card"><a href="#/topic/' + t.id + '"><b>' + t.order + ". " + esc(t.name) + "</b></a> " + (w ? '<span class="pill acc">' + w + " worked</span>" : "") + '<span class="pill">' + (ti.length - w) + " MCQ</span><div class=\"small muted\">" + t.summary + "</div>" + bar(d, ti.length) + '<div class="small muted">' + d + " / " + ti.length + " understood</div>" + topicTools(t) + "</div>";
     });
-    h += "<h2>Exam prep, once you know the topics</h2>";
-    h += '<div class="card midsem"><b>End-of-semester prep</b> ' + rulePills("end") + '<div class="small"><b>Whole course; the format is not announced yet</b>, so these pages prepare you for both objective questions and written computations. New since the midsem: determinants (cofactors, properties, Cramer\'s rule, the adjoint inverse, the pseudoinverse), iterative methods (Jacobi, Gauss–Seidel, SOR) and eigenvalues (2×2, 3×3 and the past papers\' 4×4 question). The same rules as the midsem: 4 d.p., truncated.</div>' +
-      '<div class="toolbar"><a class="btn primary" href="#/fchecklist">Checklist</a><a class="btn primary" href="#/final">End-of-sem guide</a><a class="btn primary" href="#/fmock">Mock end-of-sem paper</a><a class="btn primary" href="#/build/det">Build it step by step</a>' + FINAL_DRILLS.map(function (k) { return '<a class="btn" href="#/drill/' + k + '">' + esc(ENDSEM.drills[k].short) + "</a>"; }).join("") + "</div></div>";
-    h += '<div class="card midsem"><b>Midsem prep</b> ' + rulePills() + '<div class="small"><b>Format: 8 objectives + 2 theory questions × 12 marks.</b> Gaussian elimination (naive, or with partial pivoting) on 5×5 systems, LU with m values, l values and unknowns, and angles in radians. The theory-questions page works through your lecturer\'s sample questions in his notation. Every formula is derived, every procedure is written out step by step, and the timed drills check your answers.</div>' +
-      '<div class="toolbar"><a class="btn primary" href="#/checklist">Checklist</a><a class="btn primary" href="#/likely">8 likely objectives</a><a class="btn primary" href="#/build/gauss">Build it step by step</a><a class="btn primary" href="#/midsem">Midsem guide</a><a class="btn primary" href="#/theory">Theory questions</a><a class="btn primary" href="#/mock">Mock midsem</a><a class="btn" href="#/drill/gauss">Gaussian elimination</a><a class="btn" href="#/drill/lu">LU: m, l, unknowns</a><a class="btn" href="#/drill/crout">Crout</a><a class="btn" href="#/drill/cholesky">Cholesky</a><a class="btn" href="#/drill/qr">Gram–Schmidt QR</a><a class="btn" href="#/drill/angle">Angle (rad)</a></div></div>';
-    h += '<h3>Where the marks are</h3><div class="card">A mock exam has 25 questions. About 19 are 1-mark multiple-choice questions. About 6 are computations worth 11–13 marks each: an LU factorisation (Doolittle, Crout or Cholesky), PLU, QR, Jacobi or Gauss–Seidel, and a 4×4 eigenvalue problem. <b>The computations carry roughly three-quarters of the marks</b>, and the same six types come back every time with new numbers. Master the worked problems first, then sweep the MCQs topic by topic.</div>';
+    h += '<h2>Where the marks are</h2><div class="card">A mock exam has 25 questions. About 19 are 1-mark multiple-choice questions. About 6 are computations worth 11–13 marks each: an LU factorisation (Doolittle, Crout or Cholesky), PLU, QR, Jacobi or Gauss–Seidel, and a 4×4 eigenvalue problem. <b>The computations carry roughly three-quarters of the marks</b>, and the same six types come back every time with new numbers. Master the worked problems first, then sweep the MCQs topic by topic.</div>';
     return h;
   }
 
+  // Buttons to a topic's drills and other pages (dashboard, learning path).
+  function topicTools(t) {
+    var b = t.drills.map(function (k) { return '<a class="btn" href="#/drill/' + k + '">' + esc(drillText(k).short) + "</a>"; }).concat((TOPIC_PAGES[t.id] || []).map(function (x) { return '<a class="btn" href="' + x[0] + '">' + esc(x[1]) + "</a>"; }));
+    return b.length ? '<div class="toolbar">' + b.join("") + "</div>" : "";
+  }
+
   function viewPath() {
-    var h = "<h1>Start here: the learning path</h1><p>Each topic builds on the ones before it. If a lesson uses an idea you do not know, its “What you need first” section links back to the topic that teaches it.</p>";
+    var h = "<h1>Start here: the learning path</h1><p>The nine topics are in the order you were taught them, and each one builds on the ones before it. If a lesson uses an idea you do not know, its “What you need first” section links back to the topic that teaches it.</p>";
     TOPICS.forEach(function (t) {
       h += '<div class="card"><b>' + t.order + '. <a href="#/topic/' + t.id + '">' + esc(t.name) + "</a></b>" +
         (t.prereq.length ? ' <span class="small muted">needs: ' + t.prereq.map(function (p) { return '<a href="#/topic/' + p + '">' + esc(TOP[p].short) + "</a>"; }).join(", ") + "</span>" : ' <span class="small muted">no prerequisites</span>') +
-        '<div class="small">' + t.summary + "</div></div>";
+        '<div class="small">' + t.summary + "</div>" + topicTools(t) + "</div>";
     });
     h += '<h2>How to use each question page</h2><ol><li>Read the question and try it yourself first. For MCQs, click an option to see if you were right.</li><li>Open “Understand the question” and “What you need first” if you were unsure.</li><li>Follow the step-by-step solution. On worked problems, use <b>Step-through mode</b> to reveal one step at a time and predict each step before you see it.</li><li>Do the practice question without looking, then check the hidden solution.</li><li>Tick “Mark as understood”, or add the question to your revisit list.</li></ol>';
     return h;
@@ -123,15 +142,15 @@
     var ti = topicItems(id), w = ti.filter(function (i) { return i.kind === "work"; }), m = ti.filter(function (i) { return i.kind === "mcq"; });
     var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Topic ' + t.order + "</div><h1>" + esc(t.name) + "</h1><p class=\"muted\">" + t.summary + "</p>";
     if (t.prereq.length) h += '<div class="note"><b>What you need first:</b> ' + t.prereq.map(function (p) { return '<a href="#/topic/' + p + '">' + esc(TOP[p].name) + "</a>"; }).join(", ") + "</div>";
-    var dks = { systems: ["gauss"], lu: ["lu", "crout", "cholesky"], qr: ["qr"], vectors: ["angle"] }[id];
-    if (dks) h += '<div class="note"><b>Timed drills with the midsem rules</b> (4 d.p., truncated, new numbers each time): ' + dks.map(function (dk) { return '<a href="#/drill/' + dk + '">' + esc(MIDSEM.drills[dk].name) + "</a>"; }).join("; ") + ".</div>";
+    if (t.drills.length) h += '<div class="note"><b>Drills for this topic</b> (exam rules: 4 d.p., truncated; new numbers each time):<ul>' + t.drills.map(function (k) { return '<li><a href="#/drill/' + k + '">' + esc(drillText(k).name) + "</a>" + (WALK.KINDS[k] ? ' · <a href="#/build/' + k + '">build it step by step</a>' : "") + "</li>"; }).join("") +
+      (TOPIC_PAGES[id] || []).map(function (x) { return '<li><a href="' + x[0] + '">' + esc(x[1]) + "</a></li>"; }).join("") + "</ul></div>";
     h += sec("Lesson: " + esc(t.name), t.body, true);
     if (t.formulas && t.formulas.length) h += sec("Key formulas and rules", formulaTable(t.formulas), true);
     if (t.mistakes && t.mistakes.length) h += sec("Common mistakes", "<ul>" + t.mistakes.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>", false);
     if (w.length) h += "<h2>Worked problems (" + w.length + ")</h2>" + itemList(w);
     h += "<h2>Multiple-choice questions (" + m.length + ")</h2>" + itemList(m);
     var pv = TOPICS[t.order - 2], nx = TOPICS[t.order];
-    h += '<div class="navrow">' + (pv ? '<a class="btn" href="#/topic/' + pv.id + '">← ' + pv.order + ". " + esc(pv.short) + "</a>" : "<span></span>") + (nx ? '<a class="btn primary" href="#/topic/' + nx.id + '">Next topic: ' + nx.order + ". " + esc(nx.short) + " →</a>" : '<a class="btn primary" href="#/fchecklist">All topics read: end-of-semester checklist →</a>') + "</div>";
+    h += '<div class="navrow">' + (pv ? '<a class="btn" href="#/topic/' + pv.id + '">← ' + pv.order + ". " + esc(pv.short) + "</a>" : "<span></span>") + (nx ? '<a class="btn primary" href="#/topic/' + nx.id + '">Next topic: ' + nx.order + ". " + esc(nx.short) + " →</a>" : '<a class="btn primary" href="#/checklist">All topics read: exam checklist →</a>') + "</div>";
     return h;
   }
   function itemList(list) {
@@ -221,8 +240,8 @@
       h += sourceImages(it.pages, false) + navRow(it);
       return h;
     }
-    var dw = P && { doolittle: "lu", plu: "lu", crout: "crout", cholesky: "cholesky", qr: "qr" }[P.type];
-    if (dw) h += '<div class="note"><b>Timed drill:</b> <a href="#/drill/' + dw + '">' + esc(MIDSEM.drills[dw].name) + "</a>, with new numbers each time and every written number truncated to 4 d.p." + (dw === "lu" ? (P.type === "plu" ? " (choose Version: with partial pivoting)" : " (choose Version: without pivoting for Doolittle)") : "") + ".</div>";
+    var dw = P && { doolittle: "lu", plu: "lu", crout: "crout", cholesky: "cholesky", qr: "qr", jacobi: "jacobi", gs: "gs", eigen: "eig4" }[P.type];
+    if (dw) h += '<div class="note"><b>Timed drill:</b> <a href="#/drill/' + dw + '">' + esc(drillText(dw).name) + "</a>, with new numbers each time and every written number truncated to 4 d.p." + (dw === "lu" ? (P.type === "plu" ? " (choose Version: with partial pivoting)" : " (choose Version: without pivoting for Doolittle)") : "") + ".</div>";
     var sol = NM.solve(P);
     h += methodSections(M, P, sol);
     h += sec("Practice: the same kind of question with fresh numbers", '<div id="practice" data-type="' + P.type + '" data-seed="' + (seedOf(pid) % 997) + '"></div>', false);
@@ -277,26 +296,33 @@
     typeset(box);
   }
 
-  // ----- midsem: guide, drills, timer, answer checker (numbers from midsem.js, text from data/midsem-content.js) -----
+  // ----- exam prep: guide, drills, timer, answer checker (numbers from midsem.js and final.js, text from data/midsem-content.js and data/endsem-content.js) -----
   var FORMULA_DRILLS = { crout: 1, cholesky: 1, qr: 1 };
-  // End-of-semester methods (final.js, text in data/endsem-content.js) share the drill, checker, checklist and mock code.
-  var FINAL_DRILLS = ["det", "cramer", "inverse", "pinv", "jacobi", "gs", "sor", "eig2", "eig3", "eig4"];
   function isFinal(kind) { return typeof FINAL !== "undefined" && !!FINAL.KINDS[kind]; }
   function engine(kind) { return isFinal(kind) ? FINAL : EXAM; }
   function drillText(kind) { return MIDSEM.drills[kind] || (typeof ENDSEM !== "undefined" && ENDSEM.drills[kind]); }
   function drillSizes(kind) { return isFinal(kind) ? FINAL.SIZES[kind] : kind === "angle" ? [2, 3, 4, 5] : kind === "qr" ? [3, 4] : [3, 4, 5]; }
   function sizeLabel(kind, s, piv) { return kind === "angle" ? s + " components" : kind === "pinv" ? (piv ? s + "×2 (tall)" : "2×" + s + " (wide)") : s + "×" + s; }
-  function rulePills(kind) { return (kind === "end" || isFinal(kind) ? ["4 d.p.", "truncate, never round", "whole numbers stay exact", "divide once, at the end"] : FORMULA_DRILLS[kind] ? ["4 d.p.", "truncate, never round", "square roots truncated too"] : ["4 d.p.", "truncate, never round", "partial pivoting", "5×5", "radians"]).map(function (p) { return '<span class="pill acc">' + p + "</span>"; }).join(""); }
-  function viewMidsem() {
-    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Midsem</div><h1>Midsem guide: rules and plan of attack</h1><div>' + rulePills() + "</div>" +
-      '<p class="muted">The midsem format as you described it, turned into exact working rules. Every midsem drill on this site follows these rules.</p>' +
-      '<div class="note"><b>Starting from zero?</b> Follow the <a href="#/checklist">midsem checklist</a>: naive Gaussian elimination first, then partial pivoting, then LU and Gram–Schmidt. Passing a stage opens the next, and you can open any stage early.</div>' +
-      '<div class="note"><b>Section A.</b> Learn the <a href="#/likely">8 likely objectives on LU</a> (answer sheet and a quiz).</div>';
-    MIDSEM.guide.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
-    return h;
+  function rulePills(kind) {
+    var p = kind === "all" ? ["4 d.p.", "truncate, never round", "whole numbers stay exact", "angles in radians"] : isFinal(kind) ? ["4 d.p.", "truncate, never round", "whole numbers stay exact", "divide once, at the end"] :
+      FORMULA_DRILLS[kind] ? ["4 d.p.", "truncate, never round", "square roots truncated too"] : kind === "angle" ? ["4 d.p.", "truncate, never round", "radians"] : ["4 d.p.", "truncate, never round", "with or without partial pivoting", "up to 5×5"];
+    return p.map(function (x) { return '<span class="pill acc">' + x + "</span>"; }).join("");
   }
-  // The lecturer's sample theory questions: his working (transcribed in data/midsem-content.js) next to the full
-  // working under the midsem rules, generated here by midsem.js from the same A and b.
+  // The nine topics with their drills and checklist stages, in the order they were taught (first section of the guide).
+  function courseTable() {
+    return '<table class="formulas stack"><tr><td><b>Topic</b></td><td><b>What it covers, and its drills</b></td></tr>' + TOPICS.map(function (t) {
+      var links = t.drills.map(function (k) { return '<a href="#/drill/' + k + '">' + esc(drillText(k).short) + "</a>"; }).concat((TOPIC_PAGES[t.id] || []).map(function (x) { return '<a href="' + x[0] + '">' + esc(x[1]) + "</a>"; }));
+      return '<tr><td><b><a href="#/topic/' + t.id + '">' + t.order + ". " + esc(t.short) + "</a></b></td><td>" + t.summary + (links.length ? '<div class="small">Practise: ' + links.join(" · ") + "</div>" : '<div class="small muted">No computation to drill: answer its objective questions.</div>') + "</td></tr>";
+    }).join("") + "</table>";
+  }
+  function viewGuide() {
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Exam guide</div><h1>Exam guide: rules and plan</h1><div>' + rulePills("all") + "</div>" +
+      '<div class="note"><b>Where to start:</b> the <a href="#/checklist">checklist</a> takes you through every method in the order you were taught, with a test on new numbers at each stage. Put it together under time with the <a href="#/mock">mock paper</a>.</div>';
+    ENDSEM.guide.forEach(function (x) { h += sec(x[0], x[1].replace("[[course]]", courseTable), !!x[2]); });
+    return h + '<div class="navrow"><a class="btn" href="#/">← Dashboard</a><a class="btn primary" href="#/checklist">Checklist →</a></div>';
+  }
+  // The lecturer's sample questions: his working (transcribed in data/midsem-content.js) next to the full
+  // working under the exam rules, generated here by midsem.js from the same A and b.
   function sysTex(A, b) {
     return "\\begin{aligned}" + A.map(function (row, i) {
       var s = "";
@@ -310,7 +336,7 @@
   }
   function viewTheory() {
     var T = MIDSEM.theory;
-    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › Theory questions</div><h1>' + esc(T.name) + "</h1><div>" + rulePills() + "</div>" + T.intro +
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › ' + topicCrumb(TOP.systems) + " · " + topicCrumb(TOP.lu) + ' › Lecturer\'s samples</div><h1>' + esc(T.name) + "</h1><div>" + rulePills("gauss") + "</div>" + T.intro +
       '<div class="toolbar">' + T.samples.map(function (X) { return '<button class="btn" data-act="goto" data-id="' + X.id + '">' + esc(X.title.split(":")[0]) + "</button>"; }).join("") + "</div>";
     T.before.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
     T.samples.forEach(function (X) {
@@ -319,38 +345,31 @@
         (WALK.KINDS[X.kind] ? '<div class="toolbar"><a class="btn primary" href="#/build/' + X.kind + "/" + X.id + '">Build it step by step</a></div>' : "") + "</div>";
       h += sec("The recipe (works for any size)", X.recipe, true);
       h += sec("How your lecturer wrote it", X.lecturer, true);
-      h += sec("The full working under the midsem rules (4 d.p., truncated)", '<div class="toolbar"><button class="btn" data-act="stepmode">Step-through mode (reveal one step at a time)</button><button class="btn" data-act="nextstep" hidden>Reveal next step</button></div><div class="steps">' + stepsHtml(sol.steps) + "</div><h3>Final answers</h3>" + exAnswers(sol), false);
+      h += sec("The full working under the exam rules (4 d.p., truncated)", '<div class="toolbar"><button class="btn" data-act="stepmode">Step-through mode (reveal one step at a time)</button><button class="btn" data-act="nextstep" hidden>Reveal next step</button></div><div class="steps">' + stepsHtml(sol.steps) + "</div><h3>Final answers</h3>" + exAnswers(sol), false);
       h += sec("His working and yours: what differs", X.compare, true);
     });
     T.after.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
-    return h + '<div class="navrow"><a class="btn" href="#/midsem">← Midsem guide</a><a class="btn primary" href="#/drill/gauss">' + esc(MIDSEM.drills.gauss.short) + " →</a></div>";
+    return h + '<div class="navrow"><a class="btn" href="#/drill/gauss">' + esc(drillText("gauss").short) + '</a><a class="btn primary" href="#/drill/lu">' + esc(drillText("lu").short) + " →</a></div>";
   }
-  var DRILLS = ["gauss", "lu", "crout", "cholesky", "qr", "angle"];
   function viewDrill(kind) {
     var D = drillText(kind); if (!D) return "<h1>Not found</h1>";
-    var fin = isFinal(kind), st = S.ex[kind] || {}, n = st.n || D.n || (kind === "angle" ? 3 : 5), piv = st.piv === undefined ? "1" : st.piv, seed = st.seed || 2;
+    var T = DRILL_TOPIC[kind], st = S.ex[kind] || {}, n = st.n || D.n || (kind === "angle" ? 3 : 5), piv = st.piv === undefined ? "1" : st.piv, seed = st.seed || 2;
     if (drillSizes(kind).indexOf(n) < 0) n = D.n || 5;
-    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › ' + (fin ? '<a href="#/final">End of semester</a>' : '<a href="#/midsem">Midsem</a>') + " › " + esc(D.short) + "</div><h1>" + esc(D.name) + "</h1><div>" + rulePills(kind) + "</div><p>" + esc(D.intro) + "</p>";
-    if (FORMULA_DRILLS[kind]) h += '<div class="note">Your midsem notes list Gaussian elimination and LU by elimination. This method comes from the past papers; it is drilled here with the same rule: every written number truncated to 4 d.p.</div>';
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › ' + topicCrumb(T) + " › " + esc(D.short) + "</div><h1>" + esc(D.name) + "</h1><div>" + rulePills(kind) + "</div><p>" + esc(D.intro) + "</p>";
     if (typeof WALK !== "undefined" && WALK.KINDS[kind]) h += '<div class="toolbar"><a class="btn primary" href="#/build/' + kind + '">Build it step by step</a><span class="small muted">one piece of the working per step, think first</span></div>';
     D.sections.forEach(function (s) { h += sec(s[0], s[1], !!s[2]); });
     h += sec("5. Worked example: every step written out", exBox(kind, "example", n, piv, 1), true, "s-example");
     h += sec("6. Timed drill: new numbers, check your answers", exBox(kind, "drill", n, piv, seed), true, "s-drill");
-    if (fin) {
-      var fi = FINAL_DRILLS.indexOf(kind), fnx = FINAL_DRILLS[fi + 1];
-      return h + '<div class="navrow"><a class="btn" href="#/final">← End-of-semester guide</a>' + (fnx ? '<a class="btn primary" href="#/drill/' + fnx + '">' + esc(drillText(fnx).short) + " →</a>" : '<a class="btn primary" href="#/fmock">End-of-semester mock →</a>') + "</div>";
-    }
-    var i = DRILLS.indexOf(kind), nx = DRILLS[i + 1];
-    return h + '<div class="navrow"><a class="btn" href="#/midsem">← Midsem guide</a>' + (nx ? '<a class="btn primary" href="#/drill/' + nx + '">' + esc(MIDSEM.drills[nx].short) + " →</a>" : '<a class="btn primary" href="#/mock">Mock midsem →</a>') + "</div>";
+    var nx = DRILLS[DRILLS.indexOf(kind) + 1];
+    return h + '<div class="navrow"><a class="btn" href="#/topic/' + T.id + '">← ' + T.order + ". " + esc(T.short) + "</a>" + (nx ? '<a class="btn primary" href="#/drill/' + nx + '">' + (DRILL_TOPIC[nx] !== T ? "Topic " + DRILL_TOPIC[nx].order + ": " : "") + esc(drillText(nx).short) + " →</a>" : '<a class="btn primary" href="#/mock">Mock paper →</a>') + "</div>";
   }
-  // ---------- midsem checklist: one algorithm at a time; passing a stage unlocks the next ----------
+  // ---------- checklist: one method at a time, in the order of the topics; passing a stage unlocks the next ----------
   // State: S.ck[stageId] = { seed, tries, graded (the seed already marked), passed (date), ms }
   var CK_SEED = 301;
   function ckGet(id) { S.ck = S.ck || {}; return S.ck[id] || {}; }
   function ckSet(id, x) { S.ck = S.ck || {}; S.ck[id] = x; save(); }
-  function ckList(id) { return typeof ENDSEM !== "undefined" && ENDSEM.checklist.stages.some(function (s) { return s.id === id; }) ? ENDSEM.checklist : MIDSEM.checklist; }
-  function ckCurrent(C) { var st = (C || MIDSEM.checklist).stages; for (var i = 0; i < st.length; i++) if (!ckGet(st[i].id).passed) return i; return st.length; }
-  function ckPassed(C) { return (C || MIDSEM.checklist).stages.filter(function (s) { return ckGet(s.id).passed; }).length; }
+  function ckCurrent() { var st = ENDSEM.checklist.stages; for (var i = 0; i < st.length; i++) if (!ckGet(st[i].id).passed) return i; return st.length; }
+  function ckPassed() { return ENDSEM.checklist.stages.filter(function (s) { return ckGet(s.id).passed; }).length; }
   function ckPiv(s) { return ((s.kind === "gauss" || s.kind === "lu") && !s.piv) || (s.kind === "pinv" && s.piv === false) ? "0" : "1"; }
   function ckLearn(s) {
     return s.learn.map(function (l) {
@@ -358,15 +377,15 @@
       return '<a class="btn" href="' + l[0] + '"' + (dk ? ' data-ckset="' + dk[1] + "," + s.n + "," + ckPiv(s) + '"' : "") + ">" + esc(l[1]) + "</a>";
     }).join("");
   }
-  // ---------- 8 likely objectives (LU): answer sheet with a cover, and a quiz that shuffles questions and options ----------
+  // ---------- 8 key objectives (LU): answer sheet with a cover, and a quiz that shuffles questions and options ----------
   var LK = null;
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function lkNew() { var it = MIDSEM.likely.items; LK = { order: shuffle(it.map(function (_, i) { return i; })), opts: it.map(function (x) { return shuffle([x.a].concat(x.o)); }), ans: {}, pick: {}, saved: false }; }
-  function lkPages(x) { return x.pages.length ? "In the past papers: " + x.pages.map(function (p) { return '<a href="#/q/' + p + '">page ' + p + "</a>"; }).join(", ") + "." : "Not in the 310 past-paper pages: it is one of the questions you heard will come."; }
+  function lkPages(x) { return x.pages.length ? "In the past papers: " + x.pages.map(function (p) { return '<a href="#/q/' + p + '">page ' + p + "</a>"; }).join(", ") + "." : "Not in the 310 past-paper pages."; }
   function viewLikely() {
     var L = MIDSEM.likely, lk = S.lk || {};
     lkNew();
-    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › Likely objectives</div><h1>8 likely objectives: LU</h1><p>' + esc(L.intro) + "</p>" +
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › ' + topicCrumb(TOP.lu) + ' › 8 key objectives</div><h1>8 key objectives: LU</h1><p>' + esc(L.intro) + "</p>" +
       (lk.runs ? '<div class="card"><b>Best quiz score: ' + lk.best + " of " + L.items.length + "</b> · last " + lk.last + " of " + L.items.length + " · " + lk.runs + (lk.runs === 1 ? " quiz" : " quizzes") + " taken</div>" : "") +
       '<div class="card"><h2>Five lines that answer all eight</h2><ul>' + L.hooks.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul><p class="small muted">' + L.note + "</p></div>" +
       '<h2>The answers</h2><div class="toolbar"><button class="btn" data-act="lkcover">Cover the answers</button><span class="small muted">Covered answers show when you tap them.</span></div><div id="lklist">' +
@@ -402,14 +421,15 @@
     var first = WALK.sources(kind)[0], dn = drillText(kind) && drillText(kind).n;
     return S.wk[kind] || (S.wk[kind] = { src: first ? first.id : "rand", n: D.sizes.indexOf(dn) >= 0 ? dn : D.sizes[0], piv: kind === "gauss" || kind === "pinv", seed: 1 });
   }
-  var WK_TABS = [["Midsem", [["gauss", "Gaussian"], ["lu", "LU"], ["crout", "Crout"], ["cholesky", "Cholesky"], ["qr", "Gram–Schmidt"]]],
-    ["End of semester", [["det", "Determinant"], ["cramer", "Cramer"], ["inverse", "Inverse"], ["pinv", "Pseudoinverse"], ["jacobi", "Jacobi"], ["gs", "Gauss–Seidel"], ["sor", "SOR"], ["eig2", "Eigen 2×2"], ["eig3", "Eigen 3×3"], ["eig4", "Eigen 4×4"]]]];
+  var WK_NAMES = { gauss: "Gaussian", lu: "LU", crout: "Crout", det: "Determinant", cramer: "Cramer", inverse: "Inverse", pinv: "Pseudoinverse", cholesky: "Cholesky", qr: "Gram–Schmidt", jacobi: "Jacobi", gs: "Gauss–Seidel", sor: "SOR", eig2: "Eigen 2×2", eig3: "Eigen 3×3", eig4: "Eigen 4×4" };
   function wkTabs(kind) {
-    return WK_TABS.map(function (grp) {
-      return '<div class="wktabs"><span class="wkgrp">' + grp[0] + "</span>" + grp[1].map(function (a) {
-        return WALK.KINDS[a[0]] ? '<a class="btn' + (a[0] === kind ? " primary" : "") + '" href="#/build/' + a[0] + '">' + a[1] + "</a>" : '<span class="btn wksoon" title="Being built">' + a[1] + " (coming)</span>";
-      }).join("") + "</div>";
-    }).join("");
+    return '<div class="wktabs">' + TOPICS.map(function (t) {
+      var ks = t.drills.filter(function (k) { return WALK.KINDS[k]; }); if (!ks.length) return "";
+      return ks.map(function (k, i) {
+        var a = '<a class="btn' + (k === kind ? " primary" : "") + '" href="#/build/' + k + '">' + WK_NAMES[k] + "</a>";
+        return i ? a : '<span class="wkfirst"><span class="wkgrp" title="Topic ' + t.order + ": " + esc(t.short) + '">' + t.order + "</span>" + a + "</span>";   // the topic number stays with its first button
+      }).join("");
+    }).join("") + '</div><p class="small muted">In the order you were taught; the small numbers are the topics.</p>';
   }
   function wkQuestion(kind, P) {
     return esc(P.sample ? P.sample.q : WALK.KINDS[kind].ask(P));
@@ -422,7 +442,7 @@
     var P = WALK.problem(kind, set), res = D.build(P), sig = [set.src, set.n, set.piv, set.seed].join("|");
     WK.cur = { kind: kind, res: res, P: P };
     if (!WK.pos[kind] || WK.pos[kind].sig !== sig) WK.pos[kind] = { k: 0, rev: false, sig: sig };
-    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › ' + (D.final ? '<a href="#/final">End of semester</a>' : '<a href="#/theory">Theory questions</a>') + " › Build it step by step</div><h1>Build it step by step: " + esc(D.name) + "</h1>" + wkTabs(kind) +
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › ' + topicCrumb(DRILL_TOPIC[kind]) + " › Build it step by step</div><h1>Build it step by step: " + esc(D.name) + "</h1>" + wkTabs(kind) +
       '<p>Each step asks you to <b>think first</b>: work it out on paper, then press <b>Show this step</b>. The piece it adds appears in the working, highlighted, and <b>Next step →</b> moves on. The arrow keys work too (→ show or next, ← back).</p>' +
       '<div class="toolbar wkctl"><label>Numbers <select data-wk="src">' + samples.map(function (X) { return '<option value="' + X.id + '"' + (set.src === X.id ? " selected" : "") + ">" + esc(X.title) + "</option>"; }).join("") +
       '<option value="rand"' + (set.src === "rand" ? " selected" : "") + ">Random numbers</option></select></label>" +
@@ -486,14 +506,17 @@
     else if (a === "wkgo") { pos.k = i; pos.rev = false; }
     wkRender();
   }
-  function viewChecklist(C) {
-    C = C || MIDSEM.checklist; var end = C !== MIDSEM.checklist;
-    var st = C.stages, cur = ckCurrent(C), np = ckPassed(C), lastQ = "";
-    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › ' + (end ? '<a href="#/final">End of semester</a>' : '<a href="#/midsem">Midsem</a>') + " › Checklist</div><h1>" + (end ? "End-of-semester checklist: one method at a time" : "Midsem checklist: one algorithm at a time") + "</h1><div>" + rulePills(end ? "end" : undefined) + "</div><p>" + esc(C.intro) + "</p>" +
-      '<div class="card"><b>' + np + " of " + st.length + " stages passed</b>" + bar(np, st.length) + "</div>";
-    h += sec("How each stage works", C.rules || MIDSEM.checklist.rules, cur === 0 && !ckGet(st[0].id).tries);
-    st.forEach(function (s, i) {
-      if (s.q !== lastQ) { h += '<h2 class="ckq">' + esc(C.parts[s.q]) + "</h2>"; lastQ = s.q; }
+  function viewChecklist() {
+    var C = ENDSEM.checklist, st = C.stages, cur = ckCurrent(), np = ckPassed();
+    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › Checklist</div><h1>Exam checklist: one method at a time</h1><div>' + rulePills("all") + "</div><p>" + esc(C.intro) + "</p>" +
+      '<div class="card"><b>' + np + " of " + st.length + " stages passed</b>" + bar(np, st.length) + (cur > 0 && cur < st.length ? '<div class="toolbar"><button class="btn primary" data-act="goto" data-id="ck-' + st[cur].id + '">Go to your stage: ' + (cur + 1) + ". " + esc(st[cur].title) + "</button></div>" : "") + "</div>";
+    h += sec("How each stage works", C.rules, cur === 0 && !ckGet(st[0].id).tries);
+    TOPICS.forEach(function (T) {
+      var mine = st.filter(function (s) { return s.q === T.id; });
+      h += '<h2 class="ckq">' + T.order + ". " + esc(T.short) + '</h2><p class="small muted">' + (mine.length ? "" : "No computation to test here: ") + '<a href="#/topic/' + T.id + '">' + (mine.length ? "Lesson and " : "read the lesson and answer its ") + topicItems(T.id).length + " past-paper questions</a></p>";
+      mine.forEach(function (s) { stage(s, st.indexOf(s)); });
+    });
+    function stage(s, i) {
       // A stage is open when it is the first one not passed, when the stage before it is passed, or when you opened it early.
       var x = ckGet(s.id), state = x.passed ? "done" : (i === cur || x.open || (i > 0 && ckGet(st[i - 1].id).passed)) ? "now" : "locked";
       h += '<div class="card ckstage ' + state + '" id="ck-' + s.id + '"><div class="ckhead"><span class="cknum">' + (x.passed ? "✓" : i + 1) + "</span><b>" + esc(s.title) + "</b>" +
@@ -506,9 +529,9 @@
           '<h3>Stage test</h3><div class="exam" data-kind="' + s.kind + '" data-mode="test" data-stage="' + s.id + '" data-n="' + s.n + '" data-piv="' + ckPiv(s) + '" data-seed="' + (x.seed || S.ckBase || CK_SEED) + '"></div>';
       }
       h += "</div>";
-    });
-    if (cur === st.length) h += '<div class="feedback ok">Every stage passed. Now put it together under time: ' + (end ? '<a href="#/fmock">take an end-of-semester mock</a>' : '<a href="#/mock">take a mock midsem</a>') + ".</div>";
-    return h + '<div class="toolbar"><button class="btn" data-act="ckreset" data-which="' + (end ? "end" : "mid") + '">Start the checklist again from stage 1</button></div>';
+    }
+    if (cur === st.length) h += '<div class="feedback ok">Every stage passed. Now put it together under time: <a href="#/mock">take a mock paper</a>.</div>';
+    return h + '<div class="toolbar"><button class="btn" data-act="ckreset">Start the checklist again from stage 1</button></div>';
   }
   function solDetails(sol, open) { return '<details class="sub"' + (open ? " open" : "") + '><summary>Show the full solution</summary><div class="steps">' + stepsHtml(sol.steps) + "</div><h3>Final answers</h3>" + exAnswers(sol) + "</details>"; }
   function ckSubmit(bx) {
@@ -520,11 +543,12 @@
     var r = checkExam(bx), bad = r.tot - r.ok - r.near;
     if (!counted) { fb.insertAdjacentHTML("beforeend", '<div class="small">Practice only: this set of numbers was already marked. Take new numbers for an attempt that counts.</div>'); return; }
     x.graded = seed; x.seed = seed; x.tries = (x.tries || 0) + 1;
-    var st = ckList(id).stages, i = st.map(function (s) { return s.id; }).indexOf(id), nx = st[i + 1];
+    var st = ENDSEM.checklist.stages, i = st.map(function (s) { return s.id; }).indexOf(id), nx;
     if (bad === 0) {
       x.passed = new Date().toISOString().slice(0, 10); if (ms > 5000) x.ms = ms; ckSet(id, x); renderSide();
+      nx = st.slice(i + 1).concat(st.slice(0, i)).filter(function (s) { return !ckGet(s.id).passed; })[0];   // the next stage still to pass, later ones first
       fb.innerHTML = '<div class="feedback ok">Passed: ' + r.ok + " of " + r.tot + " correct" + (r.wm ? " (" + r.wm + " within the margin of error)" : "") + (ms > 5000 ? ", in " + mmss(ms) : "") + ".</div>" +
-        '<div class="toolbar"><button class="btn primary" data-act="cknext" data-to="' + (nx ? "ck-" + nx.id : "") + '">' + (nx ? "Go to stage " + (i + 2) + ": " + esc(nx.title) + " →" : "Finish the checklist") + "</button></div>";
+        '<div class="toolbar"><button class="btn primary" data-act="cknext" data-to="' + (nx ? "ck-" + nx.id : "") + '">' + (nx ? "Go to stage " + (st.indexOf(nx) + 1) + ": " + esc(nx.title) + " →" : "Finish the checklist") + "</button></div>";
     } else {
       ckSet(id, x);
       fb.innerHTML = '<div class="feedback bad">Not yet: ' + bad + " of " + r.tot + (bad === 1 ? " box is" : " boxes are") + " wrong (red). This attempt does not pass.</div>" +
@@ -606,37 +630,12 @@
   }
 
   // (checkExam returns the counts for the checklist)
-  // ----- mock midsem: Section A (8 objectives from the past papers) + Section B (Gaussian, LU), one clock, marked on submit.
-  // State: S.mockSet (settings), S.mockNo (next paper number), S.mockCur (paper in progress or just marked), S.mocks (history).
-  var MOCK_POOL = [["systems", 2], ["lu", 2], ["vectors", 2], ["basics", 1], ["special", 1]];
+  // ----- mock paper: Section A (objectives from the past papers) + Section B (computations), one clock, marked on submit.
   var MOCK_SKIP = /FLAG|ambiguous|missing|did not render|cursor|watermark/i;   // pages whose source has a known problem
   var MOCKP = null, MOCKT = null, MCQG = null;
   function mrng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function mockSettings() { var d = S.mockSet || {}; return { n: +d.n || 5, gpiv: d.gpiv !== "0", piv: d.piv !== "0", limit: +d.limit || 0 }; }
   function half(x) { return String(Math.round(x * 2) / 2); }
   function objRight(e, l) { return !!l && (l === e.a || CORE.sameOpt(e.o[l.charCodeAt(0) - 97], e.o[e.a.charCodeAt(0) - 97])); }
-  function mockPaper(cur) {
-    var gpiv = cur.gpiv !== false, key = cur.no + ":" + cur.n + ":" + gpiv + ":" + cur.piv;
-    if (MOCKP && MOCKP.key === key) return MOCKP;
-    MCQG = MCQG || CORE.mcqGroups(CATALOGUE);
-    var R = mrng(cur.no * 9973 + 17), objs = [];
-    function clean(g) { return g.items.filter(function (e) { return !MOCK_SKIP.test(e.n || ""); }); }
-    MOCK_POOL.forEach(function (tp) {
-      var cand = MCQG.filter(function (g) { return g.items[0].t === tp[0] && clean(g).length; });
-      for (var k = 0; k < tp[1] && cand.length; k++) { var c = clean(cand.splice(Math.floor(R() * cand.length), 1)[0]); objs.push(c[Math.floor(R() * c.length)]); }
-    });
-    for (var i = objs.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = objs[i]; objs[i] = objs[j]; objs[j] = t; }   // mix the topics
-    function pick(sol, spec) { return spec.map(function (sp) { var a = sol.answers.filter(function (x) { return !x.ref && x.part.indexOf(sp[0]) === 0; })[0]; return { part: a.part, label: sp[0], items: a.items, w: sp[1] }; }); }
-    var P1 = EXAM.generate("gauss", cur.n, 1000 + cur.no, gpiv), P2 = EXAM.generate("lu", cur.n, 1000 + cur.no, cur.piv), s1 = EXAM.solve(P1), s2 = EXAM.solve(P2);
-    MOCKP = { key: key, objs: objs, th: [
-      { P: P1, sol: s1, groups: pick(s1, [["m values", 6], ["Unknowns", 6]]),
-        q: "Solve \\(Ax=b\\) by " + (gpiv ? "Gaussian elimination with partial pivoting" : "naive Gaussian elimination (no row interchanges)") + ". Truncate every number you write to 4 d.p. Give the multipliers \\(m=a_{ik}/a_{kk}\\) in the order you compute them, and the unknowns." },
-      { P: P2, sol: s2, groups: pick(s2, [["m values", 4], ["l values", 4], ["Unknowns", 4]]),
-        q: (cur.piv ? "Using partial pivoting, find \\(PA=LU\\) by elimination" : "Without pivoting, find \\(A=LU\\) (Doolittle) by elimination") +
-          ". Give the \\(m\\) values in the order you compute them and the \\(l\\) values (the entries of \\(L\\) below the diagonal" + (cur.piv ? ", after all interchanges" : "") +
-          "). Then solve \\(Ax=b\\) using \\(L\\) and \\(U\\). Truncate every number you write to 4 d.p." }] };
-    return MOCKP;
-  }
   function mockMark(cur, paper) {
     var r = { obj: 0, objN: paper.objs.length, q: [] };
     paper.objs.forEach(function (e, i) { if (objRight(e, cur.o[i])) r.obj++; });
@@ -655,25 +654,22 @@
     return r;
   }
   function partsText(q) { return q.parts.map(function (p) { return p.label + ": " + (p.ex + p.near) + " of " + p.n + " correct" + (p.near ? " (" + p.near + " within the margin)" : ""); }).join("; "); }
-  // ----- end-of-semester mock: the same machinery (mockBody, mockMark, the handlers) with its own paper and state -----
-  // State: S.fmSet (settings), S.fmNo, S.fmCur, S.fms (history). Short = 8 objectives + 2 computations (the midsem's shape);
-  // long = 19 objectives + 6 computations (the past papers' shape). Topics: whole course, or after the midsem only.
-  var MK = "mid";
-  function mockKeys() { return MK === "end" ? { cur: "fmCur", hist: "fms", no: "fmNo", set: "fmSet" } : { cur: "mockCur", hist: "mocks", no: "mockNo", set: "mockSet" }; }
-  function fmSettings() { var d = S.fmSet || {}; return { fmt: d.fmt === "long" ? "long" : "short", scope: d.scope === "post" ? "post" : "whole", limit: +d.limit || 0 }; }
+  // State: S.fmSet (settings), S.fmNo (next paper number), S.fmCur (paper in progress or just marked; v: 2 = these pools),
+  // S.fms (history). S.mocks is the history of the Gaussian + LU papers taken before the two mocks became one.
+  // Short = 8 objectives + 2 computations; long = 19 objectives + 6 computations (the past papers' shape). Both cover the
+  // whole course: long has one computation from every topic that has computations.
+  function fmSettings() { var d = S.fmSet || {}; return { fmt: d.fmt === "long" ? "long" : "short", limit: +d.limit || 0 }; }
   var FM_OBJ = {
-    "short-whole": [["det", 2], ["eigen", 2], ["iter", 1], ["qr", 1], ["lu", 1], ["systems", 1]],
-    "short-post": [["det", 3], ["iter", 2], ["eigen", 3]],
-    "long-whole": [["det", 3], ["iter", 3], ["eigen", 3], ["qr", 2], ["lu", 2], ["systems", 2], ["vectors", 2], ["basics", 1], ["special", 1]],
-    "long-post": [["det", 7], ["iter", 6], ["eigen", 6]] };
-  // Each computation slot lists the questions it may draw; one is picked per paper.
+    short: [["vectors", 1], ["special", 1], ["systems", 1], ["lu", 1], ["det", 1], ["qr", 1], ["iter", 1], ["eigen", 1]],
+    long: [["vectors", 2], ["basics", 1], ["special", 1], ["systems", 2], ["lu", 3], ["det", 3], ["qr", 2], ["iter", 2], ["eigen", 3]] };
+  // Each computation slot lists the questions it may draw; one is picked per paper. Repeats in a list make it more likely.
   var FM_COMP = {
-    "short-whole": [["jacobi4", "gs4", "eig4", "inverse3"], ["lu4p", "crout4", "cholesky4", "qr3"]],
-    "short-post": [["jacobi4", "gs4", "sor3"], ["eig4", "inverse3", "cramer3", "det4", "pinvt", "eig3"]],
-    "long-whole": [["lu4p", "lu4n"], ["crout4", "cholesky4"], ["qr3"], ["jacobi4", "gs4"], ["eig4"], ["inverse3", "cramer3", "det4"]],
-    "long-post": [["jacobi4", "gs4"], ["sor3"], ["eig4"], ["eig2", "eig3"], ["inverse3", "cramer3"], ["det4", "pinvt", "pinvw"]] };
+    short: [["gauss5p", "gauss5n", "lu4p", "crout4", "cholesky4", "qr3"], ["inverse3", "cramer3", "det4", "jacobi4", "gs4", "eig4", "eig4"]],
+    long: [["gauss5p", "gauss5n"], ["lu4p", "lu4n", "crout4"], ["inverse3", "cramer3", "det4", "pinvt", "pinvw"], ["cholesky4", "qr3"], ["jacobi4", "gs4", "jacobi4", "gs4", "sor3"], ["eig4", "eig4", "eig3", "eig2"]] };
   // kind, size, version, marked parts: [answer-part prefix, marks, label]; 12 marks per question
   var FM_Q = {
+    gauss5p: ["gauss", 5, true, [["m values", 6], ["Unknowns", 6]]],
+    gauss5n: ["gauss", 5, false, [["m values", 6], ["Unknowns", 6]]],
     jacobi4: ["jacobi", 4, true, [["Iteration 1", 4], ["Iteration 2", 4], ["Iteration 3", 4]]],
     gs4: ["gs", 4, true, [["Iteration 1", 4], ["Iteration 2", 4], ["Iteration 3", 4]]],
     sor3: ["sor", 3, true, [["Iteration 1", 4], ["Iteration 2", 4], ["Iteration 3", 4]]],
@@ -709,36 +705,38 @@
     });
   }
   function fmPaper(cur) {
-    var key = "end:" + cur.no + ":" + cur.fmt + ":" + cur.scope;
+    var key = cur.no + ":" + cur.fmt;
     if (MOCKP && MOCKP.key === key) return MOCKP;
-    var R = mrng(cur.no * 7919 + 101), fk = cur.fmt + "-" + cur.scope, objs = objDraw(FM_OBJ[fk], R);
-    var th = FM_COMP[fk].map(function (slot, t) {
+    var R = mrng(cur.no * 7919 + 101), objs = objDraw(FM_OBJ[cur.fmt], R);
+    var th = FM_COMP[cur.fmt].map(function (slot, t) {
       var spec = FM_Q[slot[Math.floor(R() * slot.length)]], kind = spec[0], E = engine(kind), fin = isFinal(kind);
       var P = E.generate(kind, spec[1], 2000 + cur.no * 7 + t, spec[2]), sol = E.solve(P);
-      var q = fin ? FINAL.question(P) : kind === "lu" ? (spec[2] ? "Using partial pivoting, find \\(PA=LU\\) by elimination" : "Without pivoting, find \\(A=LU\\) (Doolittle) by elimination") +
+      var q = fin ? FINAL.question(P) : kind === "gauss" ? "Solve \\(Ax=b\\) by " + (spec[2] ? "Gaussian elimination with partial pivoting" : "naive Gaussian elimination (no row interchanges)") + ". Truncate every number you write to 4 d.p. Give the multipliers \\(m=a_{ik}/a_{kk}\\) in the order you compute them, and the unknowns." : kind === "lu" ? (spec[2] ? "Using partial pivoting, find \\(PA=LU\\) by elimination" : "Without pivoting, find \\(A=LU\\) (Doolittle) by elimination") +
         ". Give the \\(m\\) values in the order you compute them and the \\(l\\) values (the entries of \\(L\\) below the diagonal" + (spec[2] ? ", after all interchanges" : "") + "). Then solve \\(Ax=b\\) using \\(L\\) and \\(U\\). Truncate every number you write to 4 d.p." : esc(MIDSEM.drills[kind].practice);
-      return { P: P, sol: sol, q: q, given: fin ? FINAL.given(P) : null, title: drillText(kind).short, groups: pickParts(sol, spec[3]) };
+      return { kind: kind, P: P, sol: sol, q: q, given: fin ? FINAL.given(P) : null, title: drillText(kind).short, groups: pickParts(sol, spec[3]) };
     });
+    th.sort(function (a, b) { return DRILLS.indexOf(a.kind) - DRILLS.indexOf(b.kind); });   // Section B in the order of the course
     MOCKP = { key: key, objs: objs, th: th };
     return MOCKP;
   }
-  function fmDesc(c, short) { return (short ? "" : "Paper #" + c.no + " · ") + (c.fmt === "long" ? "long" : "short") + " · " + (c.scope === "post" ? "after the midsem only" : "whole course"); }
+  function fmDesc(c, short) { return (short ? "" : "Paper #" + c.no + " · ") + (c.fmt === "long" ? "long" : "short") + (c.scope === "post" ? " · topics 6, 8 and 9 only" : " · whole course"); }
   function fmMarks(Q) { return Q.groups.reduce(function (t, g) { return t + g.w; }, 0); }
   function fmHistory() {
-    var hs = S.fms || []; if (!hs.length) return "";
+    var rows = (S.fms || []).map(function (h) { return { no: h.no, d: h.d, desc: fmDesc(h, true), obj: h.obj, objN: h.objN, sb: h.sb, sbN: h.sbN, ms: h.ms }; })
+      .concat((S.mocks || []).map(function (h) { return { no: h.no, d: h.d, desc: "Gaussian + LU, " + h.n + "×" + h.n, obj: h.obj, objN: h.objN, sb: h.q1 + h.q2, sbN: 24, ms: h.ms }; }));
+    if (!rows.length) return "";
+    rows = rows.map(function (h, i) { return [h, i]; }).sort(function (a, b) { return a[0].d < b[0].d ? 1 : a[0].d > b[0].d ? -1 : a[1] - b[1]; }).map(function (x) { return x[0]; });
     return '<h2>Your past papers</h2><div class="card answers" style="overflow-x:auto"><table><tr><th>Paper</th><th>Date</th><th>Format</th><th>Section A</th><th>Section B</th><th>Time</th></tr>' +
-      hs.map(function (h) { return "<tr><td>#" + h.no + "</td><td>" + h.d + "</td><td>" + fmDesc(h, true) + "</td><td>" + h.obj + " / " + h.objN + "</td><td>" + half(h.sb) + " / " + h.sbN + "</td><td>" + mmss(h.ms) + "</td></tr>"; }).join("") + "</table></div>";
+      rows.map(function (h) { return "<tr><td>#" + h.no + "</td><td>" + h.d + "</td><td>" + h.desc + "</td><td>" + h.obj + " / " + h.objN + "</td><td>" + half(h.sb) + " / " + h.sbN + "</td><td>" + mmss(h.ms) + "</td></tr>"; }).join("") + "</table></div>";
   }
   function fmSetup() {
     var st = fmSettings(), no = S.fmNo || 1;
     function opt(v, cur, label) { return '<option value="' + v + '"' + (String(v) === String(cur) ? " selected" : "") + ">" + label + "</option>"; }
-    return '<div class="card"><table class="formulas">' +
-      "<tr><td><b>Short paper</b></td><td>The midsem's shape: 8 objectives from the past papers and 2 computations of 12 marks.</td></tr>" +
-      "<tr><td><b>Long paper</b></td><td>The past papers' shape: 19 objectives and 6 computations of 12 marks. Whole course: LU, Crout or Cholesky, QR, Jacobi or Gauss–Seidel, the 4×4 eigen question, and an inverse, Cramer or determinant question.</td></tr>" +
-      "<tr><td><b>Topics</b></td><td><b>Whole course</b> mixes the midsem methods with the new ones. <b>After the midsem only</b> takes everything from determinants, iterative methods and eigenvalues.</td></tr></table>" +
+    return (S.fmLost ? '<div class="note">Paper #' + S.fmLost + " was still open when the mock papers were changed to cover the whole course, so it could not be continued. Start a new one below; your earlier results are kept.</div>" : "") + '<div class="card"><table class="formulas">' +
+      "<tr><td><b>Short paper</b></td><td>8 objectives from the past papers and 2 computations of 12 marks: one from topics 4, 5 and 7 (Gaussian elimination, LU, Crout, Cholesky or QR) and one from topics 6, 8 and 9 (a determinant, inverse or Cramer question, Jacobi or Gauss–Seidel, or the 4×4 eigen question).</td></tr>" +
+      "<tr><td><b>Long paper</b></td><td>The past papers' shape: 19 objectives and 6 computations of 12 marks, one from each of topics 4 to 9, in the order you were taught.</td></tr></table>" +
       "<p>Work on paper with the exam rules (4 d.p., truncate), then type the values each question asks for. Nothing is marked until you submit. Your answers are saved as you type, so leaving this page does not lose them; the clock keeps running while you are away.</p>" +
       '<div class="toolbar exctl"><label>Format <select data-mockset="fmt">' + opt("short", st.fmt, "short: 8 objectives + 2 computations") + opt("long", st.fmt, "long: 19 objectives + 6 computations") + "</select></label>" +
-      '<label>Topics <select data-mockset="scope">' + opt("whole", st.scope, "whole course") + opt("post", st.scope, "after the midsem only") + "</select></label>" +
       '<label>Time limit <select data-mockset="limit">' + opt(0, st.limit, "none (the clock counts up)") + opt(60, st.limit, "1 hour") + opt(90, st.limit, "1 hour 30 minutes") + opt(120, st.limit, "2 hours") + opt(180, st.limit, "3 hours") + "</select></label></div>" +
       '<p class="small muted">The exam\'s format and length have not been announced. When they are, set the format and the limit to match.</p>' +
       '<div class="toolbar"><button class="btn primary" data-act="mockstart">Start paper #' + no + "</button></div></div>" + fmHistory();
@@ -749,60 +747,18 @@
       var m = fmMarks(Q); tot += res.q[t].tot; max += m;
       rows += "<tr><td><b>B" + (t + 1) + "</b> " + esc(Q.title) + "</td><td><b>" + half(res.q[t].tot) + " / " + m + "</b> (" + partsText(res.q[t]) + ")</td></tr>";
     });
-    return '<div class="card midsem"><h2 style="margin-top:0">Result: paper #' + cur.no + '</h2><table class="formulas">' +
+    return '<div class="card prep"><h2 style="margin-top:0">Result: paper #' + cur.no + '</h2><table class="formulas">' +
       "<tr><td><b>Section A</b></td><td><b>" + res.obj + " of " + res.objN + "</b> objectives correct</td></tr>" + rows +
       "<tr><td><b>Section B total</b></td><td><b>" + half(tot) + " / " + max + "</b></td></tr>" +
       "<tr><td><b>Time</b></td><td>" + mmss(cur.ms) + (cur.limit ? (over ? " (over the " + cur.limit + "-minute limit by " + mmss(cur.ms - cur.limit * 60000) + ")" : " (within the " + cur.limit + "-minute limit)") : "") + "</td></tr></table>" +
       '<p class="small muted"><b>How Section B is scored here.</b> Each computation is worth 12 marks, shared among its parts as shown next to each part; a part\'s marks are shared equally among its values. A value scores in full when it is exactly right or within the margin of error (0.002, or 0.1% of the value for values above 2). This is only an indication: your lecturer marks the written working and may share the marks differently.</p>' +
-      '<div class="toolbar"><button class="btn primary" data-act="mocknew">New paper (#' + (S.fmNo || cur.no + 1) + ')</button><a class="btn" href="#/final">End-of-semester guide</a></div></div>';
+      '<div class="toolbar"><button class="btn primary" data-act="mocknew">New paper (#' + (S.fmNo || cur.no + 1) + ')</button><a class="btn" href="#/guide">Exam guide</a></div></div>';
   }
-  function viewFMock() { MK = "end"; return '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/final">End of semester</a> › Mock paper</div><h1>Mock end-of-semester paper</h1><div>' + rulePills("end") + '</div><div id="mock"></div>'; }
-  function viewFinal() {
-    var h = '<div class="crumbs"><a href="#/">Dashboard</a> › End of semester</div><h1>End-of-semester guide: rules and plan</h1><div>' + rulePills("end") + "</div>" +
-      '<p class="muted">The whole course, the same truncation rules as the midsem, and drills for every method taught after it.</p>' +
-      '<div class="note"><b>Where to start:</b> the <a href="#/fchecklist">end-of-semester checklist</a> takes you through every method in order, with a test on new numbers at each stage. Put it together under time with the <a href="#/fmock">mock paper</a>.</div>';
-    ENDSEM.guide.forEach(function (x) { h += sec(x[0], x[1], !!x[2]); });
-    h += '<h2>The drills</h2><div class="card"><table class="formulas">' + FINAL_DRILLS.map(function (k) { var D = ENDSEM.drills[k]; return '<tr><td><a href="#/drill/' + k + '"><b>' + esc(D.short) + "</b></a></td><td>" + esc(D.intro) + "</td></tr>"; }).join("") + "</table></div>";
-    return h + '<div class="navrow"><a class="btn" href="#/">← Dashboard</a><a class="btn primary" href="#/drill/det">' + esc(ENDSEM.drills.det.short) + " →</a></div>";
-  }
-  function viewMock() { MK = "mid"; return '<div class="crumbs"><a href="#/">Dashboard</a> › <a href="#/midsem">Midsem</a> › Mock paper</div><h1>Mock midsem</h1><div>' + rulePills() + '</div><div id="mock"></div>'; }
-  function mockHistory() {
-    var hs = S.mocks || []; if (!hs.length) return "";
-    return '<h2>Your past papers</h2><div class="card answers" style="overflow-x:auto"><table><tr><th>Paper</th><th>Date</th><th>Size</th><th>Section A</th><th>B1 / 12</th><th>B2 / 12</th><th>Time</th></tr>' +
-      hs.map(function (h) { return "<tr><td>#" + h.no + "</td><td>" + h.d + "</td><td>" + h.n + "×" + h.n + (h.gpiv === false ? ", naive B1" : "") + (h.piv ? "" : ", LU without pivoting") + "</td><td>" + h.obj + " / " + h.objN + "</td><td>" + half(h.q1) + "</td><td>" + half(h.q2) + "</td><td>" + mmss(h.ms) + "</td></tr>"; }).join("") + "</table></div>";
-  }
-  function mockSetup() {
-    var st = mockSettings(), no = S.mockNo || 1;
-    function opt(v, cur, label) { return '<option value="' + v + '"' + (String(v) === String(cur) ? " selected" : "") + ">" + label + "</option>"; }
-    return '<div class="card"><table class="formulas">' +
-      "<tr><td><b>Section A</b></td><td>8 objectives taken from the past papers: 2 on linear systems, 2 on LU, 2 on vectors, 1 on matrix basics and 1 on special matrices, in mixed order. No determinants.</td></tr>" +
-      "<tr><td><b>Section B</b></td><td><b>B1</b>: Gaussian elimination, naive or with partial pivoting (you choose below). <b>B2</b>: LU decomposition, giving the m values, l values and unknowns. 12 marks each. Both use \\(m=a_{ik}/a_{kk}\\), \\(l=m\\), \\(Lz=b\\), \\(Ux=z\\).</td></tr></table>" +
-      "<p>Work on paper exactly as in the exam (4 d.p., truncate), then type the values each question asks for. Nothing is marked until you submit. Your answers are saved as you type, so leaving this page does not lose them; the clock keeps running while you are away.</p>" +
-      '<div class="toolbar exctl">' +
-      '<label>Size <select data-mockset="n">' + opt(5, st.n, "5×5 (as in the midsem)") + opt(4, st.n, "4×4") + opt(3, st.n, "3×3 (short practice)") + "</select></label>" +
-      '<label>B1 version <select data-mockset="gpiv">' + opt(1, st.gpiv ? 1 : 0, "Gaussian with partial pivoting") + opt(0, st.gpiv ? 1 : 0, "naive Gaussian elimination") + "</select></label>" +
-      '<label>B2 version <select data-mockset="piv">' + opt(1, st.piv ? 1 : 0, "LU with partial pivoting") + opt(0, st.piv ? 1 : 0, "LU without pivoting") + "</select></label>" +
-      '<label>Time limit <select data-mockset="limit">' + opt(0, st.limit, "none (the clock counts up)") + opt(60, st.limit, "1 hour") + opt(90, st.limit, "1 hour 30 minutes") + opt(120, st.limit, "2 hours") + "</select></label></div>" +
-      '<p class="small muted">Your notes do not give the length of the exam. If you know it, set the limit to match.</p>' +
-      '<div class="toolbar"><button class="btn primary" data-act="mockstart">Start paper #' + no + "</button></div></div>" + mockHistory();
-  }
+  function viewMock() { return '<div class="crumbs"><a href="#/">Dashboard</a> › Mock paper</div><h1>Mock paper: the whole course</h1><div>' + rulePills("all") + '</div><div id="mock"></div>'; }
   function mockBody(cur, paper, done) {
     var res = cur.res, h = "";
-    if (done && MK === "end") h += fmResult(cur, paper);
-    else if (done) {
-      var over = cur.limit && cur.ms > cur.limit * 60000;
-      h += '<div class="card midsem"><h2 style="margin-top:0">Result: paper #' + cur.no + '</h2><table class="formulas">' +
-        "<tr><td><b>Section A</b></td><td><b>" + res.obj + " of " + res.objN + "</b> objectives correct</td></tr>" +
-        "<tr><td><b>B1</b> Gaussian elimination</td><td><b>" + half(res.q[0].tot) + " / 12</b> (" + partsText(res.q[0]) + ")</td></tr>" +
-        "<tr><td><b>B2</b> LU</td><td><b>" + half(res.q[1].tot) + " / 12</b> (" + partsText(res.q[1]) + ")</td></tr>" +
-        "<tr><td><b>Section B total</b></td><td><b>" + half(res.q[0].tot + res.q[1].tot) + " / 24</b></td></tr>" +
-        "<tr><td><b>Time</b></td><td>" + mmss(cur.ms) + (cur.limit ? (over ? " (over the " + cur.limit + "-minute limit by " + mmss(cur.ms - cur.limit * 60000) + ")" : " (within the " + cur.limit + "-minute limit)") : "") + "</td></tr></table>" +
-        '<p class="small muted"><b>How Section B is scored here.</b> B1: 6 marks for the multipliers and 6 for the unknowns. B2: 4 each for the m values, the l values and the unknowns. A part\'s marks are shared equally among its values. A value is marked correct and scores in full when it is exactly right or within the margin of error (0.002, or 0.1% of the value for values above 2), because your lecturer accepts a margin of error. This is only an indication: your lecturer marks the written working and may share the marks differently. Your notes do not give the marks per objective, so Section A is shown as a count.</p>' +
-        '<div class="toolbar"><button class="btn primary" data-act="mocknew">New paper (#' + (S.mockNo || cur.no + 1) + ')</button><a class="btn" href="#/midsem">Midsem guide</a></div></div>';
-    } else {
-      h += '<div class="mockbar"><span class="timer kbd" id="mockclock">0:00</span><span class="small muted grow">' + (MK === "end" ? fmDesc(cur) : "Paper #" + cur.no + " · " + cur.n + "×" + cur.n + (cur.gpiv === false ? " · B1 naive" : "") + " · B2 " + (cur.piv ? "with" : "without") + " pivoting") + (cur.limit ? " · limit " + cur.limit + " min" : "") +
-        '</span><button class="btn primary" data-act="mocksubmit">Submit paper</button></div>';
-    }
+    if (done) h += fmResult(cur, paper);
+    else h += '<div class="mockbar"><span class="timer kbd" id="mockclock">0:00</span><span class="small muted grow">' + fmDesc(cur) + (cur.limit ? " · limit " + cur.limit + " min" : "") + '</span><button class="btn primary" data-act="mocksubmit">Submit paper</button></div>';
     h += "<h2>Section A: objectives</h2>";
     paper.objs.forEach(function (e, i) {
       var ch = cur.o[i];
@@ -815,7 +771,7 @@
         (done ? '<div class="small">' + (objRight(e, ch) ? '<span class="tick">✓ Correct.</span> ' : (ch ? "✗ You chose (" + ch + "). " : "✗ Not answered. ") + "The answer is (" + e.a + "). ") +
           '<a href="#/q/' + e.p + '">Full lesson for this question (page ' + e.p + ")</a></div>" : "") + "</div>";
     });
-    h += MK === "end" ? "<h2>Section B: computations (12 marks each)</h2>" : "<h2>Section B: theory (12 marks each)</h2>";
+    h += "<h2>Section B: computations (12 marks each)</h2>";
     paper.th.forEach(function (Q, t) {
       h += '<div class="card"><p><b>B' + (t + 1) + ".</b> " + (Q.title ? "<i>" + esc(Q.title) + ".</i> " : "") + Q.q + "</p>" + (Q.given || "\\[A=" + NM.bm(Q.P.A) + ",\\qquad b=" + NM.colv(Q.P.b) + "\\]");
       Q.groups.forEach(function (gr, gi) {
@@ -840,17 +796,17 @@
   }
   function renderMock(box, noTypeset) {
     if (MOCKT) { clearInterval(MOCKT); MOCKT = null; }
-    var cur = S[mockKeys().cur], end = MK === "end";
-    if (!cur) box.innerHTML = end ? fmSetup() : mockSetup();
+    var cur = S.fmCur;
+    if (!cur) box.innerHTML = fmSetup();
     else {
       var done = cur.state === "done";
-      box.innerHTML = mockBody(cur, end ? fmPaper(cur) : mockPaper(cur), done) + (done ? (end ? fmHistory() : mockHistory()) : "");
+      box.innerHTML = mockBody(cur, fmPaper(cur), done) + (done ? fmHistory() : "");
       if (!done) { tickMock(); MOCKT = setInterval(tickMock, 500); }
     }
     if (!noTypeset) typeset(box);
   }
   function tickMock() {
-    var el = document.getElementById("mockclock"), cur = S[mockKeys().cur];
+    var el = document.getElementById("mockclock"), cur = S.fmCur;
     if (!el || !cur || cur.state !== "run") { if (MOCKT) { clearInterval(MOCKT); MOCKT = null; } return; }
     var ms = Date.now() - cur.t0;
     if (cur.limit) { var left = cur.limit * 60000 - ms; el.textContent = left >= 0 ? "time left " + mmss(left) : "time is up +" + mmss(-left); el.classList.toggle("over", left < 0); }
@@ -910,16 +866,17 @@
       if (hit) res.push({ href: itemHref(it), label: itemTitle(it, true), sub: TOP[it.t].short + " · " + pagesText(it.pages) });
     });
     TOPICS.forEach(function (t) { if (nq && CORE.norm(t.name + " " + t.short).indexOf(nq) >= 0) res.unshift({ href: "#/topic/" + t.id, label: "Topic: " + t.name, sub: "lesson, formulas and all its questions" }); });
-    if (nq.length >= 3 && CORE.norm("build it step by step walkthrough gaussian elimination lu decomposition crout cholesky gram schmidt qr think first").indexOf(nq) >= 0) res.unshift({ href: "#/build/gauss", label: "Build it step by step: Gaussian, LU, Crout, Cholesky, Gram–Schmidt", sub: "one piece of the working per step" });
-    if (nq.length >= 3 && CORE.norm("build it step by step walkthrough determinant cofactor cramer inverse adjoint pseudoinverse jacobi gauss seidel sor eigenvalues eigenvectors think first end of semester").indexOf(nq) >= 0) res.unshift({ href: "#/build/det", label: "Build it step by step: determinant, Cramer, inverse, pseudoinverse, Jacobi, Gauss–Seidel, SOR, eigen", sub: "end of semester; one piece of the working per step" });
-    if (nq.length >= 3 && CORE.norm("8 likely objectives lu upper lower triangular partial pivoting doolittle forward back substitution pa=lu ly=b quiz").indexOf(nq) >= 0) res.unshift({ href: "#/likely", label: "8 likely objectives: LU", sub: MIDSEM.likely.intro });
-    if (nq.length >= 3 && CORE.norm("midsem checklist stages start from zero one algorithm at a time").indexOf(nq) >= 0) res.unshift({ href: "#/checklist", label: "Midsem checklist: one algorithm at a time", sub: MIDSEM.checklist.intro });
-    FINAL_DRILLS.forEach(function (k) { var D = ENDSEM.drills[k]; if (nq.length >= 3 && CORE.norm(D.name + " " + D.short + " " + D.intro + " end of semester final exam drill").indexOf(nq) >= 0) res.unshift({ href: "#/drill/" + k, label: "End-of-sem drill: " + D.name, sub: D.intro }); });
-    if (nq.length >= 3 && CORE.norm("end of semester final exam guide rules plan checklist mock paper").indexOf(nq) >= 0) { res.unshift({ href: "#/fmock", label: "Mock end-of-semester paper", sub: "short (8 objectives + 2 computations) or long (19 + 6), marked when you submit" }); res.unshift({ href: "#/fchecklist", label: "End-of-semester checklist: one method at a time", sub: ENDSEM.checklist.intro }); res.unshift({ href: "#/final", label: "End-of-semester guide: rules and plan", sub: "Whole course; objectives and computations; 4 d.p., truncated" }); }
-    DRILLS.forEach(function (k) { var D = MIDSEM.drills[k]; if (nq.length >= 3 && CORE.norm(D.name + " " + D.short + " " + D.intro + " midsem drill").indexOf(nq) >= 0) res.unshift({ href: "#/drill/" + k, label: "Midsem drill: " + D.name, sub: D.intro }); });
-    if (nq.length >= 3 && CORE.norm("theory questions how to solve lecturer samples naive gaussian elimination partial pivoting lu decomposition").indexOf(nq) >= 0) res.unshift({ href: "#/theory", label: "Theory questions: how to solve them", sub: "Your lecturer's sample questions, his notation, and the full working under the midsem rules" });
-    if (nq.length >= 3 && "mockmidsemexampapertimedtest".indexOf(nq) >= 0) res.unshift({ href: "#/mock", label: "Mock midsem: a full timed paper", sub: "8 objectives + Gaussian elimination + LU, marked when you submit" });
-    if (nq.length >= 3 && "midsemexamrulestruncatepivotingradians".indexOf(nq) >= 0) res.unshift({ href: "#/midsem", label: "Midsem guide: rules and plan of attack", sub: "4 d.p. truncation, partial pivoting, 5×5, radians" });
+    function page(words, r) { if (nq.length >= 3 && CORE.norm(words).indexOf(nq) >= 0) res.unshift(r); }
+    page("8 key likely objectives lu upper lower triangular partial pivoting doolittle forward back substitution pa=lu ly=b quiz", { href: "#/likely", label: "8 key objectives: LU", sub: MIDSEM.likely.intro });
+    page("theory questions how to solve lecturer worked samples naive gaussian elimination partial pivoting lu decomposition", { href: "#/theory", label: MIDSEM.theory.name, sub: "Your lecturer's sample questions, his notation, and the full working under the exam rules" });
+    DRILLS.slice().reverse().forEach(function (k) {
+      var D = drillText(k), T = DRILL_TOPIC[k];
+      if (WALK.KINDS[k]) page("build it step by step walkthrough " + D.name + " " + WK_NAMES[k], { href: "#/build/" + k, label: "Build it step by step: " + D.name, sub: "Topic " + T.order + " · one piece of the working per step" });
+      page(D.name + " " + D.short + " " + D.intro + " exam drill", { href: "#/drill/" + k, label: "Drill: " + D.name, sub: "Topic " + T.order + " · " + D.intro });
+    });
+    page("mock exam paper timed test end of semester", { href: "#/mock", label: "Mock paper: the whole course", sub: "Short (8 objectives + 2 computations) or long (19 + 6), marked when you submit" });
+    page("exam checklist stages start from zero one method at a time end of semester", { href: "#/checklist", label: "Exam checklist: one method at a time", sub: ENDSEM.checklist.intro });
+    page("exam guide rules plan truncate pivoting radians end of semester final", { href: "#/guide", label: "Exam guide: rules and plan", sub: "Whole course, in the order you were taught; 4 d.p., truncated" });
     GLOSSARY.forEach(function (g) { if (nq.length >= 3 && CORE.norm(g[0]).indexOf(nq) >= 0) res.push({ href: "#/glossary", label: "Glossary: " + plain(g[0]), sub: plain(g[1]).slice(0, 90) }); });
     h += '<p class="muted">' + res.length + ' result(s). Tips: type a page number (<span class="kbd">145</span>), a question number (<span class="kbd">Q12</span>), a topic (<span class="kbd">Cholesky</span>) or any words from a question.</p>';
     return h + '<ul class="list">' + res.slice(0, 200).map(function (r) { return '<li><span class="grow"><a href="' + r.href + '">' + esc(r.label) + '</a><br><span class="small muted">' + esc(r.sub) + "</span></span></li>"; }).join("") + "</ul>";
@@ -928,6 +885,8 @@
   // ---------- router ----------
   function render(scrollId) {
     var parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean), v = parts[0] || "", html;
+    var moved = { midsem: "guide", final: "guide", fchecklist: "checklist", fmock: "mock" };   // addresses used before 2026-12-23
+    if (Object.prototype.hasOwnProperty.call(moved, v)) { location.replace("#/" + moved[v]); return; }
     try {
       if (!v) html = viewDashboard();
       else if (v === "path") html = viewPath();
@@ -941,14 +900,11 @@
       else if (v === "progress") html = viewProgress();
       else if (v === "pages") html = viewPages();
       else if (v === "search") html = viewSearch(decodeURIComponent(parts.slice(1).join("/")));
-      else if (v === "midsem") html = viewMidsem();
+      else if (v === "guide") html = viewGuide();
       else if (v === "drill") html = viewDrill(parts[1]);
       else if (v === "mock") html = viewMock();
       else if (v === "theory") html = viewTheory();
       else if (v === "checklist") html = viewChecklist();
-      else if (v === "fchecklist") html = viewChecklist(ENDSEM.checklist);
-      else if (v === "final") html = viewFinal();
-      else if (v === "fmock") html = viewFMock();
       else if (v === "likely") html = viewLikely();
       else if (v === "build") html = viewBuild(parts[1] || "gauss", parts[2]);
       else html = "<h1>Not found</h1>";
@@ -1011,34 +967,27 @@
       var hid = t.closest(".body").querySelector(".step.hidden"); if (hid) { hid.classList.remove("hidden"); hid.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
       if (!t.closest(".body").querySelector(".step.hidden")) t.hidden = true;
     } else if (a === "mockstart") {
-      if (MK === "end") { var fs0 = fmSettings(); S.fmCur = { no: S.fmNo || 1, fmt: fs0.fmt, scope: fs0.scope, limit: fs0.limit, t0: Date.now(), o: {}, v: {}, state: "run" }; }
-      else { var ms0 = mockSettings(); S.mockCur = { no: S.mockNo || 1, n: ms0.n, gpiv: ms0.gpiv, piv: ms0.piv, limit: ms0.limit, t0: Date.now(), o: {}, v: {}, state: "run" }; }
+      var fs0 = fmSettings(); S.fmCur = { v: 2, no: S.fmNo || 1, fmt: fs0.fmt, limit: fs0.limit, t0: Date.now(), o: {}, v: {}, state: "run" }; delete S.fmLost;
       save();
       renderMock($("#mock")); mockScroll();
     } else if (a === "mockopt") {
-      var mc = S[mockKeys().cur], mq = t.dataset.q; if (!mc || mc.state !== "run") return;
+      var mc = S.fmCur, mq = t.dataset.q; if (!mc || mc.state !== "run") return;
       if (mc.o[mq] === t.dataset.l) delete mc.o[mq]; else mc.o[mq] = t.dataset.l; save();
       t.parentNode.querySelectorAll(".opt").forEach(function (b) { b.classList.toggle("sel", b.dataset.l === mc.o[mq]); });
     } else if (a === "mocksubmit") {
-      var mc2 = S[mockKeys().cur]; if (!mc2 || mc2.state !== "run") return;
+      var mc2 = S.fmCur; if (!mc2 || mc2.state !== "run") return;
       if (!confirm("Submit paper #" + mc2.no + "? You cannot change your answers afterwards.")) return;
       mc2.ms = Date.now() - mc2.t0; mc2.state = "done";
-      if (MK === "end") {
-        var fp = fmPaper(mc2), sb = 0, sbN = 0; mc2.res = mockMark(mc2, fp);
-        fp.th.forEach(function (Q, q) { sb += mc2.res.q[q].tot; sbN += fmMarks(Q); });
-        S.fms = [{ no: mc2.no, d: new Date().toISOString().slice(0, 10), fmt: mc2.fmt, scope: mc2.scope, obj: mc2.res.obj, objN: mc2.res.objN, sb: sb, sbN: sbN, ms: mc2.ms }].concat(S.fms || []).slice(0, 20);
-        S.fmNo = Math.max(S.fmNo || 1, mc2.no + 1);
-      } else {
-        mc2.res = mockMark(mc2, mockPaper(mc2));
-        S.mocks = [{ no: mc2.no, d: new Date().toISOString().slice(0, 10), n: mc2.n, gpiv: mc2.gpiv !== false, piv: mc2.piv, obj: mc2.res.obj, objN: mc2.res.objN, q1: mc2.res.q[0].tot, q2: mc2.res.q[1].tot, ms: mc2.ms }].concat(S.mocks || []).slice(0, 20);
-        S.mockNo = Math.max(S.mockNo || 1, mc2.no + 1);
-      }
+      var fp = fmPaper(mc2), sb = 0, sbN = 0; mc2.res = mockMark(mc2, fp);
+      fp.th.forEach(function (Q, q) { sb += mc2.res.q[q].tot; sbN += fmMarks(Q); });
+      S.fms = [{ no: mc2.no, d: new Date().toISOString().slice(0, 10), fmt: mc2.fmt, obj: mc2.res.obj, objN: mc2.res.objN, sb: sb, sbN: sbN, ms: mc2.ms }].concat(S.fms || []).slice(0, 20);
+      S.fmNo = Math.max(S.fmNo || 1, mc2.no + 1);
       save(); renderMock($("#mock")); mockScroll();
     } else if (a === "mocknew") {
-      S[mockKeys().cur] = null; save(); renderMock($("#mock")); mockScroll();
+      S.fmCur = null; save(); renderMock($("#mock")); mockScroll();
     } else if (a === "mockquit") {
-      var mq0 = S[mockKeys().cur]; if (!mq0 || !confirm("Discard paper #" + mq0.no + "? Your answers to it will be deleted.")) return;
-      S[mockKeys().cur] = null; save(); renderMock($("#mock")); mockScroll();
+      var mq0 = S.fmCur; if (!mq0 || !confirm("Discard paper #" + mq0.no + "? Your answers to it will be deleted.")) return;
+      S.fmCur = null; save(); renderMock($("#mock")); mockScroll();
     } else if (a === "exnew") {
       var eb = t.closest(".exam"); eb.dataset.seed = +eb.dataset.seed + 1; if (eb.dataset.mode === "drill") saveEx(eb);
       if (eb.dataset.mode === "test") { var cx = ckGet(eb.dataset.stage); cx.seed = +eb.dataset.seed; ckSet(eb.dataset.stage, cx); }
@@ -1073,8 +1022,7 @@
     } else if (a === "ckopen") {
       var ox = ckGet(t.dataset.id); ox.open = true; ckSet(t.dataset.id, ox); renderSide(); render("ck-" + t.dataset.id);
     } else if (a === "ckreset") {
-      var RC = t.dataset.which === "end" ? ENDSEM.checklist : MIDSEM.checklist;
-      if (confirm("Start the checklist again? Your passes on all " + RC.stages.length + " stages will be cleared.")) { var mx = S.ckBase || CK_SEED; for (var k in S.ck || {}) mx = Math.max(mx, (S.ck[k].seed || 0) + 1); S.ckBase = mx; RC.stages.forEach(function (rs) { if (S.ck) delete S.ck[rs.id]; }); save(); renderSide(); render(); }   // fresh numbers after a restart; the other checklist is kept
+      if (confirm("Start the checklist again? Your passes on all " + ENDSEM.checklist.stages.length + " stages will be cleared.")) { var mx = S.ckBase || CK_SEED; for (var k in S.ck || {}) mx = Math.max(mx, (S.ck[k].seed || 0) + 1); S.ckBase = mx; S.ck = {}; save(); renderSide(); render(); }   // fresh numbers after a restart
     } else if (a === "newnums") {
       var pbox = $("#practice"); pbox.dataset.seed = +pbox.dataset.seed + 1; renderPractice(pbox);
     } else if (a === "reset") {
@@ -1085,7 +1033,7 @@
     var wsel = ev.target.closest && ev.target.closest("select[data-wk]");
     if (wsel && WK.cur) { var ws = wkSet(WK.cur.kind), wf = wsel.dataset.wk; ws[wf] = wf === "n" ? +wsel.value : wf === "piv" ? wsel.value === "1" : wsel.value; save(); render(); return; }
     var mset = ev.target.closest && ev.target.closest("select[data-mockset]");
-    if (mset) { var mks = mockKeys().set; S[mks] = S[mks] || {}; S[mks][mset.dataset.mockset] = mset.value; save(); return; }
+    if (mset) { S.fmSet = S.fmSet || {}; S.fmSet[mset.dataset.mockset] = mset.value; save(); return; }
     var s = ev.target.closest && ev.target.closest("select[data-exsel]"); if (!s) return;
     var bx = s.closest(".exam"); bx.dataset[s.dataset.exsel] = s.value;
     if (bx.dataset.mode === "drill") saveEx(bx);
@@ -1093,7 +1041,7 @@
     renderExam(bx);
   });
   document.addEventListener("input", function (ev) {
-    var inp = ev.target.closest && ev.target.closest("input[data-mk]"), mcur = S[mockKeys().cur]; if (!inp || !mcur || mcur.state !== "run") return;
+    var inp = ev.target.closest && ev.target.closest("input[data-mk]"), mcur = S.fmCur; if (!inp || !mcur || mcur.state !== "run") return;
     mcur.v[inp.dataset.mk] = inp.value; save();
   });
   document.addEventListener("keydown", function (ev) {

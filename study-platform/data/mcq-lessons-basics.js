@@ -30,7 +30,7 @@ LESSON(11,{concept:"Matrix multiplication is not commutative.",
  idea:String.raw`<p>In general \(AB\ne BA\), so the order matters. For example:</p>
 \[A=\begin{bmatrix}1&2\\0&0\end{bmatrix},\ B=\begin{bmatrix}0&0\\1&0\end{bmatrix}:\qquad AB=\begin{bmatrix}2&0\\0&0\end{bmatrix},\qquad BA=\begin{bmatrix}0&0\\1&2\end{bmatrix}.\]
 <p>The sizes can differ as well: if \(A\) is \(2\times3\) and \(B\) is \(3\times2\), then \(AB\) is \(2\times2\) but \(BA\) is \(3\times3\).</p>
-<p><b>Midsem link.</b> This is why LU with pivoting is written \(PA=LU\) and not \(AP\): \(P\) on the LEFT swaps rows, while \(P\) on the right would swap columns. The order of \(L\) and \(U\) also matters, since \(LU\ne UL\).</p>`,
+<p><b>Exam link.</b> This is why LU with pivoting is written \(PA=LU\) and not \(AP\): \(P\) on the LEFT swaps rows, while \(P\) on the right would swap columns. The order of \(L\) and \(U\) also matters, since \(LU\ne UL\).</p>`,
  steps:["Test with any small pair, such as the example above: AB ≠ BA.","So the order of the factors generally matters.","The other options (always square, same dimensions, commutative) are false."],
  match:"order of multiplication generally matters",
  wrong:{"always a square matrix":"(m×n)(n×p) is m×p, which is square only when m = p.","does not matter":"Matrix multiplication is not commutative; AB and BA usually differ.","exactly the same dimensions":"That is the rule for ADDITION. Multiplication needs the inner sizes to agree: columns of A = rows of B.","None":"The order-matters option is correct."},
@@ -41,7 +41,7 @@ LESSON(15,{concept:"Square matrices.",
  asked:"What makes a matrix square?",
  prereq:["The size of a matrix: rows × columns."],
  idea:String.raw`<p>A matrix is <b>square</b> when it is \(n\times n\): it has as many rows as columns. Its entries can be anything.</p>
-<p>Why it matters: only square matrices have a main diagonal running corner to corner, a trace, an inverse and eigenvalues. Systems \(Ax=b\) with a unique solution have a square \(A\), like the \(5\times5\) matrices in the midsem.</p>
+<p>Why it matters: only square matrices have a main diagonal running corner to corner, a trace, an inverse and eigenvalues. Systems \(Ax=b\) with a unique solution have a square \(A\), like the \(5\times5\) matrices in the elimination drills.</p>
 <p>Example: \(\begin{bmatrix}1&0&2\\4&1&0\\0&5&1\end{bmatrix}\) is \(3\times3\), so it is square, even though it is not symmetric.</p>`,
  steps:["Count the rows and the columns.","If the counts are equal, the matrix is square.","Nothing is required of the entries."],
  match:"same total number of rows and columns",
@@ -70,7 +70,7 @@ LESSON(33,{concept:"The identity matrix as the multiplicative identity.",
  idea:String.raw`<p>For numbers, \(1\times a=a\times1=a\). For matrices, \(IA=AI=A\) whenever the sizes fit. So \(I\) plays the role of <b>1</b> in multiplication.</p>
 \[\begin{bmatrix}1&0\\0&1\end{bmatrix}\begin{bmatrix}2&5\\1&3\end{bmatrix}=\begin{bmatrix}2&5\\1&3\end{bmatrix}.\]
 <p>The zero matrix \(O\) plays the role of 0 in addition: \(A+O=A\). The inverse is defined through \(I\): \(AA^{-1}=I\), just as \(a\cdot a^{-1}=1\).</p>
-<p><b>Midsem link.</b> In LU without interchanges, \(P=I\), so \(PA=LU\) is simply \(A=LU\).</p>`,
+<p><b>Exam link.</b> In LU without interchanges, \(P=I\), so \(PA=LU\) is simply \(A=LU\).</p>`,
  steps:["Compute IA for any A: you get A back.","The number that leaves others unchanged under multiplication is 1.","So I behaves like the number one in multiplication."],
  match:"number one in the operation of multiplication",
  wrong:{"determinant value":"I is a matrix, not a number such as a determinant.","number zero":"The zero matrix plays that role, in addition: A + O = A.","transpose operation":"Transposing is an operation on a matrix; I is a matrix.","None":"The number-one option is correct."},
@@ -107,7 +107,7 @@ LESSON(66,{concept:"When the product AB is defined.",
  idea:String.raw`<p>Entry \((i,j)\) of \(AB\) is row \(i\) of \(A\) times column \(j\) of \(B\). That needs the row of \(A\) and the column of \(B\) to have the same length:</p>
 \[(m\times\underbrace{n)\ (n}_{\text{must agree}}\times p)\ =\ m\times p.\]
 <p>The inner sizes must agree, and the outer sizes give the size of the result.</p>
-<p><b>Midsem link.</b> \(A\) (\(5\times5\)) times \(x\) (\(5\times1\)) gives \(b\) (\(5\times1\)). \(L\) and \(U\) are both \(5\times5\), so \(LU\) is \(5\times5\).</p>`,
+<p><b>Exam link.</b> \(A\) (\(5\times5\)) times \(x\) (\(5\times1\)) gives \(b\) (\(5\times1\)). \(L\) and \(U\) are both \(5\times5\), so \(LU\) is \(5\times5\).</p>`,
  steps:["Write the sizes side by side: (m×n)(q×p).","The product exists exactly when n = q.","So the columns of A must equal the rows of B."],
  match:"number of columns in matrix A equals the number of rows in matrix B",
  wrong:{"number of rows in matrix A equals the number of columns":"That is the condition for BA, the other order.","invertible":"Invertibility has nothing to do with whether a product exists; rectangular matrices can be multiplied.","exactly the same dimensions":"Same dimensions is the rule for addition. For multiplication, a 2×3 times a 3×4 is fine.","None":"The columns-of-A-equal-rows-of-B option is correct."},

@@ -7,11 +7,11 @@ LESSON(23,{concept:"The defining property of an orthogonal matrix.",
 <p>Example: \(Q=\begin{bmatrix}0.6&-0.8\\0.8&0.6\end{bmatrix}\). Its columns \((0.6,0.8)\) and \((-0.8,0.6)\) have length 1 and dot product 0, so</p>
 \[Q^TQ=\begin{bmatrix}0.6&0.8\\-0.8&0.6\end{bmatrix}\begin{bmatrix}0.6&-0.8\\0.8&0.6\end{bmatrix}=\begin{bmatrix}1&0\\0&1\end{bmatrix}.\]
 <p>Now test the options. \(Q\) is invertible, so it is not singular. \(Q^{-1}\) is \(Q^T\), not \(-Q\). And \(Q\) need not be \(I\): the example above is not. <b>The defining property \(Q^TQ=I\) is not listed, so the answer is None.</b></p>
-<p><b>Midsem link.</b> The permutation matrix \(P\) in \(PA=LU\) is orthogonal, so \(P^{-1}=P^T\).</p>`,
+<p><b>Exam link.</b> The permutation matrix \(P\) in \(PA=LU\) is orthogonal, so \(P^{-1}=P^T\).</p>`,
  steps:["Write the definition: QᵀQ = I, i.e. Q⁻¹ = Qᵀ.","Q is invertible (Q⁻¹ = Qᵀ), so it is not singular. Q⁻¹ = −Q is false, and Q = I is only one example.","The definition is not among the options, so choose None."],
  match:"None",
  answerNote:String.raw`The defining property \(Q^TQ=I\) (equivalently \(Q^{-1}=Q^T\)) is missing from the options, which is why None is correct.`,
- wrong:{"\\(\\det(Q)=0\\)":"Q is invertible (Q⁻¹ = Qᵀ), so it cannot have determinant 0. (Determinants were not on the midsem, but they are on the end-of-semester exam: see the determinant lessons.)","\\(Q^{-1}=-Q\\)":"The inverse is the TRANSPOSE, Q⁻¹ = Qᵀ, not −Q.","singular":"Q is always invertible, with inverse Qᵀ. Singular means not invertible.","\\(Q=I\\)":"I is one orthogonal matrix, but there are many others, e.g. [[0.6, −0.8], [0.8, 0.6]] or any permutation matrix."},
+ wrong:{"\\(\\det(Q)=0\\)":"Q is invertible (Q⁻¹ = Qᵀ), so it cannot have determinant 0. (Determinants are topic 6.)","\\(Q^{-1}=-Q\\)":"The inverse is the TRANSPOSE, Q⁻¹ = Qᵀ, not −Q.","singular":"Q is always invertible, with inverse Qᵀ. Singular means not invertible.","\\(Q=I\\)":"I is one orthogonal matrix, but there are many others, e.g. [[0.6, −0.8], [0.8, 0.6]] or any permutation matrix."},
  tip:"Orthogonal ⇔ QᵀQ = I ⇔ Q⁻¹ = Qᵀ ⇔ the columns are orthonormal. If none of these forms is listed, answer None.",
  practice:{q:"Q = [[0.6, −0.8], [0.8, 0.6]] is orthogonal. Its inverse Q⁻¹ is:",o:["[[0.6, 0.8], [−0.8, 0.6]]","[[−0.6, 0.8], [−0.8, −0.6]]","[[0.6, −0.8], [0.8, 0.6]]","[[1, 0], [0, 1]]","None"],a:"a",hint:"For an orthogonal matrix, the inverse is the transpose.",sol:"Q⁻¹ = Qᵀ = [[0.6, 0.8], [−0.8, 0.6]]. (b) is −Q and (c) is Q itself; multiplying Q by (c) does not give I."}});
 

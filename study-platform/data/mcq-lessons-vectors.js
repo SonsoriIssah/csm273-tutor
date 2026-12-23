@@ -58,7 +58,7 @@ LESSON(58,{concept:"The magnitude (length) of a vector.",
  idea:String.raw`<p>The magnitude is the length of the arrow from tail to head. By Pythagoras:</p>
 \[\|v\|=\sqrt{v_1^2+v_2^2+\cdots+v_n^2}.\]
 <p>Examples: \(\|(3,4)\|=\sqrt{9+16}=5\) and \(\|(1,2,2)\|=\sqrt{1+4+4}=3\).</p>
-<p><b>Midsem link.</b> The angle formula \(\theta=\arccos\dfrac{u\cdot v}{\|u\|\,\|v\|}\) needs two magnitudes. Usually they are not whole numbers, for example \(\|(1,1)\|=\sqrt2=1.41421356\ldots\), which you write as <b>1.4142</b> (truncated to 4 d.p.). See the <a href="#/drill/angle">angle drill</a>.</p>`,
+<p><b>Exam link.</b> The angle formula \(\theta=\arccos\dfrac{u\cdot v}{\|u\|\,\|v\|}\) needs two magnitudes. Usually they are not whole numbers, for example \(\|(1,1)\|=\sqrt2=1.41421356\ldots\), which you write as <b>1.4142</b> (truncated to 4 d.p.). See the <a href="#/drill/angle">angle drill</a>.</p>`,
  steps:["Magnitude answers “how long is the arrow?”.","Its components, position and angle are different properties.","So the magnitude is the total length of the vector from its tail to its head."],
  match:"total length or size",
  wrong:{"coordinates of the vector":"Coordinates locate points. A vector's magnitude is a single non-negative number.","individual components along":"Those are the components v₁, v₂, …. The magnitude combines them into one length: √(v₁² + v₂² + …).","orientation or angle":"That is the direction of the vector, not its size.","None":"(d) is correct, so None is wrong."},
@@ -96,7 +96,7 @@ LESSON(136,{concept:"Orthonormal vectors.",
  prereq:["The dot product and the length of a vector."],
  idea:String.raw`<p>The word itself says it: <b>ortho</b>gonal + <b>normal</b>ised. Both conditions must hold:</p>
 \[q_i\cdot q_j=0\ (i\ne j),\qquad \|q_i\|=1.\]
-<p>To make orthogonal vectors orthonormal, divide each one by its length. Example: \((1,1)\) and \((1,-1)\) are orthogonal, and each has length \(\sqrt2\). Dividing gives \(\big(\tfrac1{\sqrt2},\tfrac1{\sqrt2}\big)\) and \(\big(\tfrac1{\sqrt2},-\tfrac1{\sqrt2}\big)\). With the midsem rule, \(\tfrac1{\sqrt2}=0.70710678\ldots\) is written <b>0.7071</b>.</p>
+<p>To make orthogonal vectors orthonormal, divide each one by its length. Example: \((1,1)\) and \((1,-1)\) are orthogonal, and each has length \(\sqrt2\). Dividing gives \(\big(\tfrac1{\sqrt2},\tfrac1{\sqrt2}\big)\) and \(\big(\tfrac1{\sqrt2},-\tfrac1{\sqrt2}\big)\). With the 4 d.p. rule, \(\tfrac1{\sqrt2}=0.70710678\ldots\) is written <b>0.7071</b>.</p>
 <p>Where you meet them: the columns of \(Q\) in a QR decomposition, and the columns of any orthogonal matrix.</p>`,
  steps:["Split the word: orthogonal + normalised.","Orthogonal: every pair has dot product 0. Normalised: every vector has length 1.","So orthonormal vectors are orthogonal and each has length exactly one."],
  match:"orthogonal and each has a length of exactly one",
@@ -127,7 +127,7 @@ LESSON(158,{concept:"Unit vectors.",
  match:"magnitude exactly equal to one",
  wrong:{"exactly two different components":"A unit vector can have any number of components, e.g. (1/3, 2/3, 2/3) in 3D.","magnitude of exactly zero":"That is the zero vector, which has no direction and cannot be normalised.","positive x-axis":"i = (1, 0) is ONE unit vector. There are unit vectors in every direction, e.g. (0.6, 0.8).","None":"The magnitude-one option is correct, so None is wrong."},
  tip:"Normalise by dividing by the length, not by the sum of the components.",
- practice:{q:"Using the midsem rule (truncate to 4 d.p.), the unit vector in the direction of v = (1, 2, 2) is:",o:["(0.3333, 0.6666, 0.6666)","(0.3333, 0.6667, 0.6667)","(1, 2, 2)","(0.2, 0.4, 0.4)","None"],a:"a",hint:"‖v‖ = √(1 + 4 + 4) = 3. Then truncate; do not round.",sol:"v / 3 = (0.33333…, 0.66666…, 0.66666…). Truncating to 4 d.p. gives (0.3333, 0.6666, 0.6666). (b) is rounded, and (d) divides by the sum 5 instead of the length 3."}});
+ practice:{q:"Using the exam rule (truncate to 4 d.p.), the unit vector in the direction of v = (1, 2, 2) is:",o:["(0.3333, 0.6666, 0.6666)","(0.3333, 0.6667, 0.6667)","(1, 2, 2)","(0.2, 0.4, 0.4)","None"],a:"a",hint:"‖v‖ = √(1 + 4 + 4) = 3. Then truncate; do not round.",sol:"v / 3 = (0.33333…, 0.66666…, 0.66666…). Truncating to 4 d.p. gives (0.3333, 0.6666, 0.6666). (b) is rounded, and (d) divides by the sum 5 instead of the length 3."}});
 
 LESSON(207,{concept:"Linear dependence.",
  asked:"When is a set of vectors linearly dependent?",
@@ -135,7 +135,7 @@ LESSON(207,{concept:"Linear dependence.",
  prereq:["Scalar multiples and sums of vectors."],
  idea:String.raw`<p>The set \(\{v_1,\dots,v_k\}\) is <b>dependent</b> if \(c_1v_1+\cdots+c_kv_k=0\) has a solution with some \(c_i\ne0\). Solving for that \(v_i\) shows that <b>at least one vector is a linear combination of the others</b>. It adds nothing new.</p>
 <p>Example: \(v_1=(1,2)\) and \(v_2=(2,4)\) are dependent, because \(v_2=2v_1\), i.e. \(2v_1-v_2=0\). Neither vector is zero.</p>
-<p><b>Midsem link.</b> If the columns of \(A\) are dependent, \(A\) is singular. Gaussian elimination then runs into a zero pivot that no row interchange can fix (a whole column of zeros below the diagonal), and \(Ax=b\) has no unique solution.</p>`,
+<p><b>Exam link.</b> If the columns of \(A\) are dependent, \(A\) is singular. Gaussian elimination then runs into a zero pivot that no row interchange can fix (a whole column of zeros below the diagonal), and \(Ax=b\) has no unique solution.</p>`,
  steps:["Dependent means some non-trivial combination gives 0.","Equivalently, at least one vector is a combination of the others.","That is the listed definition; the other options are special cases or false."],
  match:"At least one vector can be expressed as a linear combination",
  wrong:{"All vectors are orthogonal":"Non-zero orthogonal vectors are always INDEPENDENT: dotting c₁v₁ + … + cₖvₖ = 0 with vᵢ gives cᵢ = 0.","zero vector only":"Any set that contains the zero vector is dependent, but that is only one special case. (1, 2) and (2, 4) are dependent and neither is zero, so this cannot be the definition.","uniquely as a combination":"Dependence needs just ONE vector that is a combination of the others, not each of them. “Uniquely” is about a basis, and a basis is independent.","None":"(b) is correct, so None is wrong."},

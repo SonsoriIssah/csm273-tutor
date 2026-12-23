@@ -154,14 +154,14 @@ Starting with \(x^{(0)}=[1,2,3,4]^T\).<br>(a) First iteration …`,
  o:["None","The factor by which the eigenvector is stretched","The angle of rotation applied to the vector","The angle of reflection across an axis","The translation distance of the vector"],a:"b"},
 {p:252,q:"12",m:1,k:"mcq",t:"iter",s:String.raw`A matrix is diagonally dominant if:`,
  o:["The matrix is symmetric and has all positive eigenvalues","None","For each row the absolute value of the non-diagonal entry is greater than the sum of absolute values of off-diagonal entries","For each row the absolute value of the diagonal entry is greater than the sum of absolute values of off-diagonal entries","The sum of off-diagonal entries is larger than the diagonal entry"],a:"d"},
-{p:255,q:"15",m:12,k:"calc",t:"lu",g:"J-Q15",s:String.raw`The following system of equations:
+{p:255,q:"15",m:12,k:"calc",t:"qr",g:"J-Q15",s:String.raw`The following system of equations:
 \[A=\begin{bmatrix}46&4&-2&-7\\4&48&1&8\\-2&1&2&-5\\-7&8&-5&28\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\\x_4\end{bmatrix}=\begin{bmatrix}1212\\1929\\4513\\4318\end{bmatrix}\]
 can also be expressed as \(Ax=b\). Also, the matrix \(A\) can be decomposed as \(A=H^TH\) where
 \[H^T=\begin{bmatrix}6.7823&0&0&0\\0.5898&h_{22}&0&0\\-0.2949&h_{32}&h_{33}&0\\-1.0321&h_{42}&h_{43}&h_{44}\end{bmatrix}\]
 Find the numerical value for the missing elements in \(H^T\) and provide the answers in their respective spaces below.`,
  n:"Part 1 of 3. The entry a₃₃ = 2 was checked by enlarging the image (it is unusually small, which makes x large). The matrix is still positive definite."},
-{p:253,q:"15",m:0,k:"part",t:"lu",g:"J-Q15",s:String.raw`Given that \(y=[y_1\ y_2\ y_3\ y_4]^T\), solve for \(y\) in \(H^Ty=b\) by forward substitution: \(y_1,y_2,y_3,y_4\).`,n:"Part 2 of 3."},
-{p:254,q:"15",m:0,k:"part",t:"lu",g:"J-Q15",s:String.raw`Again, solve for \(x\) in \(Hx=y\) by backward substitution: \(x_1,x_2,x_3,x_4\).`,n:"Part 3 of 3."},
+{p:253,q:"15",m:0,k:"part",t:"qr",g:"J-Q15",s:String.raw`Given that \(y=[y_1\ y_2\ y_3\ y_4]^T\), solve for \(y\) in \(H^Ty=b\) by forward substitution: \(y_1,y_2,y_3,y_4\).`,n:"Part 2 of 3."},
+{p:254,q:"15",m:0,k:"part",t:"qr",g:"J-Q15",s:String.raw`Again, solve for \(x\) in \(Hx=y\) by backward substitution: \(x_1,x_2,x_3,x_4\).`,n:"Part 3 of 3."},
 {p:256,q:"17",m:1,k:"mcq",t:"eigen",s:String.raw`What are eigenvalues of a matrix?`,
  o:["The trace of the matrix","The determinant of the matrix","None","The columns of the matrix","The diagonal entries of the matrix"],a:"c",
  n:"Eigenvalues are the roots of the characteristic equation \\(\\det(A-\\lambda I)=0\\), which is not listed. (e) is true only for triangular matrices, so the answer is None."},
@@ -218,7 +218,7 @@ can also be expressed as \(Ax=b\). Using the Gram-Schmidt orthonormalization pro
  o:["A vector that is parallel to the original vector v","A vector that is linearly independent of v","A vector perpendicular to the original vector v","None",String.raw`The zero vector regardless of v and \(\lambda\)`],a:"a"},
 {p:284,q:"12",m:1,k:"mcq",t:"eigen",s:String.raw`If \(\lambda\) is an eigenvalue of \(A\) and \(A\) is invertible, then \(\frac{1}{\lambda}\) is an eigenvalue of:`,
  o:["None",String.raw`\(A^{-1}\)`,String.raw`\(A^2\)`,String.raw`\(2A\)`,String.raw`\(A^T\)`],a:"b"},
-{p:285,q:"13",m:1,k:"mcq",t:"lu",s:String.raw`In Cholesky decomposition, a matrix \(A\) is written as:`,
+{p:285,q:"13",m:1,k:"mcq",t:"qr",s:String.raw`In Cholesky decomposition, a matrix \(A\) is written as:`,
  o:[String.raw`\(A=UU^T\)`,"None",String.raw`\(A=R^TR\)`,String.raw`\(A=LU\)`,String.raw`\(A=QR\)`],a:"c",
  n:"Cholesky: \\(A=LL^T\\) with \\(L\\) lower triangular, or equivalently \\(A=R^TR\\) with \\(R=L^T\\) upper triangular. The course writes it as \\(A=H^TH\\), the same form as (c)."},
 {p:286,q:"14",m:1,k:"mcq",t:"eigen",s:String.raw`The matrix \(I\) in \((A-\lambda I)\) is:`,
@@ -236,7 +236,7 @@ can also be expressed as \(Ax=b\). Using the Gram-Schmidt orthonormalization pro
  o:["They never require an initial guess","None","They work for any matrix regardless of diagonal dominance","They are more suitable for very large sparse systems","They always produce exact solutions"],a:"d"},
 {p:292,q:"21",m:1,k:"mcq",t:"lu",s:String.raw`In solving \(Ax=b\) using LU, the first step is:`,
  o:["Invert the original matrix A to find its inverse",String.raw`Solve the upper triangular system \(Ux=b\) using back substitution`,"None",String.raw`Solve the lower triangular system \(Ly=b\) using forward substitution`,"Compute the determinant of the matrix A before proceeding"],a:"d",n:"Same as page 119. The same ambiguity applies: factorising A = LU comes first, but among the solve steps Ly = b is first."},
-{p:293,q:"24",m:1,k:"mcq",t:"qr",s:String.raw`For a matrix \(A\) with linearly independent columns, the pseudo-inverse \(A^+\) is given by:`,
+{p:293,q:"24",m:1,k:"mcq",t:"det",s:String.raw`For a matrix \(A\) with linearly independent columns, the pseudo-inverse \(A^+\) is given by:`,
  o:["None",String.raw`\((AA^T)^{-1}A^T\)`,String.raw`\((A^TA)^{-1}A^T\)`,String.raw`\(A^T(AA^T)^{-1}\)`,String.raw`\((A^TA)^{-1}A^T\)`],a:"c",
  n:"FLAG: options (c) and (e) are IDENTICAL in the original (checked by enlarging the image). Both state the correct formula \\((A^TA)^{-1}A^T\\). Choose (c); (e) would be equally correct."},
 {p:294,q:"25",m:1,k:"mcq",t:"vectors",s:String.raw`Which of the following best defines a vector?`,
@@ -269,10 +269,10 @@ what are the values of \(p,q,r,s,t,u,v,w,x,y,z_1,z_2\)?`,n:"Part 1 of 3."},
 {p:307,q:"23",m:0,k:"part",t:"eigen",g:"K-Q23",s:String.raw`Answer boxes for \(V_1\) and \(V_2\).`,n:"Part 2 of 3."},
 {p:308,q:"23",m:0,k:"part",t:"eigen",g:"K-Q23",s:String.raw`Answer boxes for \(V_3\) and \(V_4\).`,n:"Part 3 of 3."},
 // ---------------- HT question ----------------
-{p:310,q:"12",m:12,k:"calc",t:"lu",g:"HT-Q12",s:String.raw`The following system of equations:
+{p:310,q:"12",m:12,k:"calc",t:"qr",g:"HT-Q12",s:String.raw`The following system of equations:
 \[A=\begin{bmatrix}90&4&-2&-7\\4&24&1&8\\-2&1&40&-5\\-7&8&-5&52\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\\x_4\end{bmatrix}=\begin{bmatrix}1823\\1104\\4597\\2716\end{bmatrix}\]
 can also be expressed as \(Ax=b\). Also, the matrix \(A\) can be decomposed as \(A=H^TH\) where
 \[H^T=\begin{bmatrix}9.4868&0&0&0\\0.4216&h_{22}&0&0\\-0.2108&h_{32}&h_{33}&0\\-0.7379&h_{42}&h_{43}&h_{44}\end{bmatrix}\]`,
  n:"Part 1 (HT question / 002). The parts are: find the h’s, then Hᵀy = b (page 309), then Hx = y (page 90)."},
-{p:309,q:"12",m:0,k:"part",t:"lu",g:"HT-Q12",s:String.raw`Given that \(y=[y_1\ y_2\ y_3\ y_4]^T\), solve for \(y\) in \(H^Ty=b\) by forward substitution: \(y_1,y_2,y_3,y_4\).`,n:"Part 2 (HT question / 001)."}
+{p:309,q:"12",m:0,k:"part",t:"qr",g:"HT-Q12",s:String.raw`Given that \(y=[y_1\ y_2\ y_3\ y_4]^T\), solve for \(y\) in \(H^Ty=b\) by forward substitution: \(y_1,y_2,y_3,y_4\).`,n:"Part 2 (HT question / 001)."}
 ]);

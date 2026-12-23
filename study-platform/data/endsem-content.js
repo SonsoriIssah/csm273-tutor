@@ -1,46 +1,94 @@
-// End-of-semester prep (added 2026-12-21): guide, drill lessons and checklist for the methods taught after the midsem.
-// Source: the lecture notes in the course folder (4. Determinants and Inverse, 5. Decomposition Method 2, 6. Iterative
-// Methods, 8. Eigenvalues and Eigenvectors) and the past papers. Numbers come from final.js (and midsem.js for review stages).
-// Rules (the student's choice): the same as the midsem: 4 d.p., truncate every written number, margin 0.002 or 0.1%.
+// End-of-semester exam prep: the one guide, the one checklist (both cover the whole course, in the order it was taught:
+// see TOPICS in data/topics.js) and the drill lessons for determinants, iterative methods and eigenvalues.
+// The lessons for Gaussian elimination, LU, Crout, Cholesky, QR and angles are in data/midsem-content.js (its name is
+// historical: it was written for the midsem, and nothing on the site is a separate midsem section any more).
+// Source: the lecture notes in the course folder and the past papers. Numbers come from final.js and midsem.js.
+// Rules (the student's choice): 4 d.p., truncate every written number, margin 0.002 or 0.1%.
 // The exam format has not been announced, so the guide prepares for both objective questions and written computations.
 var ENDSEM = {
 guide:[
-["1. What the end-of-semester exam covers",String.raw`<p>The course outline gives the end-of-semester exam 70% of the course mark (the midsem and assignments give the other 30%), and it is written online. It covers the <b>whole course</b>: the midsem topics come back, together with everything taught after them.</p>
-<table class="formulas">
-<tr><td><b>Before the midsem</b></td><td>Matrices and their special types, vectors and angles, linear systems, Gaussian elimination (naive and with partial pivoting), LU by elimination (A = LU and PA = LU), Crout, Cholesky, Gram–Schmidt QR. Drills for all of these are on the <a href="#/midsem">midsem pages</a>.</td></tr>
-<tr><td><b>After the midsem</b></td><td><b>Determinants and inverses</b>: cofactor expansion, properties, Cramer's rule, the adjoint inverse, the pseudoinverse. <b>Iterative methods</b>: Jacobi, Gauss–Seidel, SOR. <b>Eigenvalues and eigenvectors</b>: the characteristic polynomial, eigenvectors, diagonalisation and powers of a matrix, and the past papers' 4×4 question.</td></tr></table>
-<p><b>The format has not been announced.</b> So prepare for both kinds of question:</p><ul>
-<li><b>Objective questions</b> (multiple choice). The past papers have 127 different ones, every one answered and most with a full lesson. Sweep them topic by topic from the <a href="#/">dashboard</a>.</li>
-<li><b>Written computations</b>, like the midsem's theory questions and the past papers' 11–13-mark questions. The drills on these pages generate new numbers every time and check every value you write.</li></ul>
-<p>The <a href="#/fmock">end-of-semester mock</a> can be set to either shape: a short paper like the midsem (8 objectives and 2 computations) or a long one like the past papers (19 objectives and 6 computations).</p>`, true],
-["2. The rules for every number you write",String.raw`<p>You chose the same rules as the midsem, and every drill here follows them:</p><ol>
-<li><b>4 decimal places, truncated</b> (cut off, never rounded): \(\tfrac{2}{3}\) is written 0.6666 and \(-\tfrac{2}{3}\) is written \(-0.6666\).</li>
-<li><b>Each new number is one calculator expression</b> of numbers you have already written, truncated once at the end.</li>
-<li><b>Whole numbers stay exact.</b> Determinants, minors, cofactors and adjoints of whole-number matrices are whole numbers: write them in full.</li>
+["1. What the exam covers, in the order you were taught",String.raw`<p>The end-of-semester exam covers the <b>whole course</b>, from the first lecture on vectors to eigenvalues. The course outline gives it 70% of the course mark and says it is written online. The nine topics below are in the order of your notes, and everything on this site follows the same order.</p>
+[[course]]
+<p>Some topics have no computation to drill (matrix basics and special matrices): their objective questions are the practice.</p>`, true],
+["2. The rules for every number you write",String.raw`<ol>
+<li><b>4 decimal places, no fractions.</b> Every number you write is a decimal: write \(0.4285\), never \(\tfrac37\). Keep the zeros, so that every number visibly has 4 decimal places: \(2.5000\), \(-3.0000\).</li>
+<li><b>Truncate, do not round.</b> If a number has more than 4 decimal places, delete every digit after the 4th. Keep the sign, and never round up:
+<table class="formulas"><tr><td>Calculator shows</td><td>You write</td><td>Note</td></tr>
+<tr><td>2.718281828</td><td>2.7182</td><td>Rounding would give 2.7183, which is wrong here.</td></tr>
+<tr><td>0.666666667</td><td>0.6666</td><td></td></tr>
+<tr><td>−1.234567</td><td>−1.2345</td><td>Negative numbers: just delete the digits (this cuts toward zero).</td></tr>
+<tr><td>4.99999</td><td>4.9999</td><td>Do not turn this into 5.</td></tr>
+<tr><td>3.5</td><td>3.5000</td><td>Nothing to cut; pad with zeros.</td></tr>
+<tr><td>−0.00003</td><td>0.0000</td><td>Too small to show at 4 d.p.</td></tr></table></li>
+<li><b>When to truncate: every number you WRITE.</b> Compute each new number as ONE calculator expression made of numbers already on your paper, then truncate the result before writing it. Example: \(a_{32}\leftarrow 4-(0.4285)(3)\): type <span class="kbd">4−0.4285×3=</span>, the display shows 2.7145, so you write 2.7145. Later steps then use 2.7145. Never use a longer value kept in Ans or a memory: that is not what is on your paper.</li>
+<li><b>Angles in radians</b> (topic 1). Put the calculator in RAD mode before the exam starts, and check for the small R on the display. An angle between vectors, \(\theta=\cos^{-1}(\cdot)\), then lies between 0 and \(\pi\approx3.1415\).</li>
+<li><b>Whole numbers stay exact</b> (topics 6 and 9). Determinants, minors, cofactors and adjoints of whole-number matrices are whole numbers: write them in full.</li>
 <li><b>Divide once, at the end.</b> When an answer is a quotient of whole numbers (Cramer's \(|A_i|/|A|\), an entry of \(\text{adj}A/|A|\)), work out the whole numbers first and divide once. Multiplying truncated decimals together moves the last digit.</li>
-<li><b>Margin of error.</b> A decimal value is marked correct when it is exact or within 0.002 of the answer (or 0.1% of it, for answers above 2), because truncating at a different moment moves the last digits. <b>Whole-number answers</b> (determinants, minors, cofactors, eigenvalues, the entries of \(A^k\)) are marked exactly: no truncation is involved, so a difference means an arithmetic slip.</li></ol>
+<li><b>Notation for elimination and LU</b> (topics 4 and 5): \(m_{ik}=a_{ik}/a_{kk}\), the row operation \(R_i\to R_i-m_{ik}R_k\), in LU \(l_{ik}=m_{ik}\), and \(Lz=b,\ Ux=z\). Your lecturer's LU sample writes \(m\) with the opposite sign (\(m_{ik}=-a_{ik}/a_{kk}\), \(l_{ik}=-m_{ik}\)); the rows, \(L\), \(U\) and \(x\) are the same either way. See <a href="#/theory">his worked samples</a>.</li>
+<li><b>Huge or tiny values do not mean you are wrong.</b> Entries of a reduced matrix and final answers can be large (e.g. 1234.5678) or small (e.g. 0.0003). Do not restart because a number “looks strange”. Use the quick checks in section 7 instead.</li>
+</ol>
+<div class="note"><b>The margin of error.</b> Two students who truncate at different moments can differ by up to about 0.001 in the last places, a little more on a 5×5 with pivoting. Your lecturer accepts a margin of error, so this site does too: a decimal answer is marked correct (green) when it is <b>within 0.002</b> of the site's, or within 0.1% of it for answers above 2, and a small note shows the site's value. <b>Whole-number answers</b> (determinants, minors, cofactors, eigenvalues, the entries of \(A^k\)) are marked exactly: no truncation is involved, so a difference means an arithmetic slip.</div>
 <p><b>When a question says "rounded to 4 decimal places"</b> (the past papers' Jacobi and Gauss–Seidel questions do), round instead. The last digit then differs by at most 1 from the truncated value, which is inside the margin. The site's stored past-paper answers are rounded; the drills truncate.</p>`],
-["3. A plan for the rest of the semester",String.raw`<p>Determinants come first, because the inverse, Cramer's rule and eigenvalues are all built on them. The <a href="#/fchecklist">end-of-semester checklist</a> follows this order, one method at a time, and unlocks the next stage when you pass a test on new numbers.</p><ol>
-<li><b>Determinants</b>: 3×3, then 4×4 by cofactor expansion. Then the properties: the objective questions test them more than the arithmetic.</li>
-<li><b>Cramer's rule and the adjoint inverse</b> (3×3).</li>
-<li><b>The pseudoinverse</b> (tall: least squares; wide: minimum norm).</li>
-<li><b>Iterative methods</b>: Jacobi, then Gauss–Seidel (4×4, the past-paper template), then SOR.</li>
-<li><b>Eigenvalues and eigenvectors</b>: 2×2 with diagonalisation and powers, 3×3, then the past papers' 4×4 question.</li>
-<li><b>Whole-course review</b>: LU with pivoting, Crout, Cholesky and QR again, so they stay fresh.</li>
-<li><b>Mock papers</b> under time, at least one a week in the last weeks.</li></ol>
-<p><b>Each day:</b> read a lesson, follow its worked example with the step-through button, do one timed drill, and sweep the objective questions of the same topic.</p>`],
-["4. What the past papers ask, and how often",String.raw`<p>The computations in the past papers come back with new numbers but the same shape:</p>
+["3. What the questions look like",String.raw`<p><b>The format has not been announced.</b> So prepare for both kinds of question:</p><ul>
+<li><b>Objective questions</b> (multiple choice). The past papers have 127 different ones, each with a full lesson, sorted into the nine topics.</li>
+<li><b>Written computations</b> of 11 to 13 marks, where you show every stage of the working. The drills generate new numbers every time and check every value you write.</li></ul>
+<p>The computations in the past papers and in your lecturer's samples come back with new numbers but the same shape:</p>
 <table class="formulas">
-<tr><td><b>Jacobi or Gauss–Seidel</b></td><td>Always 4×4 with the same off-diagonal entries and \(b=(5000,-3000,4000,2000)\): only the diagonal changes. Gauss–Seidel starts from \(x^{(0)}=0\), Jacobi from \(x^{(0)}=(1,2,3,4)\). Three iterations. Drills: <a href="#/drill/jacobi">Jacobi</a>, <a href="#/drill/gs">Gauss–Seidel</a>.</td></tr>
-<tr><td><b>4×4 eigenvalues</b></td><td>A matrix whose column 1 is zero below \(a_{11}\) and whose row 4 is zero before \(a_{44}\). Eigenvalues in ascending order, then each eigenvector with one component fixed at 10. Drill: <a href="#/drill/eig4">the 4×4 eigen question</a>.</td></tr>
-<tr><td><b>Factorisations</b></td><td>Doolittle LU and PLU, Crout, Cholesky, Gram–Schmidt QR (on the <a href="#/midsem">midsem pages</a>).</td></tr>
-<tr><td><b>Determinants and inverses</b></td><td>In the objective questions (properties, small determinants, singular matrices) and in your notes' exercises: 3×3 and 4×4 determinants, cofactors, inverses, Cramer's rule.</td></tr></table>`],
-["5. Checking your answers on a calculator",String.raw`<ul>
+<tr><td><b>Gaussian elimination</b> (topic 4)</td><td>Your lecturer's samples: naive, or with partial pivoting. Your notes ask for systems up to 5×5. Drill: <a href="#/drill/gauss">Gaussian elimination</a>.</td></tr>
+<tr><td><b>LU, PLU and Crout</b> (topic 5)</td><td>Doolittle and Crout on 4×4 systems, PLU (partial pivoting) on 3×3. You give the entries of \(L\) and \(U\), the middle vector, then \(x\). Drills: <a href="#/drill/lu">LU</a>, <a href="#/drill/crout">Crout</a>.</td></tr>
+<tr><td><b>Determinants and inverses</b> (topic 6)</td><td>In the objective questions (properties, small determinants, singular matrices) and in your notes' exercises: 3×3 and 4×4 determinants, cofactors, inverses, Cramer's rule. Drills: <a href="#/drill/det">determinant</a>, <a href="#/drill/cramer">Cramer</a>, <a href="#/drill/inverse">inverse</a>, <a href="#/drill/pinv">pseudoinverse</a>.</td></tr>
+<tr><td><b>Cholesky and QR</b> (topic 7)</td><td>Cholesky on a 4×4 symmetric matrix, Gram–Schmidt QR on a 3×3 system. Drills: <a href="#/drill/cholesky">Cholesky</a>, <a href="#/drill/qr">Gram–Schmidt QR</a>.</td></tr>
+<tr><td><b>Jacobi or Gauss–Seidel</b> (topic 8)</td><td>Always 4×4 with the same off-diagonal entries and \(b=(5000,-3000,4000,2000)\): only the diagonal changes. Gauss–Seidel starts from \(x^{(0)}=0\), Jacobi from \(x^{(0)}=(1,2,3,4)\). Three iterations. Drills: <a href="#/drill/jacobi">Jacobi</a>, <a href="#/drill/gs">Gauss–Seidel</a>.</td></tr>
+<tr><td><b>4×4 eigenvalues</b> (topic 9)</td><td>A matrix whose column 1 is zero below \(a_{11}\) and whose row 4 is zero before \(a_{44}\). Eigenvalues in ascending order, then each eigenvector with one component fixed at 10. Drill: <a href="#/drill/eig4">the 4×4 eigen question</a>.</td></tr></table>
+<p>The <a href="#/mock">mock paper</a> can be set to a short paper (8 objectives and 2 computations) or a long one like the past papers (19 objectives and 6 computations).</p>`],
+["4. A study plan in the same order",String.raw`<p>Work through the topics from 1 to 9. The <a href="#/checklist">checklist</a> follows this order, one method at a time, and opens the next stage when you pass a test on new numbers.</p><ol>
+<li><b>Vectors</b>: length, dot product, the angle in radians, orthonormal sets, independence.</li>
+<li><b>Matrix basics</b>: the product, the transpose, the trace.</li>
+<li><b>Special matrices</b>: triangular, symmetric, orthogonal, permutation.</li>
+<li><b>Gaussian elimination</b>: naive first, then with partial pivoting, up to 5×5.</li>
+<li><b>LU</b>: A = LU, then PA = LU with pivoting, then Crout. Learn the <a href="#/likely">8 key objectives on LU</a>.</li>
+<li><b>Determinants</b>: 3×3, then 4×4, and the properties. Then Cramer's rule, the adjoint inverse and the pseudoinverse.</li>
+<li><b>Cholesky and Gram–Schmidt QR</b>.</li>
+<li><b>Iterative methods</b>: Jacobi, then Gauss–Seidel (4×4, the past-paper template), then SOR.</li>
+<li><b>Eigenvalues and eigenvectors</b>: 2×2 with diagonalisation and powers, 3×3, then the past papers' 4×4 question.</li></ol>
+<p>Then take <b>mock papers</b> under time, at least one a week in the last weeks.</p>
+<p><b>Each day:</b> read a lesson, follow its worked example with the step-through button, do one timed drill, and answer the objective questions of the same topic.</p>`],
+["5. The idea behind topics 4 to 6: elementary row operations (EROs)",String.raw`<p>There are three EROs. Gaussian elimination and LU use only the first and the third.</p>
+<table class="formulas">
+<tr><td><b>1. Interchange</b></td><td>\(R_i\leftrightarrow R_j\)</td><td>Used for pivoting. Changes the sign of \(\det A\).</td></tr>
+<tr><td><b>2. Scale</b></td><td>\(R_i\leftarrow kR_i,\ k\neq0\)</td><td>Not needed for Gaussian elimination. Multiplies \(\det A\) by \(k\).</td></tr>
+<tr><td><b>3. Replacement</b></td><td>\(R_i\to R_i-m_{ik}R_k\), with \(m_{ik}=\frac{a_{ik}}{a_{kk}}\)</td><td>Creates the zeros. Your lecturer writes the ratio itself: \(R_i\to R_i-\frac{a_{ik}}{a_{kk}}R_k\). Does not change \(\det A\).</td></tr></table>
+<p>Each ERO can be undone, so it never changes the solution of the system. That is why the triangular system you end with has the same \(x\) as the original one. Always apply an ERO to the <b>whole row</b>, including the \(b\) entry. Changing only part of an equation changes its meaning.</p>
+<p><b>How to write it in the exam:</b> <span class="kbd">R2 → R2 − (0.4285)R1</span> (here \(m_{21}=0.4285\)) or <span class="kbd">R1 ↔ R3</span>, written next to the matrix it produces, as your lecturer does.</p>`],
+["6. Time budget for a 5×5 system",String.raw`<p>A 5×5 Gaussian elimination needs about 55 calculator expressions:</p><ul>
+<li><b>Stage 1:</b> 4 multipliers and 4 rows × 5 new entries</li>
+<li><b>Stage 2:</b> 3 multipliers and 3 rows × 4 entries</li>
+<li><b>Stage 3:</b> 2 multipliers and 2 rows × 3 entries</li>
+<li><b>Stage 4:</b> 1 multiplier and 1 row × 2 entries</li>
+<li><b>Back substitution:</b> 5 values</li></ul>
+<p>That is 10 multipliers, 40 entries and 5 unknowns. At 15–20 seconds each, the whole question takes about 15–18 minutes. Use the drill's timer until you are reliably under 20 minutes.</p>
+<ol>
+<li>Write \([A\,|\,b]\) neatly in 6 columns, with plenty of space between stages.</li>
+<li><b>Each stage, in the same order:</b> find the pivot (largest absolute value) → interchange rows → write the multipliers → compute the new rows → write the whole new matrix.</li>
+<li>Back substitution from \(x_5\) up to \(x_1\).</li>
+<li>Quick checks (next section), then box your final answers.</li></ol>`],
+["7. Quick checks that cost seconds, topic by topic",String.raw`<ul>
+<li><b>Gaussian elimination and LU with pivoting: \(|m|\le1\) for every multiplier.</b> Partial pivoting guarantees it. If you get \(|m|>1\), you picked the wrong pivot.</li>
+<li><b>Write the zeros, do not compute them.</b> The entries under each pivot are exactly 0 by the choice of \(m\). Copy the pivot row unchanged: once a row has been a pivot row, it never changes again.</li>
+<li><b>The 3×3 calculator check.</b> After stage 2 of a 5×5 system, rows 3–5 contain only \(x_3,x_4,x_5\). They form a 3×3 system that your calculator CAN solve (EQN mode, 3 unknowns). Its answers should match your \(x_3,x_4,x_5\) to the last digit or two.</li>
+<li><b>LU:</b> row \(i\) of \(L\) times column \(j\) of \(U\) should give entry \((i,j)\) of \(PA\) (or of \(A\) without pivoting), up to truncation.</li>
 <li><b>Determinant and inverse:</b> if your calculator has a matrix mode, use it to check \(|A|\) and \(A^{-1}\) after you have worked them out by hand. The exam asks for the working.</li>
+<li><b>Iterations:</b> store each new value in a memory as soon as you write it (Gauss–Seidel uses it straight away).</li>
 <li><b>Eigenvalues:</b> they add up to the trace (the sum of the diagonal) and multiply to \(|A|\). Check both before you look for eigenvectors.</li>
 <li><b>Eigenvectors:</b> multiply \(A\) by your vector: you must get \(\lambda\) times the same vector.</li>
-<li><b>Iterations:</b> store each new value in a memory as soon as you write it (Gauss–Seidel uses it straight away).</li>
-<li><b>A solution \(x\):</b> substitute it into one of the original equations.</li></ul>`]
+<li><b>Any solution \(x\):</b> substitute it into one original equation (choose the one with the biggest coefficients). The left side should equal the right side to within a few units in the 3rd or 4th decimal place.</li></ul>`],
+["8. Working fast with a calculator limited to 3×3",String.raw`<p>The calculator cannot hold a 5×5 matrix, so speed comes from organisation and from its memories. The key names below are for the Casio fx-991ES/EX family. Other models have the same features under similar names, so practise the exact keys on your own calculator before the exam.</p>
+<ul>
+<li><b>Store the ratio once per row.</b> Store the truncated multiplier \(m=a_{ik}/a_{kk}\), sign included: <span class="kbd">0.4285</span> <span class="kbd">SHIFT</span> <span class="kbd">RCL</span> <span class="kbd">A</span> (STO A). Each entry of that row is then <span class="kbd">old − A × pivot-entry</span>, whether the operation is written with − or with +, so you never retype it and never mistype it.</li>
+<li><b>CALC repeats a formula.</b> Type <span class="kbd">X−A×Y</span> once, then press <span class="kbd">CALC</span>. The calculator asks for A (press = to keep it), then X (the old entry) and Y (the pivot-row entry). Press = to get the result, then CALC again for the next entry: the formula stays on screen.</li>
+<li><b>Store the truncated value, not Ans.</b> Ans and the memories hold all the digits. Store what you WROTE (the truncated number), otherwise your next steps will not match your paper.</li>
+<li><b>Back substitution</b>: type each \(x_i\) as one expression, e.g. <span class="kbd">(2.1034−1.5×0.4285−0.25×1.2)÷3.75</span>, using your written \(x\) values.</li>
+<li><b>EQN mode (3 unknowns)</b> is your check for the last three unknowns (see the 3×3 check above). <b>MATRIX mode (3×3)</b> can check a 3×3 matrix product if a question asks for one.</li></ul>`]
 ],
 drills:{
 det:{name:"Determinants by cofactor expansion",short:"Determinant (cofactors)",n:3,
@@ -282,59 +330,90 @@ Two eigenvalues you can read off; two from the quadratic.</p>
  practice:"Find the eigenvalues in ascending order and the unknown eigenvector components."}
 },
 checklist:{
- intro:"The same idea as the midsem checklist, for everything after the midsem and a review of the methods before it. Each stage is a test on numbers you have never seen; passing it opens the next.",
- parts:{e1:"Determinants and inverses",e2:"Iterative methods",e3:"Eigenvalues and eigenvectors",e4:"Whole-course review: the midsem methods"},
+ intro:"The whole course in the order you were taught, one method at a time. Each stage is a test on numbers you have never seen; passing it opens the next.",
+ rules:String.raw`<ol>
+<li><b>Learn first.</b> Each stage links to its lesson, your lecturer's sample (where there is one) and a fully worked example of the same kind and size. Read them until you can explain every step.</li>
+<li><b>Then take the test.</b> Work the system on paper with the exam rules: 4 d.p., truncate every written number, whole numbers exact, angles in radians. Type every value, then press <b>Submit for marking</b>. The timer is optional; if it is running, your time is saved with the pass.</li>
+<li><b>You pass when no box is wrong.</b> A box is marked correct (green) when your answer is exactly right or within the margin of error: no more than 0.002 from the site's answer (or 0.1% of it, for answers above 2). Your lecturer accepts a margin of error, because truncating at a different moment, or keeping more digits in the calculator, moves the last digits. Red means wrong.</li>
+<li><b>Only your first submission on a set of numbers counts.</b> The full solution opens after you submit, so you can find where you went wrong. To try again, take new numbers.</li>
+<li>Pressing Enter in a box moves to the next box; it never submits.</li>
+<li><b>The order is a suggestion.</b> A locked stage has an <b>Open this stage now</b> button if you want to go straight to it. Passing a stage always opens the one after it.</li></ol>`,
+ // q is the id of the topic (data/topics.js) the stage belongs to; ids are kept from the two earlier checklists so passes survive.
  stages:[
-{id:"e-det3",q:"e1",kind:"det",n:3,title:"Determinant of a 3×3 by cofactors",
+{id:"v-ang3",q:"vectors",kind:"angle",n:3,title:"Angle between two vectors in radians, 3 components",
+ focus:String.raw`Three numbers first: \(u\cdot v\), \(\|u\|\) and \(\|v\|\). Then \(\cos\theta=\dfrac{u\cdot v}{\|u\|\|v\|}\), and \(\theta=\cos^{-1}(\cdot)\) with the calculator in RAD mode.`,
+ learn:[["#/drill/angle","Lesson: angle between vectors"]]},
+{id:"g-n3",q:"systems",kind:"gauss",n:3,piv:false,title:"Naive Gaussian elimination, 3×3 (warm-up)",
+ focus:String.raw`Learn the moves on a small system. For each entry below the pivot: \(m_{ik}=a_{ik}/a_{kk}\), then \(R_i\to R_i-m_{ik}R_k\). No row interchanges. Then back substitution from the last row. Your lecturer's sample 1 is exactly this.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"],["#/theory/th-s1","Lecturer's sample 1"]]},
+{id:"g-n4",q:"systems",kind:"gauss",n:4,piv:false,title:"Naive Gaussian elimination, 4×4",
+ focus:String.raw`Three stages instead of two: 6 m values, then 4 unknowns. Carry the truncated values forward: every new number is computed from numbers you have written.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"]]},
+{id:"g-n5",q:"systems",kind:"gauss",n:5,piv:false,title:"Naive Gaussian elimination, 5×5",
+ focus:String.raw`The largest size your notes ask for: 4 stages, 10 m values, 5 unknowns. After stage 2, rows 3 to 5 form a 3×3 system that your calculator's equation solver can check.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"]]},
+{id:"g-p4",q:"systems",kind:"gauss",n:4,piv:true,title:"Gaussian elimination with partial pivoting, 4×4",
+ focus:String.raw`New: before each stage, compare the absolute values in the pivot column, from the pivot row down. Swap the row with the largest one into the pivot position (on a tie, take the topmost). Write the swap before the multipliers. Every \(|m|\le1\). Your lecturer's sample 2.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"],["#/theory/th-s2","Lecturer's sample 2"]]},
+{id:"g-p5",q:"systems",kind:"gauss",n:5,piv:true,title:"Gaussian elimination with partial pivoting, 5×5",
+ focus:String.raw`The largest size, with pivoting: up to 4 interchanges. After a swap, the m values are computed from the NEW pivot row.`,
+ learn:[["#/drill/gauss","Lesson: Gaussian elimination"]]},
+{id:"lu-n3",q:"lu",kind:"lu",n:3,piv:false,title:"LU decomposition without pivoting (A = LU), 3×3",
+ focus:String.raw`The same elimination, on \(A\) alone. Keep every m and write the same number, \(l_{ik}=m_{ik}\), into \(L\) (1s on its diagonal). \(U\) is the final matrix. Then \(Lz=b\) from the top (no division) and \(Ux=z\) from the bottom. Your lecturer's sample 3.`,
+ learn:[["#/drill/lu","Lesson: LU decomposition"],["#/theory/th-s3","Lecturer's sample 3"]]},
+{id:"lu-n4",q:"lu",kind:"lu",n:4,piv:false,title:"LU decomposition without pivoting, 4×4",
+ focus:String.raw`6 m values, 6 l values, 10 u values, then 4 z values and 4 unknowns.`,
+ learn:[["#/drill/lu","Lesson: LU decomposition"]]},
+{id:"lu-p4",q:"lu",kind:"lu",n:4,piv:true,title:"LU decomposition with partial pivoting (PA = LU), 4×4",
+ focus:String.raw`New: when you swap two rows, also swap the l values already stored in those rows. At the end, reorder \(b\) the same way (\(Pb\)) and solve \(Lz=Pb\), then \(Ux=z\). Extra sample 4 on the theory page.`,
+ learn:[["#/drill/lu","Lesson: LU decomposition"],["#/theory/th-s4","Extra sample 4"]]},
+{id:"e-cr4",q:"lu",kind:"crout",n:4,title:"Crout, 4×4 (A = LU, ones on the diagonal of U)",
+ focus:String.raw`Column \(k\) of \(L\), then row \(k\) of \(U\) (ones on the diagonal of \(U\)), and so on. Then \(Lz=b\) and \(Ux=z\). No row operations: each entry is one expression.`,
+ learn:[["#/drill/crout","Lesson: Crout"]]},
+{id:"e-det3",q:"det",kind:"det",n:3,title:"Determinant of a 3×3 by cofactors",
  focus:String.raw`Three 2×2 minors, the chessboard signs (+ − +), then \(|A|=a_{11}C_{11}+a_{12}C_{12}+a_{13}C_{13}\). Check with the diagonal rule.`,
  learn:[["#/drill/det","Lesson: determinants"]]},
-{id:"e-det4",q:"e1",kind:"det",n:4,title:"Determinant of a 4×4 by cofactors",
+{id:"e-det4",q:"det",kind:"det",n:4,title:"Determinant of a 4×4 by cofactors",
  focus:String.raw`Four 3×3 minors, each expanded along its own first row. The signs along row 1 are + − + −. Zeros in row 1 save you a whole minor.`,
  learn:[["#/drill/det","Lesson: determinants"]]},
-{id:"e-cr3",q:"e1",kind:"cramer",n:3,title:"Cramer's rule, 3×3",
+{id:"e-cr3",q:"det",kind:"cramer",n:3,title:"Cramer's rule, 3×3",
  focus:String.raw`Four determinants: \(|A|\), then \(|A_1|,|A_2|,|A_3|\) with column \(i\) replaced by \(b\). One division each.`,
  learn:[["#/drill/cramer","Lesson: Cramer's rule"]]},
-{id:"e-inv3",q:"e1",kind:"inverse",n:3,title:"Inverse by the adjoint, 3×3, then x = A⁻¹b",
+{id:"e-inv3",q:"det",kind:"inverse",n:3,title:"Inverse by the adjoint, 3×3, then x = A⁻¹b",
  focus:String.raw`Nine cofactors, then TRANSPOSE to get \(\text{adj}A\). \(A^{-1}=\text{adj}A\div|A|\). For \(x\), use the adjoint's whole numbers and divide once.`,
  learn:[["#/drill/inverse","Lesson: the adjoint inverse"]]},
-{id:"e-pt",q:"e1",kind:"pinv",n:3,piv:true,title:"Pseudoinverse of a tall matrix: least squares",
+{id:"e-pt",q:"det",kind:"pinv",n:3,piv:true,title:"Pseudoinverse of a tall matrix: least squares",
  focus:String.raw`\(A^TA\) (2×2), its inverse, \(A^+=(A^TA)^{-1}A^T\), \(x=A^+b\). Multiply whole numbers first, divide once.`,
  learn:[["#/drill/pinv","Lesson: the pseudoinverse"]]},
-{id:"e-pw",q:"e1",kind:"pinv",n:3,piv:false,title:"Pseudoinverse of a wide matrix: minimum norm",
+{id:"e-pw",q:"det",kind:"pinv",n:3,piv:false,title:"Pseudoinverse of a wide matrix: minimum norm",
  focus:String.raw`Now \(AA^T\) is the 2×2 you invert: \(A^+=A^T(AA^T)^{-1}\). The answer solves \(Ax=b\) exactly.`,
  learn:[["#/drill/pinv","Lesson: the pseudoinverse"]]},
-{id:"e-j3",q:"e2",kind:"jacobi",n:3,title:"Jacobi, 3×3 (warm-up)",
- focus:String.raw`Every new value uses only the previous iteration's values. Three iterations.`,
- learn:[["#/drill/jacobi","Lesson: Jacobi"]]},
-{id:"e-j4",q:"e2",kind:"jacobi",n:4,title:"Jacobi, 4×4: the past-paper template",
- focus:String.raw`\(b=(5000,-3000,4000,2000)\), \(x^{(0)}=(1,2,3,4)\), the papers' off-diagonal entries. Twelve values.`,
- learn:[["#/drill/jacobi","Lesson: Jacobi"],["#/w/H-Q11","Past paper H-Q11"]]},
-{id:"e-gs4",q:"e2",kind:"gs",n:4,title:"Gauss–Seidel, 4×4: the past-paper template",
- focus:String.raw`From \(x^{(0)}=0\). Use each new value at once: \(x_2\) uses the new \(x_1\), \(x_4\) uses the new \(x_1,x_2,x_3\).`,
- learn:[["#/drill/gs","Lesson: Gauss–Seidel"],["#/w/A-Q11","Past paper A-Q11"]]},
-{id:"e-sor3",q:"e2",kind:"sor",n:3,title:"SOR, 3×3",
- focus:String.raw`The Gauss–Seidel value, then \((1-\omega)x_{\text{old}}+\omega\cdot\text{(GS value)}\), in one expression.`,
- learn:[["#/drill/sor","Lesson: SOR"]]},
-{id:"e-eig2",q:"e3",kind:"eig2",n:2,title:"Eigen 2×2, diagonalisation and Aᵏ",
- focus:String.raw`\(\lambda^2-(\text{tr}A)\lambda+|A|=0\), eigenvectors with the free unknown 1, then \(A^k=XD^kX^{-1}\) in whole numbers.`,
- learn:[["#/drill/eig2","Lesson: eigen 2×2"]]},
-{id:"e-eig3",q:"e3",kind:"eig3",n:3,title:"Eigen 3×3",
- focus:String.raw`Expand \(\det(A-\lambda I)\) along the column or row with zeros: a linear factor and a quadratic.`,
- learn:[["#/drill/eig3","Lesson: eigen 3×3"]]},
-{id:"e-eig4",q:"e3",kind:"eig4",n:4,title:"The past papers' 4×4 eigen question",
- focus:String.raw`\((a_{11}-\lambda)(a_{44}-\lambda)\times\)(2×2 block). Ascending eigenvalues; each eigenvector scaled so the marked component is 10.`,
- learn:[["#/drill/eig4","Lesson: eigen 4×4"],["#/w/A-Q22","Past paper A-Q22"]]},
-{id:"e-lu4",q:"e4",kind:"lu",n:4,piv:true,title:"Review: LU with partial pivoting (PA = LU), 4×4",
- focus:String.raw`m values, the l values after the interchanges, then \(Lz=Pb\) and \(Ux=z\).`,
- learn:[["#/drill/lu","Lesson: LU decomposition"]]},
-{id:"e-cr4",q:"e4",kind:"crout",n:4,title:"Review: Crout, 4×4",
- focus:String.raw`Column \(k\) of \(L\), then row \(k\) of \(U\) (ones on the diagonal of \(U\)).`,
- learn:[["#/drill/crout","Lesson: Crout"]]},
-{id:"e-ch4",q:"e4",kind:"cholesky",n:4,title:"Review: Cholesky, 4×4",
+{id:"e-ch4",q:"qr",kind:"cholesky",n:4,title:"Cholesky, 4×4 (A = HᵀH, symmetric)",
  focus:String.raw`\(A=H^TH\): square roots on the diagonal, truncated too.`,
  learn:[["#/drill/cholesky","Lesson: Cholesky"]]},
-{id:"e-qr3",q:"e4",kind:"qr",n:3,title:"Review: Gram–Schmidt QR, 3×3",
- focus:String.raw`Orthonormal columns \(e_1,e_2,e_3\), the \(r\) values, \(z=Q^Tb\), \(Rx=z\).`,
- learn:[["#/drill/qr","Lesson: Gram–Schmidt QR"]]}
+{id:"qr3",q:"qr",kind:"qr",n:3,piv:false,title:"Gram–Schmidt QR, 3×3",
+ focus:String.raw`A different idea: turn the columns of \(A\) into orthonormal vectors \(e_1,e_2,e_3\) (the columns of \(Q\)), keeping the numbers you use on the way (\(R\)). Then \(z=Q^Tb\) and \(Rx=z\). The drill page also has 4×4 for extra practice.`,
+ learn:[["#/drill/qr","Lesson: Gram–Schmidt QR"]]},
+{id:"e-j3",q:"iter",kind:"jacobi",n:3,title:"Jacobi, 3×3 (warm-up)",
+ focus:String.raw`Every new value uses only the previous iteration's values. Three iterations.`,
+ learn:[["#/drill/jacobi","Lesson: Jacobi"]]},
+{id:"e-j4",q:"iter",kind:"jacobi",n:4,title:"Jacobi, 4×4: the past-paper template",
+ focus:String.raw`\(b=(5000,-3000,4000,2000)\), \(x^{(0)}=(1,2,3,4)\), the papers' off-diagonal entries. Twelve values.`,
+ learn:[["#/drill/jacobi","Lesson: Jacobi"],["#/w/H-Q11","Past paper H-Q11"]]},
+{id:"e-gs4",q:"iter",kind:"gs",n:4,title:"Gauss–Seidel, 4×4: the past-paper template",
+ focus:String.raw`From \(x^{(0)}=0\). Use each new value at once: \(x_2\) uses the new \(x_1\), \(x_4\) uses the new \(x_1,x_2,x_3\).`,
+ learn:[["#/drill/gs","Lesson: Gauss–Seidel"],["#/w/A-Q11","Past paper A-Q11"]]},
+{id:"e-sor3",q:"iter",kind:"sor",n:3,title:"SOR, 3×3",
+ focus:String.raw`The Gauss–Seidel value, then \((1-\omega)x_{\text{old}}+\omega\cdot\text{(GS value)}\), in one expression.`,
+ learn:[["#/drill/sor","Lesson: SOR"]]},
+{id:"e-eig2",q:"eigen",kind:"eig2",n:2,title:"Eigen 2×2, diagonalisation and Aᵏ",
+ focus:String.raw`\(\lambda^2-(\text{tr}A)\lambda+|A|=0\), eigenvectors with the free unknown 1, then \(A^k=XD^kX^{-1}\) in whole numbers.`,
+ learn:[["#/drill/eig2","Lesson: eigen 2×2"]]},
+{id:"e-eig3",q:"eigen",kind:"eig3",n:3,title:"Eigen 3×3",
+ focus:String.raw`Expand \(\det(A-\lambda I)\) along the column or row with zeros: a linear factor and a quadratic.`,
+ learn:[["#/drill/eig3","Lesson: eigen 3×3"]]},
+{id:"e-eig4",q:"eigen",kind:"eig4",n:4,title:"The past papers' 4×4 eigen question",
+ focus:String.raw`\((a_{11}-\lambda)(a_{44}-\lambda)\times\)(2×2 block). Ascending eigenvalues; each eigenvector scaled so the marked component is 10.`,
+ learn:[["#/drill/eig4","Lesson: eigen 4×4"],["#/w/A-Q22","Past paper A-Q22"]]}
  ]}
 };
